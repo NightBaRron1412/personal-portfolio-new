@@ -3,19 +3,23 @@
 import type { ReactNode } from "react";
 import { Toaster } from "react-hot-toast";
 import { ThemeProvider } from "next-themes";
+import { MotionProvider } from "./motion-provider";
 
-export function Providers({ children }: { children: ReactNode }) {
+type ProvidersProps = {
+  children: ReactNode;
+};
+
+export function Providers({ children }: ProvidersProps) {
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-      {children}
+    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+      <MotionProvider>{children}</MotionProvider>
       <Toaster
-        position="bottom-center"
+        position="bottom-right"
         toastOptions={{
           style: {
-            background: "var(--ink)",
-            color: "var(--paper)",
-            borderRadius: 0,
-            fontSize: "0.875rem"
+            background: "var(--bg-secondary)",
+            color: "var(--text-primary)",
+            border: "1px solid var(--border-subtle)"
           }
         }}
       />
