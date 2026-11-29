@@ -11,7 +11,7 @@ import { profile } from "@/data/profile";
  * characters, so rendering as script children is safe (no dangerous innerHTML).
  */
 export function StructuredData() {
-  const siteUrl = process.env.SITE_URL || "https://amirshetaia.com";
+  const siteUrl = process.env.SITE_URL || "https://www.amirshetaia.com";
   const email = profile.social.email.replace(/^mailto:/, "");
   const personId = `${siteUrl}/#person`;
   const siteId = `${siteUrl}/#website`;
@@ -21,8 +21,9 @@ export function StructuredData() {
     "@id": personId,
     name: profile.name,
     url: siteUrl,
-    image: `${siteUrl}/og-image.png`,
+    image: `${siteUrl}/images/portrait.jpg`,
     jobTitle: "Senior Software Engineer",
+    affiliation: { "@type": "Organization", name: "CritLab, Queen's University", url: "https://critlab.smithengineering.queensu.ca/" },
     description: profile.summary,
     email: `mailto:${email}`,
     worksFor: { "@type": "Organization", name: "AMD", url: "https://www.amd.com" },
@@ -60,6 +61,14 @@ export function StructuredData() {
     "@context": "https://schema.org",
     "@graph": [
       person,
+      ...profile.research.publications.map((pub) => ({
+        "@type": "ScholarlyArticle",
+        headline: pub.title,
+        author: { "@id": personId },
+        datePublished: pub.year,
+        isPartOf: pub.venue,
+        url: pub.href
+      })),
       {
         "@type": "WebSite",
         "@id": siteId,
@@ -72,7 +81,7 @@ export function StructuredData() {
         "@type": "ProfilePage",
         "@id": `${siteUrl}/#profile`,
         url: siteUrl,
-        name: "Amir Shetaia — Senior Software Engineer @ AMD",
+        name: "Amir Shetaia, Senior Software Engineer at AMD",
         isPartOf: { "@id": siteId },
         about: { "@id": personId },
         mainEntity: { "@id": personId },

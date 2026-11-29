@@ -1,100 +1,74 @@
 import "./globals.css";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
 import type { Metadata, Viewport } from "next/types";
 import { ReactNode } from "react";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { isAnalyticsEnabled, isSpeedInsightsEnabled } from "@/lib/analytics";
+import { profile } from "@/data/profile";
 import { Providers } from "./providers";
 import { StructuredData } from "./components/structured-data";
-import { ArcadeMode } from "./components/arcade-mode";
+import { SiteHeader } from "./components/site-header";
+import { Footer } from "./components/footer";
 
-const inter = Inter({
+const serif = Instrument_Serif({
   subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
+  weight: "400",
+  variable: "--font-serif",
+  display: "swap"
 });
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["500", "600", "700"],
-  display: "swap",
-});
+const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+// Labels and figures only: not worth competing with the serif for early bandwidth.
+const mono = JetBrains_Mono({ subsets: ["latin"], weight: "400", variable: "--font-mono", display: "swap", preload: false });
 
 export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0a0e14" },
-    { media: "(prefers-color-scheme: light)", color: "#f4f6f8" },
-  ],
+    { media: "(prefers-color-scheme: dark)", color: "#0f0f0d" },
+    { media: "(prefers-color-scheme: light)", color: "#f2efe8" }
+  ]
 };
 
-const siteUrl = process.env.SITE_URL || "https://amirshetaia.com";
+const siteUrl = process.env.SITE_URL || "https://www.amirshetaia.com";
+const title = "Amir Shetaia · Software engineer, GPU drivers at AMD";
+const description =
+  "Amir Shetaia writes Linux GPU drivers for ROCm at AMD. Previously: a deterministic sparse solver at Huawei and reproducible LLM log parsing at Queen's University (EASE 2026).";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Amir Shetaia | Senior Software Engineer @ AMD",
-  description:
-    "Senior Software Engineer at AMD developing GPU drivers for the ROCm platform. Specializing in HPC, ML systems, and formal verification.",
-  applicationName: "Amir Shetaia",
-  authors: [{ name: "Amir Shetaia", url: siteUrl }],
-  creator: "Amir Shetaia",
-  publisher: "Amir Shetaia",
-  alternates: { canonical: siteUrl },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
-  },
-  // Icons are provided by the app/ file conventions: icon.svg (modern),
-  // favicon.ico (legacy), apple-icon.png (iOS). No manual overrides needed.
+  title: { default: title, template: "%s · Amir Shetaia" },
+  description,
+  applicationName: profile.name,
+  authors: [{ name: profile.name, url: siteUrl }],
+  creator: profile.name,
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   openGraph: {
-    type: "website",
+    type: "profile",
     locale: "en_US",
     url: siteUrl,
-    siteName: "Amir Shetaia",
-    title: "Amir Shetaia | Senior Software Engineer @ AMD",
-    description: "GPU drivers for ML & data center workloads on ROCm. HPC optimization, formal methods, and verification systems.",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Amir Shetaia - Senior Software Engineer at AMD",
-        type: "image/png"
-      }
-    ]
+    siteName: profile.name,
+    title,
+    description,
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Amir Shetaia: I make machines behave the same way twice" }]
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Amir Shetaia | Senior Software Engineer @ AMD",
-    description: "GPU drivers for ML & data center workloads on ROCm. HPC, formal methods, verification.",
-    images: ["/og-image.png"]
-  }
+  twitter: { card: "summary_large_image", title, description, images: ["/og-image.png"] }
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      data-darkreader-skip
-      data-scroll-behavior="smooth"
-      className={`${inter.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable}`}
-    >
-      <body className="font-sans antialiased text-[15px] sm:text-base" suppressHydrationWarning data-darkreader-skip>
-        <Providers>{children}</Providers>
-        <noscript><style>{`[data-reveal] { opacity: 1 !important; transform: none !important; filter: none !important; }`}</style></noscript>
-        <div className="grain" aria-hidden />
-        <div className="crt" aria-hidden />
-        <ArcadeMode />
+    <html lang="en" suppressHydrationWarning className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
+      <body className="font-sans text-[15px] antialiased">
+        <Providers>
+          <a
+            href="#content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-paper"
+          >
+            Skip to content
+          </a>
+          <SiteHeader />
+          <main id="content">{children}</main>
+          <Footer />
+        </Providers>
         <StructuredData />
         {isAnalyticsEnabled ? <Analytics /> : null}
         {isSpeedInsightsEnabled ? <SpeedInsights /> : null}
