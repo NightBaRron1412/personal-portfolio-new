@@ -24,7 +24,7 @@ type Game = (typeof GAMES)[number];
 function HudStat({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
     <span className="mono text-[11px]">
-      <span className="uppercase tracking-wide text-text-faint">{label} </span>
+      <span className="text-text-faint">{label} </span>
       <span className={accent ? "font-semibold text-text-primary" : "text-text-primary"}>
         {value}
       </span>
@@ -98,7 +98,7 @@ function Cover({ m, title, onReady }: { m: Meta; title: string; onReady: () => v
           onError={handleError}
           loading="lazy"
           decoding="async"
-          className="absolute inset-0 m-auto h-auto w-full object-contain transition-transform duration-500 group-hover:scale-[1.04]"
+          className="absolute inset-0 m-auto h-auto w-full object-contain"
         />
       </>
     );
@@ -114,7 +114,7 @@ function Cover({ m, title, onReady }: { m: Meta; title: string; onReady: () => v
       onError={handleError}
       loading="lazy"
       decoding="async"
-      className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+      className="absolute inset-0 h-full w-full object-cover"
     />
   );
 }
@@ -140,7 +140,7 @@ function GameCard({ game, index }: { game: Game; index: number }) {
         target={m.url ? "_blank" : undefined}
         rel="noopener noreferrer"
         className={cn(
-          "group relative block aspect-[2/3] overflow-hidden rounded-xl border border-border-subtle bg-bg-elevated transition-all duration-300 hover:-translate-y-1.5 hover:border-accent hover:shadow-glow hover:ring-2 hover:ring-accent/50",
+          "group relative block aspect-[2/3] overflow-hidden rounded-xl border border-border-subtle bg-bg-elevated transition-[border-color,box-shadow] duration-300 hover:border-accent hover:ring-2 hover:ring-accent/50",
           playing && "border-accent/40 shadow-glow ring-1 ring-accent/30"
         )}
       >
@@ -158,16 +158,16 @@ function GameCard({ game, index }: { game: Game; index: number }) {
         {game.status ? (
           <span
             className={cn(
-              "absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wide backdrop-blur-sm",
+              "absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-medium backdrop-blur-sm",
               playing
                 ? "bottom-16 top-auto border-accent/70 bg-black/80 text-accent"
                 : "border-white/20 bg-black/55 text-white"
             )}
           >
             {playing ? (
-              <span className="pulse-dot relative inline-flex h-1 w-1 rounded-full bg-accent" />
+              <span className="relative inline-flex h-1 w-1 rounded-full bg-accent" />
             ) : null}
-            {game.status}
+            {game.status.charAt(0).toUpperCase() + game.status.slice(1)}
           </span>
         ) : null}
 
@@ -218,10 +218,10 @@ export function Games() {
         <span className="mono inline-flex items-center gap-2 text-xs font-medium text-text-primary">
           <Gamepad2 className="h-4 w-4 text-accent" /> PLAYER · NightBaRron1412
         </span>
-        <HudStat label="library" value={`${GAMES.length} titles`} />
-        <HudStat label="genre" value="story-driven AAA" />
-        <HudStat label="platforms" value={PLATFORMS.slice(0, 3).join(" · ")} />
-        {nowPlaying ? <HudStat label="now playing" value={nowPlaying.title} accent /> : null}
+        <HudStat label="Library" value={`${GAMES.length} titles`} />
+        <HudStat label="Genre" value="story-driven AAA" />
+        <HudStat label="Platforms" value={PLATFORMS.slice(0, 3).join(" · ")} />
+        {nowPlaying ? <HudStat label="Now playing" value={nowPlaying.title} accent /> : null}
       </div>
 
       {/* shelf */}

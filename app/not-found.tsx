@@ -20,7 +20,7 @@ export default function NotFound() {
       <div className="relative z-10 flex w-full max-w-lg flex-col items-center">
         {/* brand lockup (doubles as a home link) */}
         <Link href="/" className="group mb-10 inline-flex items-center gap-2.5">
-          <BrandMark className="h-7 w-7 rounded-lg shadow-soft transition-transform duration-300 group-hover:scale-105" />
+          <BrandMark className="h-7 w-7 rounded-lg shadow-soft" />
           <span className="mono text-sm font-medium tracking-tight text-text-primary">
             amir<span className="text-text-faint">.</span>shetaia
           </span>

@@ -164,7 +164,7 @@ export function Experience() {
                           src={job.logo}
                           name={job.company}
                           className={cn(
-                            "h-11 w-11 shrink-0 transition-all duration-300",
+                            "h-11 w-11 shrink-0 transition-shadow duration-300",
                             isOpen && "ring-2 ring-accent/40"
                           )}
                         />

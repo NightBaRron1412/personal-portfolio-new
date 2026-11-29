@@ -36,13 +36,6 @@ export function StatusCard() {
   const date = useLocalDate();
   return (
     <div className="panel ticks relative overflow-hidden rounded-2xl p-6 sm:p-7">
-      {/* soft corner glow (static) */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-20 -top-20 h-44 w-44 rounded-full opacity-20 blur-3xl"
-        style={{ background: "var(--gradient)" }}
-      />
-
       {/* header */}
       <div className="relative flex items-center justify-between">
         <PanelLabel>local time</PanelLabel>

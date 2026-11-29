@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { prefersReducedMotion } from "@/lib/motion";
 
 type CountUpProps = {
   value: number;
@@ -22,25 +23,23 @@ export function CountUp({
   className,
 }: CountUpProps) {
   const ref = useRef<HTMLSpanElement | null>(null);
-  const [display, setDisplay] = useState(0);
+  // Real value on the server and without JS; the browser zeroes it only if it will animate.
+  const [display, setDisplay] = useState(value);
   const started = useRef(false);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
-    const reduce =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
-      document.documentElement.getAttribute("data-force-motion") !== "true";
+    if (started.current || prefersReducedMotion() || typeof IntersectionObserver === "undefined") {
+      setDisplay(value);
+      return;
+    }
+    setDisplay(0);
 
     const run = () => {
       if (started.current) return;
       started.current = true;
-      if (reduce) {
-        setDisplay(value);
-        return;
-      }
       const start = performance.now();
       const tick = (now: number) => {
         const t = Math.min(1, (now - start) / duration);
@@ -52,10 +51,6 @@ export function CountUp({
       requestAnimationFrame(tick);
     };
 
-    if (typeof IntersectionObserver === "undefined") {
-      run();
-      return;
-    }
     const observer = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && run()),
       { threshold: 0.4 }

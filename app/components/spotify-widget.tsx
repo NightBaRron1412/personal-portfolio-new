@@ -137,8 +137,8 @@ export function SpotifyWidget() {
             ) : (
               <span className="h-1 w-1 rounded-full bg-text-faint" />
             )}
-            <span className="mono text-[8px] uppercase tracking-wider text-accent">
-              {data.isPlaying ? "playing" : "last played"}
+            <span className="mono text-[11px] text-accent">
+              {data.isPlaying ? "Playing" : "Last played"}
             </span>
           </div>
           <div className="overflow-hidden">

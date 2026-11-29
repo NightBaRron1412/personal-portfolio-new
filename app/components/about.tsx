@@ -86,7 +86,7 @@ export function About() {
           </div>
 
           <div className="panel ticks col-span-2 flex items-center gap-2.5 p-4">
-            <span className="pulse-dot relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
+            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
             <span className="mono text-xs text-text-secondary">
               open to interesting problems &amp; collaborations
             </span>

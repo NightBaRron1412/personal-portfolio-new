@@ -129,7 +129,7 @@ export function AnimatedTestimonials({
                 aria-label={`Go to testimonial ${i + 1}`}
                 aria-pressed={isActive(i)}
                 className={
-                  "h-1.5 rounded-full transition-all " +
+                  "h-1.5 rounded-full transition-[width,background-color] " +
                   (isActive(i) ? "w-5 bg-accent" : "w-1.5 bg-border-strong hover:bg-text-faint")
                 }
               />

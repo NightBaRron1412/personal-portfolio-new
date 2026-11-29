@@ -16,7 +16,6 @@ import { Contact } from "./components/contact";
 import { Footer } from "./components/footer";
 import { SpotifyWidget } from "./components/spotify-widget";
 import { CursorGlow } from "./components/cursor-glow";
-import { AmbientEffects } from "./components/ambient-effects";
 import { HeroBackdrop } from "./components/hero-backdrop";
 
 export default function HomePage() {
@@ -32,7 +31,6 @@ export default function HomePage() {
       {/* animated plasma shader band with scroll parallax */}
       <HeroBackdrop />
       <div className="aurora" aria-hidden />
-      <AmbientEffects />
       <CursorGlow />
       <ScrollProgress />
       <Nav />

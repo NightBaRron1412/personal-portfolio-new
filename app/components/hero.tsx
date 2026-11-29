@@ -47,18 +47,17 @@ export function Hero() {
           animate="show"
         >
           <motion.p variants={item} className="eyebrow flex items-center gap-2">
-            <span className="pulse-dot relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
+            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
             senior software engineer — amd rocm
           </motion.p>
 
           <motion.div variants={item}>
-            <h1 className="mt-5 text-gradient">
+            <h1 className="mt-5 text-text-primary">
               <DecoderText text="Amir Shetaia" />
             </h1>
             <span
               aria-hidden
-              className="underline-grow mt-4 block h-1 w-24 rounded-full"
-              style={{ background: "var(--gradient)" }}
+              className="underline-grow mt-4 block h-1 w-24 rounded-full bg-accent"
             />
           </motion.div>
 
@@ -93,7 +92,7 @@ export function Hero() {
             variants={item}
             className="mt-7 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent-soft px-3 py-1.5"
           >
-            <span className="pulse-dot relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
+            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
             <span className="mono text-xs text-accent">open to interesting problems &amp; collaborations</span>
           </motion.div>
 
