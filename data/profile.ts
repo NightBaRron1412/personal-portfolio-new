@@ -1,32 +1,14 @@
-/**
- * Single source of truth for every word on the site.
- * To add a role, project, award or side build, edit this file only:
- * the homepage, /work/[slug] pages, sitemap and structured data all read from it.
- */
-
+// Place your portrait at: public/images/portrait.webp (or portrait.jpg)
 export const profile = {
   name: "Amir Shetaia",
-  title: "Senior Software Engineer, AMD",
-  location: "Toronto area, Ontario, Canada",
+  title: "Senior Software Engineer | Systems, HPC, and ML",
+  location: "Ontario, Canada",
+  headline: "Senior Software Engineer at AMD | MASc. in Electrical & Computer Engineering",
+  portrait: "/images/portrait.webp", // Fallback to initials if not present
+  portraitBadges: ["Systems", "HPC", "ML"],
   summary:
-    "Senior Software Engineer at AMD writing Linux GPU drivers for machine-learning and data-center workloads on ROCm. Previously built a deterministic sparse solver at Huawei and researched reproducible LLM-assisted log parsing at Queen's University (EASE 2026).",
-
-  /** Hero: the thesis of the whole site. */
-  hero: {
-    lead: "I make machines behave",
-    emphasis: "the same way twice",
-    intro:
-      "I'm a senior software engineer on AMD's ROCm team, writing the Linux GPU drivers that machine-learning and data-center workloads run on. Before that I made a parallel sparse solver return bit-identical answers at Huawei, and at Queen's I built a log parser that uses a language model without inheriting its randomness. Different layers, one habit: making systems predictable."
-  },
-
-  /** The four-line answer to "who is this?" for anyone in a hurry. */
-  glance: [
-    { label: "Now", value: "Linux GPU drivers, ROCm", where: "AMD · 2026–" },
-    { label: "Before", value: "Deterministic sparse solvers", where: "Huawei R&D · 2024–26" },
-    { label: "Research", value: "Reproducible LLM log parsing", where: "Queen's · EASE 2026" },
-    { label: "Origin", value: "Mechatronics & robotics", where: "Mansoura, Egypt" }
-  ],
-
+    "Senior Software Engineer at AMD working on GPU drivers for machine learning and data center workloads on the ROCm open-source platform. Background in deterministic optimization solvers, high-performance computing, and embedded systems with a strong focus on formal methods, verification, and machine learning systems.",
+  bio: `Senior Software Engineer at AMD developing GPU drivers for the ROCm platform. Specializing in HPC systems, embedded systems architecture, and performance optimization. Experienced with OpenMP, performance profiling, and real-time systems. Research background in formal methods, verification & validation, and applications of LLMs in system design.`,
   social: {
     github: "https://github.com/NightBaRron1412",
     githubAmd: "https://github.com/ashetaia-amd",
@@ -34,413 +16,361 @@ export const profile = {
     email: "mailto:ashetaia01@gmail.com"
   },
   resumeUrl: "/Amir-Shetaia-Resume.pdf",
-  contact: { email: "ashetaia01@gmail.com" },
-
-  /** Flagship work. Each entry gets its own page at /work/<slug>. */
-  projects: [
-    {
-      slug: "optverse",
-      title: "OptVerse: Deterministic Sparse Linear Solver",
-      kicker: "Same input, same answer, at full speed",
-      role: "R&D Software Engineer",
-      org: "Huawei",
-      years: "2024 – 2026",
-      description:
-        "Made the Cholesky solver inside Huawei's OptVerse optimizer return bit-for-bit identical results across runs, in C++ and OpenMP, without giving up parallel throughput.",
-      tech: ["C++", "OpenMP", "HPC", "Sparse linear algebra", "Profiling"],
-      repo: "",
-      demo: "",
-      links: [] as { label: string; href: string }[],
-      details: {
-        problem:
-          "Parallel sparse Cholesky factorization produced slightly different results on every run. Floating-point addition isn't associative, so the order in which OpenMP threads finished their partial sums leaked into the answer.",
-        why:
-          "An optimizer that can't reproduce its own output is hard to benchmark and harder to debug: a regression and a scheduling accident look identical.",
-        approach:
-          "Traced the variation to parallel reduction order and floating-point accumulation order, then introduced deterministic reduction and scheduling strategies with controlled accumulation. Profiled the hot paths afterwards to win back the throughput the determinism constraints cost.",
-        results:
-          "A deterministic Cholesky solver with reproducible output across runs. Separately, optimizations to the sparse linear solvers delivered up to 40% performance improvement, and analysis on Hans Mittelmann's public optimization benchmarks fed back into OptVerse's competitiveness."
-      }
-    },
-    {
-      slug: "deepparse",
-      title: "DeepParse: Hybrid Log Parsing with LLM-Synthesized Regex Masks",
-      kicker: "An LLM's judgment, without its randomness",
-      role: "Lead author · Master's thesis",
-      org: "Queen's University · CritLab",
-      years: "2024 – 2026",
-      description:
-        "A log parser that asks a fine-tuned LLM to write regex masks once, offline, then parses every line deterministically with Drain. 97.6% parsing accuracy on 16 LogHub systems, about 100× faster than per-line LLM inference.",
-      tech: ["Python", "LLMs", "DeepSeek-R1", "LoRA", "Drain", "NLP"],
-      repo: "https://github.com/NightBaRron1412/DeepParse",
-      demo: "",
-      links: [
-        { label: "Code", href: "https://github.com/NightBaRron1412/DeepParse" },
-        { label: "Thesis (QSpace)", href: "https://hdl.handle.net/1974/36138" },
-        { label: "Model adapter", href: "https://huggingface.co/NightBaRron1412/deepparse-r1-8b" }
-      ],
-      details: {
-        problem:
-          "Logs are how engineers find out what a system did, but turning raw lines into templates is hard. Heuristic parsers like Drain are fast and deterministic but miss variables; parsing every line with an LLM is accurate but slow, expensive and different every time.",
-        why:
-          "Anomaly detection and root-cause analysis are only as good as the templates underneath them, and a parser that changes its mind between runs makes every downstream result suspect.",
-        approach:
-          "Separate the stochastic part from the deterministic part. At install time, an entropy-greedy sampler picks a small set of logs and a LoRA-tuned DeepSeek-R1-Distill-Llama-8B writes a validated bundle of regex masks. At run time, those masks replace variables with typed placeholders and Drain clusters the result, in linear time, forever.",
-        results:
-          "97.6% average parsing accuracy across 16 LogHub-2k systems, 0.30 s per 100 logs versus 29 s for per-line LLaMA-7B parsing, and identical templates for identical inputs by construction. Accepted at EASE 2026 in Glasgow, and the basis of my master's thesis."
-      }
-    },
-    {
-      slug: "vehiplus",
-      title: "VehiPlus: Embedded Telematics & Driver Assistance Platform",
-      kicker: "A car's senses on a Raspberry Pi",
-      role: "Developer",
-      org: "Independent project",
-      years: "2023 – 2024",
-      description:
-        "A Raspberry Pi 4 platform combining OBD-II telemetry, MQTT messaging, YOLO object detection and MobileNet inference for real-time diagnostics and driver assistance.",
-      tech: ["Raspberry Pi", "OBD-II", "MQTT", "YOLO", "TensorFlow", "MobileNet"],
-      repo: "https://github.com/NightBaRron1412/VehiPlus",
-      demo: "",
-      links: [{ label: "Code", href: "https://github.com/NightBaRron1412/VehiPlus" }],
-      details: {
-        problem:
-          "Diagnostics and driver assistance need real-time processing on hardware with tight compute budgets and unreliable connectivity.",
-        why:
-          "Software-defined vehicles push more of the car's behaviour into updatable software, which only works if the edge platform is fast, connected and safe to update.",
-        approach:
-          "OBD-II for vehicle state, MQTT for cloud connectivity, YOLO for visual perception and TensorFlow MobileNet for efficient on-device inference, all on a Raspberry Pi 4, with an over-the-air update path.",
-        results:
-          "Lane departure warnings and collision avoidance alerts with sub-100 ms latency, live telemetry, and an OTA update framework as a proof of concept for a software-defined vehicle platform."
-      }
-    }
+  hero: {
+    name: "Amir Shetaia",
+    subtitle: "Senior Software Engineer | Systems, HPC, and ML",
+    bio: "Developing GPU drivers for ML and data center workloads at AMD on the ROCm platform. Background in HPC optimization, formal methods, and verification systems.",
+    commands: [
+      "GPU drivers @ AMD ROCm",
+      "HPC optimization with OpenMP",
+      "Formal methods & verification research",
+      "Real-time systems & embedded design"
+    ],
+    now: "Developing GPU drivers for machine learning and data center workloads on the ROCm open-source platform at AMD."
+  },
+  quickFacts: [
+    { label: "Current Role", value: "Sr. Software Engineer @ AMD" },
+    { label: "Location", value: "Ontario, Canada" },
+    { label: "Education", value: "MASc ECE, Queen's University (GPA 4.3/4.3)" },
+    { label: "Focus", value: "Deterministic Solvers, HPC, ML Systems" }
   ],
-
-  /** Academic identity. */
-  research: {
-    lab: { name: "CritLab, Safety-Critical Software Engineering", url: "https://critlab.smithengineering.queensu.ca/" },
-    collaborator: "Dr. Sean Kauffman",
-    interests: [
-      "Formal methods and runtime verification",
-      "Reproducibility in ML-assisted tooling",
-      "Log analysis and anomaly detection",
-      "Real-time and safety-critical systems"
+  nowCard: {
+    title: "Now",
+    body: "Currently developing GPU drivers for machine learning and data center workloads on the ROCm open-source platform at AMD."
+  },
+  skills: {
+    "Languages": [
+      { name: "C/C++" },
+      { name: "Python" },
+      { name: "C#" },
+      { name: "Java" },
+      { name: "Rust" },
+      { name: "Go" },
+      { name: "SQL" },
+      { name: "JavaScript" },
+      { name: "Assembly" },
+      { name: "MATLAB" }
     ],
-    publications: [
-      {
-        title: "DeepParse: Hybrid Log Parsing with LLM-Synthesized Regex Masks",
-        authors: "Amir Shetaia, Sean Kauffman",
-        venue: "30th International Conference on Evaluation and Assessment in Software Engineering (EASE 2026), Glasgow",
-        year: "2026",
-        status: "Accepted, to appear (ACM)",
-        href: "https://github.com/NightBaRron1412/DeepParse",
-        bibtex: `@inproceedings{shetaia2026deepparse,
-  author    = {Shetaia, Amir and Kauffman, Sean},
-  title     = {{DeepParse}: Hybrid Log Parsing with {LLM}-Synthesized Regex Masks},
-  booktitle = {Proceedings of the 30th International Conference on Evaluation
-               and Assessment in Software Engineering ({EASE} 2026)},
-  year      = {2026},
-  address   = {Glasgow, Scotland, United Kingdom},
-  publisher = {ACM},
-  note      = {To appear}
-}`
-      },
-      {
-        title: "DeepParse: Hybrid LLM-Guided Pattern Mining for Accurate and Reproducible Log Parsing",
-        authors: "Amir Shetaia",
-        venue: "MASc thesis, Queen's University",
-        year: "2026",
-        status: "Published on QSpace",
-        href: "https://hdl.handle.net/1974/36138",
-        bibtex: ""
-      }
+    "Firmware and Embedded": [
+      { name: "Zephyr" },
+      { name: "AUTOSAR OS" },
+      { name: "Embedded Linux" },
+      { name: "MCU Debugging" },
+      { name: "Buildroot" }
     ],
-    teaching: [
-      { code: "ELEC 471", name: "Safety-Critical Software Engineering", note: "Tutorials on hazard analysis (HARA, FMEA, STPA), requirements, and model checking." },
-      { code: "APSC 142", name: "Introduction to Computer Programming", note: "Labs and mentoring for first-year engineers learning C." }
+    "Protocols and Standards": [
+      { name: "MCTP" },
+      { name: "PLDM" },
+      { name: "SPDM" },
+      { name: "FRU" },
+      { name: "CAN" },
+      { name: "LIN" },
+      { name: "I2C" },
+      { name: "SPI" },
+      { name: "SMBus" },
+      { name: "I3C" },
+      { name: "Sensor Management" }
+    ],
+    "Cloud and DevOps": [
+      { name: "AWS" },
+      { name: "Docker" },
+      { name: "Kubernetes" },
+      { name: "Terraform" },
+      { name: "CI/CD" }
+    ],
+    "System Design": [
+      { name: "Distributed Systems" },
+      { name: "Multithreading" },
+      { name: "OpenMP" },
+      { name: "HPC" },
+      { name: "Computer Architecture" }
+    ],
+    "Debug and Tools": [
+      { name: "GDB" },
+      { name: "WinDbg" },
+      { name: "Wireshark" },
+      { name: "Oscilloscope/Logic Analyzer" }
+    ],
+    "AI and ML": [
+      { name: "TensorFlow" },
+      { name: "PyTorch" },
+      { name: "Hugging Face" },
+      { name: "Scikit-Learn" },
+      { name: "YOLO" },
+      { name: "NLP" },
+      { name: "LLMs" }
     ]
   },
-
-  /**
-   * The career as chapters. `roles` reference experience entries by index-free key
-   * (company + role) so reordering experience never breaks the story.
-   */
-  chapters: [
-    {
-      numeral: "I",
-      years: "2019 – 2022",
-      place: "Mansoura, Egypt",
-      title: "The bench",
-      body: [
-        "It started with mechatronics at Mansoura University: motors, sensors and control loops, the places where code has to answer to something physical.",
-        "I co-founded the Mansoura Robotics Club and helped grow it into four hackathons with more than 4,000 participants and partners like MathWorks and Dassault Systèmes. Teaching followed naturally: a year of embedded systems courses on Arduino and STM32 for over a hundred students."
-      ],
-      roles: ["Mansoura Robotics Club/Co-Founder", "UCCD Mansoura Engineering/Embedded Systems Instructor"]
-    },
-    {
-      numeral: "II",
-      years: "2022 – 2023",
-      place: "Cairo",
-      title: "Below the operating system",
-      body: [
-        "Then down a layer. Linker scripts, interrupt handlers, bootloaders and AUTOSAR internals at Siemens EDA. LiDAR perception and sensor fusion for low-speed autonomous vehicles at Tekomoro. CAN and LIN tooling at Valeo, where the CI automation I built cut regression time by 30%.",
-        "Three companies in eighteen months, all working at the boundary where software meets a bus, a sensor or a chip."
-      ],
-      roles: ["Siemens EDA/Embedded Software Engineer", "Tekomoro/Software Engineer", "Valeo/Embedded Software Engineer"]
-    },
-    {
-      numeral: "III",
-      years: "2023 – 2024",
-      place: "Cairo → Shenzhen",
-      title: "Scale",
-      body: [
-        "At Huawei I traded single boards for telecom-grade cloud, configuring virtualized network functions in the Packet Switching core. The same year I took First Prize in the Cloud Track at the global final of the Huawei ICT Competition in Shenzhen, and graduated in the top ten of my class.",
-        "On the side, I reviewed technical books for Packt and wrote certification-style question banks."
-      ],
-      roles: ["HUAWEI/Cloud Engineer", "Packt/Technical Reviewer & Editor"]
-    },
-    {
-      numeral: "IV",
-      years: "2024 – 2026",
-      place: "Kingston, Ontario",
-      title: "Proofs and logs",
-      photo: { src: "/images/portrait.webp", alt: "Amir Shetaia standing beside the Queen's University welcome sign in Kingston, Ontario" },
-      body: [
-        "I moved to Canada for a research master's at Queen's University, in CritLab, the safety-critical software lab, finishing with a 4.3/4.3 GPA.",
-        "My research asked a narrow question: can you use a language model's judgment without inheriting its randomness? DeepParse says yes. Let the model write the rules once, then parse deterministically forever. It became my thesis and a paper at EASE 2026. Along the way I taught safety-critical software engineering and first-year C, and managed the lab itself."
-      ],
-      roles: ["Critlab at Queen's University/Graduate Research Assistant", "Queen's University/Graduate Teaching Assistant", "Critlab at Queen's University/Laboratory Manager"]
-    },
-    {
-      numeral: "V",
-      years: "2024 – 2026",
-      place: "Remote, Vancouver team",
-      title: "The same answer, every run",
-      body: [
-        "In parallel, Huawei's R&D group in Vancouver brought me onto OptVerse, its mathematical optimization engine. The job was to make a parallel sparse Cholesky solver return bit-identical results on every run, then claw back the speed that cost.",
-        "In practice that meant chasing a difference in the sixteenth digit back to which thread happened to finish first."
-      ],
-      roles: ["HUAWEI/R&D Software Engineer"]
-    },
-    {
-      numeral: "VI",
-      years: "2026 –",
-      place: "Toronto",
-      title: "Into the driver",
-      body: [
-        "Now I'm at AMD on the ROCm platform, writing Linux GPU drivers for machine-learning and data-center workloads, and debugging the kernel, driver and runtime issues that customers and QA bring back.",
-        "It is the same thread that started on a robotics bench in Mansoura: getting software and hardware to agree on what actually happened."
-      ],
-      roles: ["AMD/Senior Software Engineer"]
-    }
-  ],
-
   experience: [
     {
       company: "AMD",
+      companyUrl: "https://www.amd.com",
+      logo: "/images/logos/amd.svg",
       role: "Senior Software Engineer",
-      dates: "Jan 2026 – Present",
-      location: "Toronto area, Ontario",
-      summary: "Linux GPU drivers for machine-learning and data-center workloads on the open-source ROCm platform.",
+      type: "Permanent Full-time",
+      dates: "Jan 2026 — Present",
+      location: "Toronto, Ontario, Canada · On-site",
+      summary:
+        "Developing GPU drivers for machine learning and data center workloads on the ROCm open-source platform.",
       bullets: [
-        "Developing Linux GPU drivers for ML and data-center workloads on ROCm, for current and next-generation AMD GPUs.",
-        "Debugging and resolving complex kernel, driver and runtime issues reported by customers and QA.",
+        "Developing GPU drivers for machine learning and data center workloads on the ROCm open-source platform.",
+        "Contributing to high-impact software projects supporting current and next-generation AMD GPUs.",
+        "Debugging and resolving complex Linux kernel and driver issues reported by customers and QA.",
         "Designing and implementing new driver features, documenting technical decisions and trade-offs.",
-        "Working with compute, machine-learning and hardware teams, and with the open-source community upstream."
+        "Collaborating with compute, machine learning, and hardware teams across AMD.",
+        "Engaging with the open-source community through upstream contributions and reviews."
       ],
-      tech: ["C", "Linux kernel", "GPU drivers", "ROCm"]
+      tech: ["Embedded Linux", "C++", "GPU Drivers", "ROCm", "Linux Kernel"]
     },
     {
       company: "HUAWEI",
+      companyUrl: "https://www.huawei.com",
+      logo: "/images/logos/Huawei_Standard_logo.svg.png",
       role: "R&D Software Engineer",
-      dates: "Dec 2024 – Jan 2026",
+      dates: "Dec 2024 — Jan 2026",
       location: "Vancouver, BC (Remote)",
-      summary: "Deterministic, high-performance sparse linear solvers in C++ for the OptVerse optimization engine.",
+      summary:
+        "Developed deterministic sparse linear solvers in C++ for large-scale optimization problems with a focus on HPC and reproducibility.",
       bullets: [
-        "Built a deterministic version of the OptVerse Cholesky solver in C++, reproducible across runs.",
-        "Optimized sparse linear solvers for large-scale optimization problems, with up to 40% performance improvement.",
-        "Accelerated solver modules with OpenMP; profiled to find and remove bottlenecks.",
-        "Analyzed solver performance on Hans Mittelmann's benchmarks to improve OptVerse's competitiveness."
+        "Developed a deterministic version of the OptVerse Cholesky solver in C++, ensuring reproducibility across runs.",
+        "Optimized sparse linear solvers in C++ for large-scale optimization problems.",
+        "Applied parallel programming (OpenMP) and HPC techniques to accelerate solver modules.",
+        "Performed profiling and performance analysis to identify bottlenecks and guide optimizations.",
+        "Investigated sources of non-determinism (parallel execution, floating-point operations) and contributed efficient solutions.",
+        "Analyzed solver performance on Hans Mittelmann's benchmarks to provide insights that improved OptVerse competitiveness."
       ],
-      tech: ["C++", "OpenMP", "HPC", "Python", "Linear programming"]
+      tech: ["C++", "OpenMP", "HPC", "Python", "Linear Programming"]
     },
     {
       company: "Critlab at Queen's University",
+      companyUrl: "https://critlab.smithengineering.queensu.ca/",
+      logo: "/images/logos/critlab-logo.svg",
       role: "Laboratory Manager",
-      dates: "Sep 2025 – Dec 2025",
+      dates: "Sep 2025 — Dec 2025",
       location: "Kingston, ON",
-      summary: "Ran the equipment, inventory and physical space of the safety-critical software research lab.",
+      summary:
+        "Managed equipment and physical environment of the Safety Critical Software Engineering research lab.",
       bullets: [
-        "Maintained the lab's equipment, development hardware, test tools and simulation devices.",
-        "Tracked assignments and usage to inform purchasing and resource planning.",
-        "Kept the space safe and organized for lab members."
+        "Monitored and maintained equipment and physical environment of the research lab.",
+        "Kept an up-to-date inventory of desks, workstation equipment, development hardware, test tools, and simulation devices.",
+        "Tracked equipment location and assignments, coordinating access for lab members and ensuring proper usage.",
+        "Identified high-use and low-use equipment to support purchasing decisions and resource planning.",
+        "Maintained a safe and organized lab space, addressing safety and usability concerns as they arose."
       ],
-      tech: ["Operations", "Lab management"]
+      tech: ["Team Leadership", "Engineering"]
     },
     {
       company: "Critlab at Queen's University",
+      companyUrl: "https://critlab.smithengineering.queensu.ca/",
+      logo: "/images/logos/critlab-logo.svg",
       role: "Graduate Research Assistant",
-      dates: "Sep 2024 – Dec 2025",
+      dates: "Sep 2024 — Dec 2025",
       location: "Kingston, ON",
-      summary: "Research on bringing LLMs and NLP into formal verification and anomaly detection.",
+      summary:
+        "Research on integrating Large Language Models (LLMs) and NLP techniques into formal verification and anomaly detection systems.",
       bullets: [
-        "Built DeepParse, a hybrid LLM-plus-Drain log parser (EASE 2026, master's thesis).",
-        "Explored LLM support for formal verification, anomaly detection and safety-critical system analysis.",
-        "Investigated AI-assisted workflows for model checking, trace analysis and automated reasoning."
+        "Member of CritLab, conducting research on integrating LLMs and NLP techniques into formal verification and anomaly detection systems.",
+        "Developed DeepParse, a hybrid LLM-enhanced log parsing framework that integrates large language models with rule-based parsers to improve accuracy and reduce manual configuration.",
+        "Conducted research on applying LLMs and NLP methods to support formal verification, anomaly detection, and safety-critical system analysis.",
+        "Investigated novel AI-assisted workflows for model checking, trace analysis, and automated reasoning in high-assurance software."
       ],
-      tech: ["Formal verification", "Model checking", "LLMs", "ISO 26262", "Python"]
+      tech: ["Embedded Devices", "Model Checking", "ISO 26262", "Formal Verification", "LLM", "Machine Learning"]
     },
     {
       company: "Queen's University",
+      companyUrl: "https://www.queensu.ca",
+      logo: "/images/logos/QueensLogo_colour.png",
       role: "Graduate Teaching Assistant",
-      dates: "Sep 2024 – Dec 2025",
+      dates: "Sep 2024 — Dec 2025",
       location: "Kingston, ON",
-      summary: "Teaching assistant for ELEC 471 (Safety-Critical Software Engineering) and APSC 142 (Intro to Programming).",
+      summary:
+        "Teaching assistant for ELEC 471 (Safety Critical Software Engineering) and APSC 142 (Intro to Computer Programming).",
       bullets: [
-        "ELEC 471: tutorials on requirements engineering and hazard analysis (HARA, FMEA, STPA); supported model-checking work.",
-        "APSC 142: weekly labs, grading and mentoring for first-year engineers learning C."
+        "ELEC 471: Delivered tutorials on safety-critical development, requirements engineering, hazard analysis, HARA, FMEA, STPA.",
+        "Supported students in using model checking tools and formal verification techniques to analyze system behaviour.",
+        "APSC 142: Supported weekly labs, grading, and mentoring for first-year engineering students learning C programming.",
+        "Taught C programming, problem-solving patterns, and computational thinking."
       ],
-      tech: ["C", "Model checking", "Teaching"]
+      tech: ["C", "Model Checking", "Teaching", "Verification and Validation"]
     },
     {
       company: "Packt",
+      companyUrl: "https://www.packtpub.com",
+      logo: "/images/logos/Packt-Logo.png",
       role: "Technical Reviewer & Editor",
-      dates: "Jan 2023 – Oct 2024",
+      dates: "Jan 2023 — Oct 2024",
       location: "London, UK (Remote)",
-      summary: "Technical reviewer for published books; wrote certification-style question banks.",
+      summary:
+        "Technical reviewer for published books, ensuring accuracy, clarity, and relevance of technical content.",
       bullets: [
-        "Reviewed published books for technical accuracy, clarity and relevance.",
-        "Created and validated certification-style question banks and practice exams.",
-        "Validated hands-on exercises and code samples with authors and editors."
+        "Served as a technical reviewer for multiple published books, ensuring accuracy, clarity, and relevance of technical content.",
+        "Created certification-style question banks and practice exams aligned with industry standards and learning objectives.",
+        "Reviewed and validated hands-on exercises, code samples, and explanations for emerging technologies.",
+        "Collaborated with authors and editors to improve structure, technical depth, and reader engagement across publications."
       ],
-      tech: ["Technical writing"]
+      tech: ["Technical Writing", "Information Technology"]
     },
     {
       company: "HUAWEI",
+      companyUrl: "https://www.huawei.com",
+      logo: "/images/logos/Huawei_Standard_logo.svg.png",
       role: "Cloud Engineer",
-      dates: "Dec 2023 – Aug 2024",
+      dates: "Dec 2023 — Aug 2024",
       location: "Cairo, Egypt",
-      summary: "Cloud infrastructure and networking in the Packet Switching core team.",
+      summary:
+        "Worked on cloud infrastructure and networking solutions within the Packet Switching team.",
       bullets: [
-        "Deployed and optimized high-availability, scalable cloud systems.",
-        "Configured virtualized network functions (VNFs) and cloud-native workloads on Huawei Cloud."
+        "Worked on cloud infrastructure and networking solutions within the Packet Switching team.",
+        "Contributed to the deployment and optimization of high-availability, scalable cloud systems.",
+        "Assisted in configuring virtualized network functions (VNFs) and managing cloud-native workloads.",
+        "Gained hands-on experience with telecom-grade systems, cloud orchestration, and Huawei's proprietary platforms."
       ],
-      tech: ["Cloud infrastructure", "VNFs", "Packet switching"]
+      tech: ["Cloud Services", "Cloud Infrastructure", "Packet Switching"]
     },
     {
       company: "Valeo",
+      companyUrl: "https://www.valeo.com",
+      logo: "/images/logos/Valeo_Logo.svg.png",
       role: "Embedded Software Engineer",
-      dates: "Jul 2023 – Nov 2023",
+      dates: "Jul 2023 — Nov 2023",
       location: "Cairo, Egypt",
-      summary: "Automotive protocol tooling, test integration and CI automation.",
+      summary:
+        "Developed embedded software for automotive systems with focus on protocol integration, testing, and CI automation.",
       bullets: [
-        "Added Saleae and PicoScope analyzer support to the global integration testing tool.",
-        "Built a UI tool for the Baby-LIN-II bus simulator to view, record and analyze LIN signals.",
-        "Wrote CI automation in WPF, C# and Python that cut regression time by 30%.",
-        "Worked with CAN/LIN, I2C/SPI, and validated MCTP, PLDM and SPDM communication standards."
+        "Added support for Saleae and PicoScope analyzers in the global integration testing tool.",
+        "Built a UI tool for Baby-LIN-II (LIN-bus simulation device) to view, record, and analyze LIN signals.",
+        "Developed CI automation tools and scripts with WPF, C#, and Python.",
+        "Improved performance and reliability of GUI tools for automotive testing.",
+        "Worked with CAN/LIN protocols, conducted validation, and ensured MISRA C compliance."
       ],
-      tech: ["C#", "Python", "CAN/LIN", "WPF"]
+      tech: ["Embedded Devices", "Python", "Embedded Software", "WPF"]
     },
     {
       company: "Tekomoro",
+      companyUrl: "https://www.linkedin.com/company/tekomoro/",
+      logo: "/images/logos/Tekomoro.png",
       role: "Software Engineer",
-      dates: "Sep 2022 – Nov 2023",
+      dates: "Sep 2022 — Nov 2023",
       location: "Cairo, Egypt",
-      summary: "Autonomous driving software for low-speed autonomous vehicles.",
+      summary:
+        "Developed autonomous driving software for Low-Speed Autonomous Vehicles using LiDARs, cameras, and IMUs.",
       bullets: [
-        "Worked on perception, localization and path planning with LiDARs, cameras and IMUs.",
+        "Developed autonomous driving software for Low-Speed Autonomous Vehicles (LSAVs) using LiDARs (mechanical and solid-state), cameras, and IMUs.",
+        "Contributed to perception, localization, and path planning modules.",
         "Built and tested a LiDAR-based obstacle detection and tracking system.",
         "Improved navigation accuracy in GPS-denied environments through sensor fusion."
       ],
-      tech: ["Python", "LiDAR", "Sensor fusion", "Autonomous vehicles"]
+      tech: ["Embedded Devices", "Autonomous Vehicles", "Embedded Software", "Python", "Cloud Infrastructure"]
     },
     {
       company: "UCCD Mansoura Engineering",
+      companyUrl: "https://www.linkedin.com/company/uccd-mansoura-engineering/",
+      logo: "/images/logos/UCCD.png",
       role: "Embedded Systems Instructor",
-      dates: "Feb 2022 – Feb 2023",
-      location: "Mansoura, Egypt",
-      summary: "Project-based embedded systems courses on Arduino and STM32.",
+      dates: "Feb 2022 — Feb 2023",
+      location: "El Mansoura, Egypt",
+      summary:
+        "Delivered hands-on training in embedded systems, covering microcontrollers, sensors, and real-time applications.",
       bullets: [
-        "Designed and taught project-based curricula on microcontrollers, sensors and real-time applications.",
-        "Guided more than 100 students through labs and final projects."
+        "Delivered hands-on training in embedded systems, covering microcontrollers, sensors, and real-time applications.",
+        "Designed and taught project-based curricula using platforms like Arduino and STM32.",
+        "Guided students through practical labs and final projects to build industry-relevant skills.",
+        "Helped over 100+ students gain foundational and advanced knowledge in embedded systems."
       ],
-      tech: ["C", "Arduino", "STM32", "Teaching"]
+      tech: ["Presentation Skills", "Arduino", "C", "Embedded Systems", "Embedded Software"]
     },
     {
       company: "Siemens EDA",
+      companyUrl: "https://eda.sw.siemens.com",
+      logo: "/images/logos/siemens-ag-logo.svg",
       role: "Embedded Software Engineer",
-      dates: "Jul 2022 – Nov 2022",
+      dates: "Jul 2022 — Nov 2022",
       location: "Cairo, Egypt",
-      summary: "MCU internals, RTOS, AUTOSAR, functional safety and embedded Linux (internship).",
+      summary:
+        "Gained hands-on experience with MCU fundamentals, RTOS, AUTOSAR, functional safety, and embedded Linux development.",
       bullets: [
-        "MCU fundamentals: startup, memory, linker scripts, compilation flow and interrupt handling.",
-        "Bootloaders, RTOS internals (AUTOSAR OS, Zephyr) and ISO 26262 functional safety.",
-        "Embedded Linux with Buildroot: kernel, drivers and board bring-up."
+        "Gained hands-on experience with MCU fundamentals, including CPU architecture, memory management, startup processes, linker scripts, compilation flow, and interrupt handling.",
+        "Worked with debugging tools to analyze and troubleshoot embedded software.",
+        "Explored DevOps practices in embedded systems development, contributing to workflow automation and build processes.",
+        "Conducted a deep dive into bootloaders, RTOS fundamentals, and AUTOSAR OS/layered architecture.",
+        "Developed understanding of functional safety standards (ISO 26262) and their application in embedded software.",
+        "Practiced Embedded Linux development using Buildroot and related tools, gaining exposure to kernel, drivers, and board bring-up workflows."
       ],
-      tech: ["C", "RTOS", "AUTOSAR", "Embedded Linux"]
+      tech: ["Embedded Software", "Embedded Linux", "RTOS", "C++", "AUTOSAR"]
     },
     {
       company: "Mansoura Robotics Club",
+      companyUrl: "https://www.mansourarobotics.org/",
+      logo: "/images/logos/Mansoura Robotics.png",
       role: "Co-Founder",
-      dates: "Feb 2021 – Oct 2022",
-      location: "Mansoura, Egypt",
-      summary: "Co-founded a student robotics club focused on hands-on learning and community.",
+      dates: "Feb 2021 — Oct 2022",
+      location: "El Mansoura, Egypt",
+      summary:
+        "Co-founded a student-run robotics club focused on innovation, hands-on learning, and community building.",
       bullets: [
-        "Organized four hackathons with a combined attendance of more than 4,000.",
-        "Built partnerships with MathWorks and Dassault Systèmes.",
-        "Led workshops, training sessions and robotics competitions."
+        "Co-founded a student-run robotics club at Mansoura University focused on innovation, hands-on learning, and community building.",
+        "Organized 4 major hackathons with a combined attendance of over 4,000 participants.",
+        "Established partnerships with multinational companies including MathWorks and Dassault Systèmes.",
+        "Led workshops, training sessions, and robotics competitions to promote STEM and practical engineering skills among students."
       ],
-      tech: ["Leadership", "Event planning"]
+      tech: ["Project Management", "Team Leadership", "Presentation Skills", "Event Planning", "Embedded Software"]
     }
   ],
-
-  /** The few things that deserve to be said out loud. */
-  recognition: {
-    feature: {
-      title: "Huawei ICT Competition",
-      result: "First Prize, Global Final",
-      track: "Cloud Track (Cloud, AI & Big Data)",
-      place: "Shenzhen, China",
-      year: "2024",
-      context:
-        "An international student technology competition run by Huawei. I won the North Africa regional Grand Prize in Tunisia, then First Prize at the global final in Shenzhen."
-    },
-    ledger: [
-      { year: "2026", title: "Paper accepted at EASE 2026", note: "DeepParse, with Dr. Sean Kauffman. Glasgow, Scotland." },
-      { year: "2026", title: "MASc, Electrical & Computer Engineering", note: "Queen's University. GPA 4.3 / 4.3." },
-      { year: "2024", title: "BEng, Mechatronics Engineering", note: "Mansoura University. Excellence with Honours, top ten of class, Academic Excellence Scholarship." },
-      { year: "2022", title: "Ideal Student Award", note: "Mansoura University, for academic performance and leadership." },
-      { year: "2021 – 22", title: "Four hackathons, 4,000+ participants", note: "As co-founder of the Mansoura Robotics Club." }
-    ]
-  },
-
-
-  /** Three voices: someone I reported to, someone who reported to me, someone beside me. */
-  testimonials: [
+  projects: [
     {
-      quote:
-        "To sum it up: he's one of the top engineers I've met. Excellent leader, technical skills continuously exceed expectations, eager to learn, and delivers tasks on time.",
-      name: "Khaled Zoheir",
-      title: "Former manager",
-      avatar: "/images/avatars/Khaled Zohier.jpg"
+      title: "OptVerse: Deterministic Sparse Linear Solver",
+      role: "R&D Software Engineer · Huawei",
+      description:
+        "Made Huawei's OptVerse Cholesky solver bit-for-bit reproducible across runs in C++/OpenMP without giving up HPC throughput.",
+      tech: ["C++", "OpenMP", "HPC", "Sparse Linear Algebra", "Profiling"],
+      outcomes:
+        "Reproducible run-to-run output for a parallel sparse Cholesky solver, validated on Hans Mittelmann's optimization benchmarks to keep OptVerse competitive.",
+      repo: "",
+      demo: "",
+      featured: true,
+      images: [],
+      details: {
+        problem:
+          "Parallel sparse Cholesky factorization produced run-to-run variation — non-associative floating-point reductions and non-deterministic OpenMP scheduling gave slightly different results each run, blocking reproducible benchmarking and root-cause debugging.",
+        approach:
+          "Traced the non-determinism to parallel reduction order and floating-point accumulation order; introduced deterministic reduction/scheduling strategies with controlled accumulation, then profiled the hot paths to recover the throughput the determinism constraints cost.",
+        results:
+          "Delivered a deterministic Cholesky solver with reproducible output across runs, validated on Hans Mittelmann's optimization benchmarks to keep OptVerse competitive on large-scale problems."
+      }
     },
     {
-      quote:
-        "He genuinely supports his team and provides every possible way for them to succeed. A natural mentor and leader who elevates those around him.",
-      name: "Mahmoud Ebrahim",
-      title: "Former direct report, Robotics & Embedded Systems Engineer",
-      avatar: "/images/avatars/Mahmoud Ibrahim.jpg"
+      title: "DeepParse: LLM-Enhanced Log Parsing Framework",
+      role: "Project Lead",
+      description: "Hybrid log parsing system combining DeepSeek-R1:8B and Drain algorithm achieving 97.6% accuracy across 16 datasets.",
+      tech: ["LLMs", "DeepSeek-R1", "NLP", "Python", "Log Parsing"],
+      outcomes: "97.6% accuracy across 16 datasets, improved anomaly detection and debugging pipelines through LLM-driven template generation.",
+      repo: "https://github.com/NightBaRron1412/DeepParse",
+      demo: "",
+      featured: true,
+      images: ["/images/projects/deepparse-1.svg", "/images/projects/deepparse-2.svg"],
+      details: {
+        problem: "Log parsing is critical for debugging but traditional deterministic methods struggle with variable formats and new log types.",
+        approach: "Hybrid approach combining deterministic Drain parsing with LLM-driven template generation using DeepSeek-R1:8B for improved accuracy and adaptability.",
+        results: "Achieved 97.6% parsing accuracy on 16 diverse datasets, enabling more effective anomaly detection and faster root cause analysis."
+      }
     },
     {
-      quote:
-        "As an instructor, he brings people from nothing to deep knowledge, laying solid foundations and creating well-educated individuals who can solve real-world problems.",
-      name: "Mohamed Khalil",
-      title: "Team colleague, M.Sc. Mechatronics",
-      avatar: "/images/avatars/Mohamed Khalil.jpg"
+      title: "VehiPlus: Embedded Telematics & Driver Assistance Platform",
+      role: "Developer",
+      description: "Raspberry Pi 4 based real-time diagnostics platform combining OBD-II telemetry, MQTT messaging, YOLO object detection, and ML for driver assistance.",
+      tech: ["Raspberry Pi", "OBD-II", "MQTT", "YOLO", "TensorFlow", "MobileNet"],
+      outcomes: "Real-time lane departure warnings, collision avoidance alerts, live telemetry monitoring, and OTA update framework for software-defined vehicle platform.",
+      repo: "https://github.com/NightBaRron1412/VehiPlus",
+      demo: "",
+      featured: true,
+      images: ["/images/projects/vehicleplus-1.svg", "/images/projects/vehicleplus-2.svg"],
+      details: {
+        problem: "Vehicle diagnostics and driver assistance systems require real-time processing with edge compute constraints and reliable connectivity.",
+        approach: "Built edge ML platform on Raspberry Pi with OBD-II integration for vehicle state, MQTT for cloud connectivity, YOLO for visual perception, and TensorFlow MobileNet for efficient inference.",
+        results: "Implemented lane departure detection and collision avoidance alerts with sub-100ms latency, designed OTA update mechanism as proof-of-concept for SDV platform evolution."
+      }
     }
   ],
-
-  /** Things built outside work: products, tools and experiments (archive). */
   otherProjects: [
     {
       title: "Money Dashboard",
@@ -515,21 +445,109 @@ export const profile = {
       demo: ""
     }
   ],
-
-  /** Searchable vocabulary for recruiters; rendered as plain text, not badges. */
-  skills: {
-    Systems: ["C", "C++", "Linux kernel", "GPU drivers", "ROCm", "OpenMP", "HPC", "Multithreading", "Computer architecture"],
-    Embedded: ["Zephyr", "AUTOSAR OS", "Embedded Linux", "Buildroot", "CAN", "LIN", "I2C", "SPI", "I3C", "SMBus", "MCTP", "PLDM", "SPDM"],
-    Verification: ["Model checking", "Formal verification", "ISO 26262", "HARA / FMEA / STPA"],
-    "ML & data": ["PyTorch", "TensorFlow", "Hugging Face", "LoRA fine-tuning", "YOLO", "NLP", "LLMs"],
-    Tooling: ["GDB", "WinDbg", "perf", "ftrace", "Wireshark", "Oscilloscope / logic analyzer", "Docker", "Kubernetes", "Terraform", "AWS", "CI/CD"],
-    Languages: ["Python", "Rust", "Go", "C#", "Java", "SQL", "JavaScript", "Assembly", "MATLAB"]
+  education: {
+    degrees: [
+      {
+        school: "Queen's University",
+        schoolUrl: "https://www.queensu.ca",
+        logo: "/images/logos/QueensLogo_colour.png",
+        degree: "MASc. Electrical & Computer Engineering",
+        year: "2024 – 2025",
+        gpa: "4.3/4.3",
+        details: "Research focus: Formal Methods, Verification & Validation, Large Language Models, System Modeling, Real-Time Systems"
+      },
+      {
+        school: "Mansoura University",
+        schoolUrl: "https://www.mans.edu.eg/en",
+        logo: "/images/logos/Mansoura University.png",
+        degree: "BEng. Mechatronics Engineering",
+        year: "2019 – 2024",
+        gpa: "3.80/4.0",
+        details: "Excellence with Honours, Top 10 of class, Academic Excellence Scholarship"
+      }
+    ],
+    certifications: [],
+    awards: [
+      {
+        title: "HUAWEI ICT Competition (2024)",
+        issuer: "HUAWEI",
+        issuerUrl: "https://www.huawei.com",
+        details: "First Prize Global (Shenzhen, China) and Grand Prize North Africa Regional (Tunisia) in Cloud Track",
+        year: "2024"
+      },
+      {
+        title: "Ideal Student Award",
+        issuer: "Mansoura University",
+        issuerUrl: "https://www.mans.edu.eg/en",
+        details: "Recognition for academic performance and leadership",
+        year: "2022"
+      }
+    ]
+  },
+  testimonials: [
+    {
+      quote:
+        "During our volunteering activities at the Faculty of Engineering, I witnessed Amir's unwavering work ethic and dedication to excellence. He's an exceptional team player and proficient communicator who readily shares expertise and collaborates toward team objectives. A true tech enthusiast with contagious enthusiasm, and I wholeheartedly recommend him for any role.",
+      name: "Hoda Saleh",
+      title: "Volunteer Colleague, Faculty of Engineering MU",
+      avatar: "/images/avatars/Huda Saleh.png"
+    },
+    {
+      quote:
+        "It's difficult to recommend Amir because he has so many outstanding aspects. To sum it up: he's one of the top engineers I've met. Excellent leader, technical skills continuously exceed expectations, eager to learn, and delivers tasks on time without effort. Each point deserves its own recommendation.",
+      name: "Khaled Zoheir",
+      title: "Former Manager",
+      avatar: "/images/avatars/Khaled Zohier.jpg"
+    },
+    {
+      quote:
+        "Amir is a highly motivated and hardworking individual, one of the brightest students I've worked with. He consistently delivered tasks on time, solved problems smartly, and performed exceptionally well in technical internships.",
+      name: "Abdelrhman Mosad",
+      title: "Instructor & Embedded Software Engineer II",
+      avatar: "/images/avatars/Abdulrahman Mosad.jpg"
+    },
+    {
+      quote:
+        "Amir is the perfect person for the perfect job. As a leader, his priority is always the team. As an instructor, he brings people from nothing to deep knowledge, laying solid foundations and creating well-educated individuals who can solve real-world problems.",
+      name: "Mohamed Khalil",
+      title: "M.Sc. Mechatronics, Team Colleague",
+      avatar: "/images/avatars/Mohamed Khalil.jpg"
+    },
+    {
+      quote:
+        "Amir is an excellent team leader with outstanding knowledge. He genuinely supports his team and provides every possible way for them to succeed. A natural mentor and leader who elevates those around him.",
+      name: "Mahmoud Ebrahim",
+      title: "Former Direct Report, Robotics & Embedded Systems Engineer",
+      avatar: "/images/avatars/Mahmoud Ibrahim.jpg"
+    },
+    {
+      quote:
+        "Amir is a hardworking team leader with exceptional leadership skills and deep knowledge of embedded systems. He actively shares his expertise with others and creates an environment where team members grow and succeed.",
+      name: "Mahmoud Labib",
+      title: "Team Colleague, Process Development Engineer",
+      avatar: "/images/avatars/Mahmoud Labib.jpg"
+    }
+  ],
+  community: [
+    {
+      role: "Co-Founder",
+      organization: "Mansoura Robotics Club",
+      organizationUrl: "https://www.linkedin.com/company/mansoura-robotics-club/",
+      details: "Organized 4 hackathons engaging 4,000+ participants in robotics and embedded systems.",
+      year: "2022 – 2024"
+    },
+    {
+      role: "HUAWEI ICT Academy Ambassador",
+      organization: "HUAWEI",
+      organizationUrl: "https://www.huawei.com",
+      details: "Promoted ICT education and professional development in emerging markets.",
+      year: "2024 – Present"
+    }
+  ],
+  contact: {
+    email: "ashetaia01@gmail.com",
+    phone: ""
   }
 };
 
 export type Profile = typeof profile;
-export type Project = (typeof profile.projects)[number];
-export type Experience = (typeof profile.experience)[number];
-
-export const roleKey = (e: Pick<Experience, "company" | "role">) => `${e.company}/${e.role}`;
-export const getProject = (slug: string) => profile.projects.find((p) => p.slug === slug);

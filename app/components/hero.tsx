@@ -1,55 +1,177 @@
+"use client";
+
+import { motion, type Variants } from "framer-motion";
+import { ArrowDown, ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
 import { profile } from "@/data/profile";
-import { DeterminismFigure } from "./determinism-figure";
+import { scrollToId } from "@/lib/utils";
+import { Magnetic } from "./magnetic";
+import { Typewriter } from "./typewriter";
+import { DecoderText } from "./decoder-text";
+import { StatusCard } from "./status-card";
+import { TextGenerateEffect } from "@/components/ui/text-generate-effect";
+import { ShinyButton } from "@/components/ui/shiny-button";
+
+const TYPED = [
+  "developing GPU drivers for ROCm at AMD",
+  "making parallel solvers reproducible",
+  "teaching systems to parse their own logs",
+  "from embedded benches to data-center GPUs",
+  "happiest one layer below the surface",
+];
+
+const container: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.075, delayChildren: 0.05 } },
+};
+
+// Note: no opacity/blur in the hidden state — that would SSR the hero at
+// opacity:0 and delay LCP until JS animates it in. A pure y-slide keeps the
+// content painted at first paint (good LCP) while still feeling alive.
+const item: Variants = {
+  hidden: { y: 14 },
+  show: {
+    y: 0,
+    transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] },
+  },
+};
 
 export function Hero() {
-  const { hero, glance } = profile;
   return (
-    <section aria-labelledby="hero-title" className="page pb-16 pt-10 sm:pt-16 lg:pb-24">
-      <div className="grid grid-cols-12 gap-x-6 gap-y-12">
-        <div className="col-span-12 lg:col-span-9">
-          <p className="label rise">
-            <span className="text-ink">{profile.name}</span> · Senior Software Engineer, AMD · Toronto
-          </p>
-          <h1 id="hero-title" className="display-1 rise mt-6 max-w-[13ch] sm:mt-8" style={{ animationDelay: "80ms" }}>
-            <span className="sr-only">{profile.name}: </span>
-            {hero.lead} {hero.emphasis}
-          </h1>
-        </div>
+    <section id="home" className="relative scroll-mt-24 pt-28 sm:pt-32 lg:pt-40">
+      <div className="relative z-10 grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
+        {/* Left — masthead */}
+        <motion.div
+          className="min-w-0 lg:col-span-7"
+          variants={container}
+          initial="hidden"
+          animate="show"
+        >
+          <motion.p variants={item} className="eyebrow flex items-center gap-2">
+            <span className="pulse-dot relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
+            senior software engineer — amd rocm
+          </motion.p>
 
-        {/* the 20-second version, for anyone in a hurry */}
-        <dl className="rise order-last col-span-12 grid grid-cols-2 self-end border-t border-ink sm:grid-cols-4 lg:order-none lg:col-span-3 lg:grid-cols-1" style={{ animationDelay: "320ms" }}>
-          {glance.map((g, i) => (
-            <div key={g.label} className={`border-b border-rule py-4 ${i % 2 ? "pl-4 sm:pl-0" : "pr-4 sm:pr-0"} sm:pr-4 lg:pr-0`}>
-              <dt className="label">{g.label}</dt>
-              <dd className="mt-2 text-[15px] leading-snug text-ink">{g.value}</dd>
-              <dd className="mt-0.5 text-sm text-ink-3">{g.where}</dd>
+          <motion.div variants={item}>
+            <h1 className="mt-5 text-gradient">
+              <DecoderText text="Amir Shetaia" />
+            </h1>
+            <span
+              aria-hidden
+              className="underline-grow mt-4 block h-1 w-24 rounded-full"
+              style={{ background: "var(--gradient)" }}
+            />
+          </motion.div>
+
+          <motion.div variants={item} className="mt-6 max-w-2xl">
+            <TextGenerateEffect
+              className="font-display text-xl leading-snug text-text-primary sm:text-2xl"
+              segments={[
+                { text: "I build the layers most software never sees —" },
+                { text: "GPU drivers,", accent: true },
+                { text: "deterministic" },
+                { text: "solvers,", accent: true },
+                { text: "and the systems underneath." },
+              ]}
+            />
+          </motion.div>
+
+          <motion.p
+            variants={item}
+            className="mt-5 max-w-xl text-sm leading-relaxed text-text-secondary sm:text-base"
+          >
+            {profile.hero.bio}
+          </motion.p>
+
+          <motion.div variants={item} className="mt-7">
+            <div className="inline-flex max-w-full items-center gap-2 overflow-hidden rounded-lg border border-border-subtle bg-surface px-3 py-2">
+              <span className="mono shrink-0 text-sm text-accent">amir@now:~$</span>
+              <Typewriter words={TYPED} className="mono truncate text-sm text-text-secondary" />
             </div>
-          ))}
-        </dl>
+          </motion.div>
 
-        <div className="rise col-span-12 lg:col-span-5" style={{ animationDelay: "200ms" }}>
-          <p className="lede max-w-prose">{hero.intro}</p>
-          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-1 text-[15px]">
-            <li>
-              <a href="#work" className="group link inline-flex min-h-11 items-center gap-2">
-                Selected work <span className="arrow arrow-down" aria-hidden>↓</span>
-              </a>
-            </li>
-            <li>
-              <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer" className="group link inline-flex min-h-11 items-center gap-2">
-                Résumé, PDF <span className="arrow" aria-hidden>↗</span>
-              </a>
-            </li>
-            <li>
-              <a href="#contact" className="group link inline-flex min-h-11 items-center gap-2">
-                Get in touch <span className="arrow arrow-right" aria-hidden>→</span>
-              </a>
-            </li>
-          </ul>
-        </div>
+          <motion.div
+            variants={item}
+            className="mt-7 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent-soft px-3 py-1.5"
+          >
+            <span className="pulse-dot relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
+            <span className="mono text-xs text-accent">open to interesting problems &amp; collaborations</span>
+          </motion.div>
 
-        <DeterminismFigure className="rise col-span-12 lg:col-span-6 lg:col-start-7" />
+          <motion.div variants={item} className="mt-7 flex flex-wrap items-center gap-3">
+            <Magnetic>
+              <ShinyButton onClick={() => scrollToId("contact")} className="h-11">
+                Get in touch
+              </ShinyButton>
+            </Magnetic>
+            <a
+              href={profile.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-border-subtle px-5 text-sm font-medium text-text-primary transition-colors hover:border-accent hover:text-accent"
+            >
+              Résumé <ArrowUpRight className="h-4 w-4" />
+            </a>
+            <div className="ml-1 flex items-center gap-1">
+              <IconLink href={profile.social.github} label="GitHub">
+                <Github className="h-[18px] w-[18px]" />
+              </IconLink>
+              <IconLink href={profile.social.linkedin} label="LinkedIn">
+                <Linkedin className="h-[18px] w-[18px]" />
+              </IconLink>
+              <IconLink href={profile.social.email} label="Email">
+                <Mail className="h-[18px] w-[18px]" />
+              </IconLink>
+            </div>
+          </motion.div>
+        </motion.div>
+
+        {/* Right — status instrument */}
+        <motion.div
+          className="min-w-0 lg:col-span-5"
+          initial={{ x: 18 }}
+          animate={{ x: 0 }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
+        >
+          <StatusCard />
+        </motion.div>
       </div>
+
+      {/* scroll cue */}
+      <motion.button
+        onClick={() => scrollToId("about")}
+        className="relative z-10 mt-16 inline-flex items-center gap-2 text-text-faint transition-colors hover:text-accent"
+        aria-label="Scroll to about"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.9, duration: 0.6 }}
+      >
+        <span className="eyebrow">scroll</span>
+        <ArrowDown className="h-4 w-4 animate-bounce" />
+      </motion.button>
     </section>
+  );
+}
+
+function IconLink({
+  href,
+  label,
+  children,
+}: {
+  href: string;
+  label: string;
+  children: React.ReactNode;
+}) {
+  const external = href.startsWith("http");
+  return (
+    <Magnetic>
+      <a
+        href={href}
+        aria-label={label}
+        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-bg-elevated hover:text-accent"
+      >
+        {children}
+      </a>
+    </Magnetic>
   );
 }
