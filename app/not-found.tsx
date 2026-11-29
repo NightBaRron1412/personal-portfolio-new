@@ -34,7 +34,7 @@ export default function NotFound() {
 
           {/* glitching 404 */}
           <div className="relative mt-4 inline-block select-none leading-none">
-            <span className="text-gradient block font-display text-8xl font-semibold leading-none sm:text-9xl">
+            <span className="text-accent block font-display text-8xl font-semibold leading-none sm:text-9xl">
               404
             </span>
             <span
