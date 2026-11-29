@@ -14,6 +14,13 @@ export function prefersReducedMotion(): boolean {
   const force = document.documentElement.getAttribute("data-force-motion");
   if (force === "false") return true;
   if (force === "true") return false;
+  // Child effects run before MotionProvider sets the attribute; fall back to the saved choice.
+  try {
+    const saved = localStorage.getItem("motion-enabled");
+    if (saved !== null) return saved === "false";
+  } catch {
+    // storage blocked: use the OS setting
+  }
   return (
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches

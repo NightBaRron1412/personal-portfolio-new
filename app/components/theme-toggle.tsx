@@ -34,13 +34,13 @@ export function ThemeToggle({ className }: { className?: string }) {
       <span className="relative h-[18px] w-[18px]" aria-hidden>
         <Sun
           className={
-            "absolute inset-0 h-[18px] w-[18px] transition-all duration-500 " +
+            "absolute inset-0 h-[18px] w-[18px] transition-[transform,opacity] duration-500 " +
             (mounted && isDark ? "rotate-0 scale-100 opacity-100" : "rotate-90 scale-50 opacity-0")
           }
         />
         <Moon
           className={
-            "absolute inset-0 h-[18px] w-[18px] transition-all duration-500 " +
+            "absolute inset-0 h-[18px] w-[18px] transition-[transform,opacity] duration-500 " +
             (mounted && !isDark ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-50 opacity-0")
           }
         />

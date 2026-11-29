@@ -139,7 +139,7 @@ test.describe("Portfolio", () => {
     expect(await firstCard.evaluate((card) => Number(getComputedStyle(card).opacity))).toBeLessThan(
       0.95
     );
-    await expect(games).toContainText("now playing EA SPORTS FC 27");
+    await expect(games).toContainText("Now playing EA SPORTS FC 27");
     await expect(games.locator('a[href="https://store.steampowered.com/app/4080220"]')).toHaveCount(
       1
     );

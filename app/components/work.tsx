@@ -7,7 +7,6 @@ import { CountUp } from "./count-up";
 import { PanelLabel } from "./panel-label";
 import { Sweep } from "./sweep";
 import { TiltSpotlight } from "./tilt-spotlight";
-import { BorderBeam } from "@/components/ui/border-beam";
 
 type Metric = {
   value?: number;
@@ -48,14 +47,6 @@ export function Work() {
         return (
           <Reveal key={project.title} delay={i * 80}>
             <TiltSpotlight className="panel ticks p-6 sm:p-8">
-              {/* per-project accent glow — gives each card its own identity */}
-              <div
-                aria-hidden
-                className="pointer-events-none absolute right-5 top-5 h-24 w-24 rounded-full opacity-[0.12] blur-2xl"
-                style={{ background: color }}
-              />
-              <BorderBeam duration={8} delay={i * 4} size={70} />
-              <BorderBeam duration={8} delay={i * 4 + 4} size={70} reverse />
               {/* header */}
               <div className="relative flex flex-wrap items-start justify-between gap-4">
                 <div>
@@ -63,15 +54,8 @@ export function Work() {
                     <span className="eyebrow" style={{ color }}>
                       P-{String(i + 1).padStart(2, "0")}
                     </span>
-                    <span
-                      className="mono rounded border px-1.5 py-0.5 text-[10px] uppercase tracking-wider"
-                      style={{
-                        borderColor: color,
-                        background: `color-mix(in srgb, ${color} 14%, transparent)`,
-                        color,
-                      }}
-                    >
-                      featured
+                    <span className="mono rounded border border-border-subtle px-1.5 py-0.5 text-[10px] text-text-secondary">
+                      Featured
                     </span>
                   </div>
                   <h3 className="mt-2 text-xl sm:text-2xl">{project.title}</h3>
@@ -179,7 +163,7 @@ export function Work() {
             href={profile.social.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="mono inline-flex w-fit items-center gap-1.5 text-xs uppercase tracking-wider text-text-secondary transition-colors hover:text-accent"
+            className="mono inline-flex w-fit items-center gap-1.5 text-xs text-text-secondary transition-colors hover:text-accent"
           >
             All repositories <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
@@ -192,12 +176,6 @@ export function Work() {
           return (
             <Reveal key={project.title} delay={(i % 2) * 70}>
               <article className="panel group relative flex h-full flex-col overflow-hidden p-5 transition-transform duration-300 hover:-translate-y-1 sm:p-6">
-                <div
-                  aria-hidden
-                  className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full opacity-[0.08] blur-2xl transition-opacity duration-300 group-hover:opacity-[0.16]"
-                  style={{ background: color }}
-                />
-
                 <div className="relative flex items-start justify-between gap-4">
                   <div>
                     <span className="eyebrow" style={{ color }}>
@@ -237,7 +215,7 @@ export function Work() {
                     href={project.demo}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mono relative mt-5 inline-flex w-fit items-center gap-1.5 text-xs uppercase tracking-wider text-text-secondary transition-colors hover:text-accent"
+                    className="mono relative mt-5 inline-flex w-fit items-center gap-1.5 text-xs text-text-secondary transition-colors hover:text-accent"
                   >
                     Open project <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>

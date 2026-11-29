@@ -19,7 +19,24 @@ import { cn } from "@/lib/utils";
  */
 const SRC = "/audio/menu.mp3";
 const LS_KEY = "music-on";
-const GESTURES = ["pointerdown", "pointerup", "touchend", "click", "keydown"] as const;
+// No keydown (a screen reader's first Tab would start audio) and no touchend (fires on scroll).
+const GESTURES = ["pointerdown", "pointerup", "click"] as const;
+
+// localStorage throws when the browser blocks site data; never let that crash the page.
+const saved = () => {
+  try {
+    return localStorage.getItem(LS_KEY);
+  } catch {
+    return null;
+  }
+};
+const save = (v: "true" | "false") => {
+  try {
+    localStorage.setItem(LS_KEY, v);
+  } catch {
+    // storage blocked: preference just isn't remembered
+  }
+};
 
 export function MusicPlayer({ className }: { className?: string }) {
   const ctxRef = useRef<AudioContext | null>(null);
@@ -131,7 +148,7 @@ export function MusicPlayer({ className }: { className?: string }) {
 
     const onGesture = () => play();
     const onArcade = () => {
-      localStorage.setItem(LS_KEY, "true"); // Konami easter egg starts it
+      save("true"); // Konami easter egg starts it
       play();
     };
     const onVisibility = () => {
@@ -144,7 +161,7 @@ export function MusicPlayer({ className }: { className?: string }) {
         }
       } else if (wasPlaying) {
         wasPlaying = false;
-        if (localStorage.getItem(LS_KEY) !== "false") play();
+        if (saved() !== "false") play();
       }
     };
 
@@ -157,7 +174,7 @@ export function MusicPlayer({ className }: { className?: string }) {
     // Arm autostart now (not behind the HEAD check) so a slow mobile connection
     // can't let the first tap slip by unarmed. Listeners persist until the loop
     // is actually running, so a scroll can't waste the chance.
-    if (localStorage.getItem(LS_KEY) !== "false") {
+    if (saved() !== "false") {
       wantRef.current = true;
       arm();
     }
@@ -191,9 +208,9 @@ export function MusicPlayer({ className }: { className?: string }) {
   const toggle = () => {
     if (playing) {
       pause();
-      localStorage.setItem(LS_KEY, "false");
+      save("false");
     } else {
-      localStorage.setItem(LS_KEY, "true");
+      save("true");
       play();
     }
   };

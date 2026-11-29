@@ -115,7 +115,7 @@ export function Contact() {
           </div>
 
           <div className="mono mt-5 flex items-center gap-2 text-xs text-text-faint">
-            <span className="pulse-dot relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
+            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
             based in Ontario, Canada · open to interesting work
           </div>
 

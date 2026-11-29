@@ -119,25 +119,20 @@ export async function GET() {
 
     const calendarPromise = getViewerContributionMap(fromISO, toISO).catch(() => null);
 
-    // Fetch recent events and user data
-    const [eventsRes, userRes, reposRes] = await Promise.all([
-      githubFetch(
-        `https://api.github.com/users/${GITHUB_USERNAME}/events/public?per_page=100`
-      ),
+    const [userRes, reposRes] = await Promise.all([
       githubFetch(`https://api.github.com/users/${GITHUB_USERNAME}`),
       githubFetch(
         `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=pushed&per_page=10`
       ),
     ]);
 
-    if (!eventsRes.ok || !userRes.ok || !reposRes.ok) {
+    if (!userRes.ok || !reposRes.ok) {
       return NextResponse.json(
         { error: "GitHub API error" },
         { status: 502 }
       );
     }
 
-    const events = await eventsRes.json();
     const user = await userRes.json();
     const repos = await reposRes.json();
 
@@ -178,6 +173,11 @@ export async function GET() {
     // Fallback source: public push events + recent commits.
     const contributionMap: Record<string, number> = calendarResult?.map ?? {};
     if (!calendarResult) {
+      // Events are only needed for this fallback; a failure here just means a thinner sample.
+      const eventsRes = await githubFetch(
+        `https://api.github.com/users/${GITHUB_USERNAME}/events/public?per_page=100`
+      ).catch(() => null);
+      const events: any[] = eventsRes?.ok ? await eventsRes.json() : [];
       // Public events and repo history overlap. Count each observed commit once.
       const seen = new Set<string>();
       for (const commit of recentCommits) {

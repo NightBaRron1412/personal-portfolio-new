@@ -34,7 +34,7 @@ export function MotionToggle({ className }: { className?: string }) {
       <span className="relative h-[18px] w-[18px]" aria-hidden>
         <Zap
           className={
-            "absolute inset-0 h-[18px] w-[18px] transition-all duration-500 " +
+            "absolute inset-0 h-[18px] w-[18px] transition-[transform,opacity] duration-500 " +
             // Show the "motion on" glyph by default (pre-hydration) so the
             // button never flashes empty.
             (!hydrated || motionEnabled ? "scale-100 opacity-100" : "scale-50 opacity-0")
@@ -42,7 +42,7 @@ export function MotionToggle({ className }: { className?: string }) {
         />
         <ZapOff
           className={
-            "absolute inset-0 h-[18px] w-[18px] transition-all duration-500 " +
+            "absolute inset-0 h-[18px] w-[18px] transition-[transform,opacity] duration-500 " +
             (hydrated && !motionEnabled ? "scale-100 opacity-100" : "scale-50 opacity-0")
           }
         />
