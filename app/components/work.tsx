@@ -96,7 +96,7 @@ export function Work() {
                 <div className="mt-6 grid grid-cols-1 gap-3 min-[400px]:grid-cols-3">
                   {metrics.map((m) => (
                     <div key={m.label} className="panel-quiet p-3.5">
-                      <div className="text-gradient font-display text-xl font-semibold">
+                      <div className="text-accent font-display text-xl font-semibold">
                         {m.static ? (
                           <span className="mono text-base">{m.static}</span>
                         ) : (

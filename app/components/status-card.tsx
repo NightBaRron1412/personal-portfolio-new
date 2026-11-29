@@ -49,7 +49,7 @@ export function StatusCard() {
       <div className="relative mt-5">
         <Clock
           showZone={false}
-          className="num text-gradient block text-[2.75rem] font-bold leading-none tracking-tight sm:text-5xl"
+          className="num text-accent block text-[2.75rem] font-bold leading-none tracking-tight sm:text-5xl"
         />
         <div className="mono mt-3 text-xs text-text-faint" suppressHydrationWarning>
           {date ?? "—"} · Toronto

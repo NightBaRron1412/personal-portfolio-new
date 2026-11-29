@@ -187,7 +187,7 @@ export function GitHubPanel() {
                 { value: data.stats.repos, label: "public repos" },
               ].map((s) => (
                 <div key={s.label} className="panel-quiet ticks relative p-4">
-                  <div className="text-gradient font-display text-2xl font-semibold">
+                  <div className="text-accent font-display text-2xl font-semibold">
                     <CountUp value={s.value} />
                   </div>
                   <Sweep className="mt-2 w-8" />

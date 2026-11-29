@@ -57,7 +57,7 @@ export function About() {
               <Trophy className="h-5 w-5" style={{ color: "var(--accent-2)" }} />
             </div>
             <div className="min-w-0">
-              <div className="text-gradient font-display text-lg font-semibold leading-tight">
+              <div className="text-accent font-display text-lg font-semibold leading-tight">
                 Global 1st · Huawei ICT
               </div>
               <div className="eyebrow mt-1.5">Cloud Track — Shenzhen, 2024</div>
@@ -65,21 +65,21 @@ export function About() {
           </div>
 
           <div className="panel-quiet ticks p-4">
-            <div className="text-gradient font-display text-2xl font-semibold">
+            <div className="text-accent font-display text-2xl font-semibold">
               <CountUp value={4.3} decimals={1} />
             </div>
             <div className="eyebrow mt-1.5 leading-tight">MASc GPA · /4.3</div>
           </div>
 
           <div className="panel-quiet ticks p-4">
-            <div className="text-gradient font-display text-2xl font-semibold">
+            <div className="text-accent font-display text-2xl font-semibold">
               <CountUp value={4000} suffix="+" />
             </div>
             <div className="eyebrow mt-1.5 leading-tight">people reached</div>
           </div>
 
           <div className="panel-quiet ticks col-span-2 flex items-center gap-4 p-4">
-            <div className="text-gradient font-display text-2xl font-semibold">
+            <div className="text-accent font-display text-2xl font-semibold">
               <CountUp value={profile.experience.length} />
             </div>
             <div className="eyebrow leading-tight">roles across systems, HPC, ML &amp; embedded</div>

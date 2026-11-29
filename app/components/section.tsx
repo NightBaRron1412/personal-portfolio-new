@@ -35,7 +35,7 @@ export function Section({ id, index, title, meta, lead, children, className }: S
             <span aria-hidden className="h-2 w-2 rounded-[1px] bg-accent" />
             <span className="eyebrow num text-accent">{index}</span>
           </span>
-          <h2 className="min-w-0 text-gradient">
+          <h2 className="min-w-0 text-text-primary">
             <DecoderText text={title} />
           </h2>
           <span aria-hidden className="h-px flex-1 gradient-rule opacity-40" />
