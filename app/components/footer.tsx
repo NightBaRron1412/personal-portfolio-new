@@ -1,75 +1,22 @@
-"use client";
-
-import { ArrowUp, Github, Linkedin, Mail } from "lucide-react";
+import Link from "next/link";
 import { profile } from "@/data/profile";
-import { scrollToId } from "@/lib/utils";
-import { NAV_LINKS } from "./nav-data";
 
 export function Footer() {
-  const year = new Date().getFullYear();
   return (
-    <footer className="border-t border-border-subtle pt-12">
-      <div className="flex flex-col gap-10 pb-10 md:flex-row md:justify-between">
-        <div className="max-w-sm">
-          <div className="flex items-center gap-2.5">
-            <span className="h-2 w-2 rounded-full bg-accent" />
-            <span className="mono text-sm font-medium text-text-primary">amir.shetaia</span>
-          </div>
-          <p className="mt-3 text-sm leading-relaxed text-text-secondary">
-            {profile.title}. Building reliable, fast, well-measured systems.
-          </p>
-          <div className="mt-4 flex items-center gap-1">
-            <a
-              href={profile.social.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-bg-elevated hover:text-accent"
-            >
-              <Github className="h-[18px] w-[18px]" />
-            </a>
-            <a
-              href={profile.social.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-bg-elevated hover:text-accent"
-            >
-              <Linkedin className="h-[18px] w-[18px]" />
-            </a>
-            <a
-              href={profile.social.email}
-              aria-label="Email"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-bg-elevated hover:text-accent"
-            >
-              <Mail className="h-[18px] w-[18px]" />
-            </a>
-          </div>
-        </div>
-
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-10 gap-y-2 sm:grid-cols-3">
-          {NAV_LINKS.map((l) => (
-            <button
-              key={l.id}
-              onClick={() => scrollToId(l.id)}
-              className="mono text-left text-xs text-text-secondary transition-colors hover:text-accent"
-            >
-              {l.label}
-            </button>
-          ))}
-        </nav>
-      </div>
-
-      <div className="flex flex-col items-start justify-between gap-3 border-t border-border-subtle py-6 sm:flex-row sm:items-center">
-        <p className="mono text-xs text-text-faint">
-          © {year} Amir Shetaia · built with Next.js + Tailwind
+    <footer className="border-t border-rule">
+      <div className="page grid grid-cols-12 gap-x-6 gap-y-6 py-10 text-sm text-ink-3">
+        <p className="col-span-12 md:col-span-3">
+          <Link href="/" className="font-serif text-xl text-ink">
+            {profile.name}
+          </Link>
         </p>
-        <button
-          onClick={() => scrollToId("home")}
-          className="mono inline-flex items-center gap-1.5 text-xs text-text-secondary transition-colors hover:text-accent"
-        >
-          back to top <ArrowUp className="h-3.5 w-3.5" />
-        </button>
+        <p className="col-span-12 max-w-prose md:col-span-6">
+          Set in Instrument Serif, Inter and JetBrains Mono. Built with Next.js. Fig. 1 runs real floating-point
+          arithmetic in your browser, every time you press the button.
+        </p>
+        <p className="col-span-12 md:col-span-3 md:text-right">
+          © {new Date().getFullYear()} · {profile.location.replace("Toronto area, ", "")}
+        </p>
       </div>
     </footer>
   );

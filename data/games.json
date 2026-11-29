@@ -4,7 +4,7 @@
     "slug": "witcher3",
     "query": "The Witcher 3",
     "platforms": ["PC", "PS", "Xbox", "Switch"],
-    "note": "The RPG yardstick — even the side quests are full-blown stories. My all-time favorite.",
+    "note": "The RPG yardstick: even the side quests are full-blown stories. My all-time favorite.",
     "status": "all-time fave"
   },
   {
@@ -12,7 +12,7 @@
     "slug": "gow-ragnarok",
     "query": "God of War Ragnarok",
     "platforms": ["PS5", "PC"],
-    "note": "Norse myth, brutal and tender — a father-and-son saga with the best-feeling combat I've played.",
+    "note": "Norse myth, brutal and tender, a father-and-son saga with the best-feeling combat I've played.",
     "status": "favorite"
   },
   {
@@ -20,7 +20,7 @@
     "slug": "tlou",
     "query": "The Last of Us Part II",
     "platforms": ["PS5", "PC"],
-    "note": "The benchmark for storytelling in games — it wrecked me, in the best way.",
+    "note": "The benchmark for storytelling in games. It wrecked me, in the best way.",
     "status": "favorite"
   },
   {
@@ -37,7 +37,7 @@
     "query": "Pragmata",
     "poster": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Pragmata_cover.jpg",
     "platforms": ["PS5", "Xbox", "PC"],
-    "note": "Capcom's lunar sci-fi mystery — and it absolutely delivered.",
+    "note": "Capcom's lunar sci-fi mystery, and it absolutely delivered.",
     "status": "recently played"
   },
   {
@@ -64,7 +64,7 @@
     "appid": "4080220",
     "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4080220/81210d536b70c14e4cf9725f3f03d82bf64e5e25/library_capsule_2x.jpg",
     "platforms": ["PS5", "PC", "Xbox"],
-    "note": "The daily fix — Ultimate Team and Weekend League grind.",
+    "note": "The daily fix: Ultimate Team and Weekend League grind.",
     "status": "currently playing"
   }
 ]

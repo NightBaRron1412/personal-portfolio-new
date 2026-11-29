@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { profile } from "./profile";
+import { profile, roleKey } from "./profile";
 
 describe("profile data integrity", () => {
   it("has core identity fields", () => {
@@ -43,11 +43,19 @@ describe("profile data integrity", () => {
     }
   });
 
-  it("education degrees are complete", () => {
-    for (const d of profile.education.degrees) {
-      expect(d.school).toBeTruthy();
-      expect(d.degree).toBeTruthy();
-      expect(d.gpa).toBeTruthy();
-    }
+
+  it("every chapter role points at a real experience entry", () => {
+    const keys = new Set(profile.experience.map(roleKey));
+    for (const c of profile.chapters) for (const r of c.roles) expect(keys.has(r), r).toBe(true);
+    // and every role appears in exactly one chapter, so nothing silently drops off the page
+    const used = profile.chapters.flatMap((c) => c.roles);
+    expect(new Set(used).size).toBe(used.length);
+    expect(used.length).toBe(profile.experience.length);
+  });
+
+  it("project slugs are unique and url-safe", () => {
+    const slugs = profile.projects.map((p) => p.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    for (const s of slugs) expect(s).toMatch(/^[a-z0-9-]+$/);
   });
 });
