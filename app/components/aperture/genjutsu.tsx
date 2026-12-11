@@ -27,6 +27,12 @@ export function GenjutsuTransition() {
       return;
     }
     const jump = (el: HTMLElement) => {
+      // The hero is pinned, so its element position includes the pin offset: go to the very top instead.
+      if (el.id === "home") {
+        if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
+        else window.scrollTo({ top: 0, behavior: "instant" });
+        return;
+      }
       const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
       if (lenis) lenis.scrollTo(el, { immediate: true, force: true, offset: -margin });
       else el.scrollIntoView({ behavior: "instant", block: "start" });
