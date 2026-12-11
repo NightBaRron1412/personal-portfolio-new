@@ -37,9 +37,3 @@ https://opengameart.org/content/raven-flying, licensed under CC-BY-SA 3.0
 (https://creativecommons.org/licenses/by-sa/3.0/). Changes: the 25 frames were
 trimmed, scaled down and packed into one WebP sprite sheet. The adapted sprite
 sheet is shared under the same license.
-
-## Music
-
-`public/audio/senya.mp3` is "Senya" from the Naruto Shippuden original
-soundtrack, composed by Yasuharu Takanashi. Used under a license held by the
-site owner; not covered by this repository's license and not for reuse.
