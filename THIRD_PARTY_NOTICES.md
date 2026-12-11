@@ -37,3 +37,7 @@ https://opengameart.org/content/raven-flying, licensed under CC-BY-SA 3.0
 (https://creativecommons.org/licenses/by-sa/3.0/). Changes: the 25 frames were
 trimmed, scaled down and packed into one WebP sprite sheet. The adapted sprite
 sheet is shared under the same license.
+
+`public/crows/feather.webp` is tinted from "Duck & Duckling Feather Vector
+Sprites" by weirdybeardy, https://opengameart.org/content/duck-duckling-feather-vector-sprites,
+released under CC0 1.0.
