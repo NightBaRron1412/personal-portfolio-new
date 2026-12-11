@@ -1214,63 +1214,54 @@ a:focus-visible, button:focus-visible {
 /* ──────────────────────────────────────────────────────────────
    APERTURE: boot overlay, tomoe cursor
    ────────────────────────────────────────────────────────────── */
+@property --ap-eye-w {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --ap-eye-h {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+/* The intro: an almond-shaped opening in the dark, rimmed in crimson. */
 .ap-boot {
   position: fixed;
   inset: 0;
   z-index: 110;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 28px;
-  background: #050304;
   pointer-events: none;
-  animation: ap-boot-out 0.55s cubic-bezier(0.7, 0, 0.84, 0) 1.05s forwards;
+  background: radial-gradient(
+    ellipse var(--ap-eye-w) var(--ap-eye-h) at 50% 50%,
+    transparent 0 88%,
+    rgba(255, 70, 90, 0.95) 94%,
+    rgba(120, 6, 20, 0.9) 97%,
+    #050304 100%
+  );
+  animation: ap-eye-open 1.35s cubic-bezier(0.76, 0, 0.24, 1) 0.1s both;
 }
-.ap-boot-mark {
-  width: 76px;
-  height: 76px;
-  border-radius: 999px;
-  background: #b3122a;
-  color: #000;
-  box-shadow: 0 0 60px rgba(240, 24, 46, 0.5);
-  animation: ap-boot-spin 1.1s cubic-bezier(0.32, 0.72, 0, 1) both;
+.ap-boot-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 70vw;
+  height: 2px;
+  translate: -50% -50%;
+  background: radial-gradient(closest-side, rgba(255, 90, 110, 1), rgba(240, 24, 46, 0.6) 60%, transparent);
+  filter: blur(6px);
+  animation: ap-eye-glow 1.35s ease-out 0.1s both;
 }
-.ap-boot-lines {
-  min-width: min(360px, 80vw);
-  font-family: var(--font-jetbrains), ui-monospace, monospace;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  line-height: 1.9;
-  color: #8a7f82;
+@keyframes ap-eye-open {
+  0% { --ap-eye-w: 0px; --ap-eye-h: 1px; }
+  32% { --ap-eye-w: 76vw; --ap-eye-h: 3px; }
+  44% { --ap-eye-w: 80vw; --ap-eye-h: 6px; }
+  99% { --ap-eye-w: 220vmax; --ap-eye-h: 200vmax; visibility: visible; }
+  100% { --ap-eye-w: 220vmax; --ap-eye-h: 200vmax; visibility: hidden; }
 }
-.ap-boot-lines p {
-  opacity: 0;
-  animation: ap-boot-line 0.2s steps(2) both;
-}
-.ap-boot-lines p:last-child {
-  color: #ff5a6a;
-}
-@keyframes ap-boot-line {
-  to {
-    opacity: 1;
-  }
-}
-@keyframes ap-boot-spin {
-  from {
-    transform: rotate(-300deg) scale(0.6);
-  }
-  to {
-    transform: rotate(0) scale(1);
-  }
-}
-@keyframes ap-boot-out {
-  to {
-    clip-path: circle(0% at 50% 50%);
-    visibility: hidden;
-  }
-}
-.ap-boot {
-  clip-path: circle(150% at 50% 50%);
+@keyframes ap-eye-glow {
+  0% { opacity: 0; scale: 0 1; }
+  30% { opacity: 1; scale: 1 1; }
+  50% { opacity: 1; scale: 1.05 4; }
+  80%, 100% { opacity: 0; scale: 1.4 30; }
 }
 .ap-skip-boot .ap-boot,
 [data-force-motion="false"] .ap-boot {
@@ -1327,8 +1318,24 @@ a:focus-visible, button:focus-visible {
   right: -30vmin;
   width: 70vmin;
   height: 70vmin;
-  opacity: 0.6;
+  opacity: 0.55;
   animation: ap-moon-breathe 9s ease-in-out infinite alternate;
+}
+.ap-moon-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* a touch of atmosphere: soften the limb so it never reads as a cut-out disc */
+  filter: blur(0.3px) saturate(1.05);
+  mask-image: radial-gradient(closest-side, #000 93%, transparent 100%);
+}
+.ap-moon-halo {
+  position: absolute;
+  inset: -28%;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, rgba(240, 40, 60, 0.28) 38%, rgba(160, 12, 30, 0.12) 55%, transparent 75%);
+  filter: blur(8px);
 }
 .ap-mist {
   position: absolute;
@@ -1356,7 +1363,7 @@ a:focus-visible, button:focus-visible {
     right: -32vmin;
     width: 90vmin;
     height: 90vmin;
-    opacity: 0.72;
+    opacity: 0.7;
   }
 }
 @keyframes ap-moon-breathe {
@@ -1377,15 +1384,7 @@ a:focus-visible, button:focus-visible {
   color: rgba(240, 24, 46, 0.14);
 }
 
-/* Phase 3: capability slabs and the case-study glitch */
-.ap-slab {
-  background-image:
-    linear-gradient(rgba(255, 70, 90, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 70, 90, 0.07) 1px, transparent 1px);
-  background-size: 18px 18px;
-  backface-visibility: hidden;
-}
-
+/* Phase 3: case-study glitch */
 @utility ap-glitch-once {
   animation: ap-glitch 0.5s steps(1, end) 1;
 }

@@ -10,7 +10,6 @@ import type { FramekindEyeEngine } from "../eye/framekind/engine";
 import { useMotionGSAP, useReducedMotion } from "../ds/use-motion";
 import { PillLink } from "../ds/pill-link";
 import { Crows, type CrowsApi } from "./crows";
-import { TomoeMark } from "./tomoe";
 import { HeroAtmosphere } from "./atmosphere";
 
 /** The Sharingan line: 1, 2, 3 tomoe, the Mangekyō forms, then Rinne Sharingan. */
@@ -160,8 +159,11 @@ export function ApertureHero() {
             className="group inline-flex h-12 items-center gap-3 rounded-pill bg-ember py-1.5 pr-1.5 pl-5 text-[15px] font-semibold text-white transition-[background-color,transform] duration-300 ease-spring hover:bg-[#ff2a40] active:scale-[0.98]"
           >
             Get in touch
-            <span className="grid size-9 place-items-center rounded-full bg-black/25 transition-transform duration-500 ease-spring group-hover:rotate-[120deg]">
-              <TomoeMark className="size-6" ring={false} />
+            <span className="grid size-9 place-items-center overflow-hidden rounded-full bg-black/25">
+              <ArrowDown
+                strokeWidth={2.25}
+                className="size-[18px] transition-transform duration-500 ease-spring group-hover:translate-y-0.5"
+              />
             </span>
           </button>
           <PillLink href={profile.resumeUrl} label="Résumé" meta="PDF" variant="secondary" />

@@ -23,9 +23,9 @@ const EXTRA: Record<string, Pick<CaseStudy, "metrics" | "specimen">> = {
   deepparse: {
     specimen: "logs",
     metrics: [
-      { value: "97.6%", label: "parsing accuracy" },
-      { value: "16", label: "log datasets" },
-      { value: "R1 + Drain", label: "hybrid LLM parser" },
+      { value: "97.6%", label: "parsing accuracy, 16 systems" },
+      { value: "~100×", label: "faster than per-line LLMs" },
+      { value: "EASE 2026", label: "accepted paper" },
     ],
   },
   vehiplus: {

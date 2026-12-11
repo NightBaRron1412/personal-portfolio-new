@@ -98,7 +98,7 @@ function Card({ study, index, active }: { study: CaseStudy; index: number; activ
       )}
     >
       <div className="grid h-full gap-6 rounded-core bg-linear-to-b from-core to-core-deep p-4 shadow-[var(--ap-highlight)] sm:p-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10 lg:p-8">
-        <ProjectSpecimen kind={study.specimen} className="aspect-[4/3] w-full lg:aspect-auto lg:min-h-[26rem]" />
+        <ProjectSpecimen kind={study.specimen} className="w-full lg:min-h-[26rem]" />
         <div className="flex min-w-0 flex-col">
           <p className="font-mono text-[12px] text-ink-faint">
             <span className="text-ember-text">Case study {index + 1}</span> · {study.role}
@@ -143,28 +143,85 @@ function Card({ study, index, active }: { study: CaseStudy; index: number; activ
 
 function Archive() {
   const grid = useRef<HTMLUListElement>(null);
-  const flipState = useRef<Flip.FlipState | null>(null);
+  const pending = useRef<{ state: Flip.FlipState; height: number } | null>(null);
+  const busy = useRef(false);
+  // a click that lands mid-animation is kept and played as soon as it ends
+  const queued = useRef<(typeof archiveTags)[number] | null>(null);
   const [tag, setTag] = useState<(typeof archiveTags)[number]>("All");
+  const current = useRef(tag);
+
+  const reduced = () =>
+    document.documentElement.dataset.forceMotion === "false" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const choose = (t: (typeof archiveTags)[number]) => {
-    if (t === tag) return;
-    const cards = grid.current?.querySelectorAll("[data-card]");
-    if (cards?.length) flipState.current = Flip.getState(cards);
-    setTag(t);
+    const ul = grid.current;
+    if (busy.current) {
+      queued.current = t;
+      return;
+    }
+    if (t === current.current) return;
+    if (!ul || reduced()) {
+      setTag(t);
+      return;
+    }
+    busy.current = true;
+    const cards = Array.from(ul.querySelectorAll<HTMLElement>("[data-card]")).filter((c) => c.offsetParent !== null);
+    const leaving = cards.filter((c) => t !== "All" && c.dataset.tag !== t);
+    const staying = cards.filter((c) => !leaving.includes(c));
+    const commit = () => {
+      pending.current = { state: Flip.getState(staying), height: ul.offsetHeight };
+      gsap.set(leaving, { clearProps: "opacity,transform" });
+      setTag(t);
+    };
+    if (!leaving.length) return commit();
+    // the cards that are going fold away first, then the rest move
+    gsap.to(leaving, {
+      opacity: 0,
+      y: 12,
+      scale: 0.95,
+      duration: 0.32,
+      ease: "power2.in",
+      stagger: 0.035,
+      onComplete: commit,
+    });
   };
 
+  const chooseRef = useRef(choose);
   useLayoutEffect(() => {
-    const state = flipState.current;
-    if (!state) return;
-    flipState.current = null;
-    if (document.documentElement.dataset.forceMotion === "false" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    Flip.from(state, {
-      duration: 0.6,
+    current.current = tag;
+    chooseRef.current = choose;
+  });
+
+  useLayoutEffect(() => {
+    const ul = grid.current;
+    const p = pending.current;
+    if (!ul || !p) return;
+    pending.current = null;
+    const visible = Array.from(ul.querySelectorAll<HTMLElement>("[data-card]")).filter((c) => c.offsetParent !== null);
+    gsap.fromTo(ul, { height: p.height }, { height: ul.offsetHeight, duration: 0.75, ease: "spring", clearProps: "height" });
+    Flip.from(p.state, {
+      targets: visible,
+      duration: 0.75,
       ease: "spring",
-      absolute: true,
-      nested: true,
-      onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.5, ease: "spring" }),
+      stagger: 0.025,
+      onEnter: (els) =>
+        gsap.fromTo(
+          els,
+          { opacity: 0, y: 26, scale: 0.96 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: "spring", stagger: 0.06, delay: 0.12 },
+        ),
+      onComplete: release,
     });
+    // Flip may have nothing to move; never leave the buttons locked
+    const safety = gsap.delayedCall(1.4, release);
+    function release() {
+      safety?.kill();
+      if (!busy.current) return;
+      busy.current = false;
+      const next = queued.current;
+      queued.current = null;
+      if (next) chooseRef.current(next);
+    }
   }, [tag]);
 
   return (
@@ -175,7 +232,7 @@ function Archive() {
             The archive
           </h3>
           <p className="mt-2 max-w-[56ch] font-body text-[16px] text-ink-muted">
-            Products, research tools and experiments I built on my own time.
+            Products, tools and experiments.
           </p>
         </div>
         <div role="group" aria-label="Filter projects" className="flex flex-wrap gap-2">
@@ -203,6 +260,7 @@ function Archive() {
           <li
             key={p.title}
             data-card
+            data-tag={p.tag}
             data-flip-id={p.title}
             className={cn(tag !== "All" && p.tag !== tag && "hidden")}
           >
@@ -210,7 +268,7 @@ function Archive() {
               <article className="flex h-full flex-col rounded-core border border-hairline bg-core p-6 transition-colors duration-300 hover:border-hairline-strong">
                 <p className="font-mono text-[12px] text-ink-faint">{p.category}</p>
                 <h4 className="mt-2 font-headline text-[21px] leading-tight font-bold tracking-[-0.015em] text-ink">{p.title}</h4>
-                <p className="mt-3 font-body text-[15px] leading-relaxed text-ink-muted">{p.description}</p>
+                <p className="mt-3 line-clamp-3 font-body text-[15px] leading-relaxed text-ink-muted" title={p.description}>{p.description}</p>
                 <p className="mt-4 font-mono text-[12px] leading-relaxed text-ink-faint">{p.tech.join(" · ")}</p>
                 <div className="mt-auto flex gap-5 pt-5 font-body text-[14px] font-semibold">
                   {p.repo ? (

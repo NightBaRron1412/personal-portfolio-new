@@ -48,3 +48,10 @@ released under CC0 1.0.
 cursors from [Bibata Cursor](https://github.com/ful1e5/Bibata_Cursor) (Original variant)
 by Abdulkaiz Khatri (ful1e5), recolored to ink and crimson and rendered at 32px and 64px.
 Licensed under the GNU General Public License v3.0; the full text is in `public/cursors/LICENSE`.
+
+## Moon
+
+`public/images/blood-moon.webp` is rendered from the LRO LROC color map in the
+[NASA SVS CGI Moon Kit](https://svs.gsfc.nasa.gov/4720) (NASA's Scientific Visualization
+Studio), which is in the public domain. Changes: rendered as a lit sphere and tinted crimson.
+NASA does not endorse this site.

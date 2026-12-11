@@ -1,145 +1,153 @@
+import type { ReactNode } from "react";
 import type { Specimen } from "@/lib/work";
 import { cn } from "@/lib/utils";
 
 /**
- * Small monospace "specimens", one per case study, drawn from what the
- * project actually works on. They are plain text, computed the same way on
- * the server and the client, so they render instantly with no images.
+ * One figure per case study, each saying something true about the project at
+ * a glance: the floating-point fact behind OptVerse, DeepParse's published
+ * results, and how VehiPlus is wired. Plain HTML, so it is crisp and readable
+ * at any size and needs no image.
  */
 export function ProjectSpecimen({ kind, className }: { kind: Specimen; className?: string }) {
   return (
-    <div
-      aria-hidden
+    <figure
       className={cn(
-        "relative overflow-hidden rounded-core border border-hairline bg-[radial-gradient(120%_90%_at_70%_20%,#1c0408_0%,#070304_60%)] font-mono",
+        "relative flex flex-col justify-center overflow-hidden rounded-core border border-hairline bg-[radial-gradient(120%_90%_at_75%_10%,#22050b_0%,#0a0405_55%,#070304_100%)] p-6 sm:p-8",
         className,
       )}
     >
-      {kind === "matrix" ? <Matrix /> : kind === "logs" ? <Logs /> : <Road />}
-      <div className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(255,255,255,0.025)_0_1px,transparent_1px_3px)]" />
-    </div>
+      {kind === "matrix" ? <Determinism /> : kind === "logs" ? <Results /> : <Wiring />}
+    </figure>
   );
 }
 
-/** Deterministic noise so server and client agree. */
-function rng(seed: number) {
-  let s = seed >>> 0;
-  return () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
+function Caption({ children }: { children: ReactNode }) {
+  return <figcaption className="mt-6 font-body text-[13px] leading-snug text-ink-faint">{children}</figcaption>;
 }
 
-/** A sparse symmetric matrix and its Cholesky factor's fill-in, lower triangle. */
-function Matrix() {
-  const N = 22;
-  const r = rng(7);
-  const a: number[][] = Array.from({ length: N }, () => Array(N).fill(0));
-  for (let i = 0; i < N; i++) {
-    a[i][i] = 1;
-    for (let j = 0; j < i; j++) if (r() < 0.13 || (i - j < 2 && r() < 0.7)) a[i][j] = 1;
-  }
-  // symbolic factorization: fill-in where two nonzeros in a column meet
-  const l = a.map((row) => row.slice());
-  for (let k = 0; k < N; k++)
-    for (let i = k + 1; i < N; i++)
-      if (l[i][k])
-        for (let j = k + 1; j < i; j++)
-          if (l[j][k] && !l[i][j]) l[i][j] = 2;
+/** OptVerse: why parallel sums drift, and what a fixed order buys. */
+function Determinism() {
   return (
-    <div className="absolute inset-0 grid place-items-center p-5">
-      <div className="grid text-[clamp(6.5px,2.1vw,13px)] leading-[1.15]" style={{ gridTemplateColumns: `repeat(${N}, 1.35ch)` }}>
-        {l.flatMap((row, i) =>
-          row.map((v, j) => (
-            <span
-              key={`${i}-${j}`}
-              className={j > i ? "text-white/[0.06]" : v === 1 ? "text-ink" : v === 2 ? "text-ember-text" : "text-white/[0.12]"}
-            >
-              {j > i ? "·" : v === 1 ? "■" : v === 2 ? "▪" : "·"}
-            </span>
-          )),
-        )}
+    <div>
+      <p className="font-mono text-[12px] text-ink-faint">Floating-point addition is not associative</p>
+      <div className="mt-4 space-y-3 font-mono text-[clamp(13px,1.25vw,17px)]">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-lg border border-hairline bg-black/30 px-4 py-3">
+          <span className="text-ink-muted">(0.1 + 0.2) + 0.3</span>
+          <span className="text-ink">
+            0.600000000000000<span className="rounded-sm bg-ember-soft px-0.5 text-ember-text">1</span>
+          </span>
+        </div>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-lg border border-hairline bg-black/30 px-4 py-3">
+          <span className="text-ink-muted">0.1 + (0.2 + 0.3)</span>
+          <span className="text-ink">0.6</span>
+        </div>
       </div>
-      <p className="absolute bottom-4 left-5 text-[11px] text-ink-faint">
-        L · Lᵀ <span className="text-ember-text">▪ fill-in</span> · fixed reduction order
-      </p>
-    </div>
-  );
-}
 
-const LOGS: [string, string][] = [
-  ["081109 203615 INFO dfs.DataNode: Receiving block blk_-1608999687919862906 src: /10.250.19.102:54106", "Receiving block <*> src: <*>"],
-  ["081109 203807 INFO dfs.DataNode: PacketResponder 0 for block blk_-1608999687919862906 terminating", "PacketResponder <*> for block <*> terminating"],
-  ["081109 204005 INFO dfs.FSNamesystem: BLOCK* NameSystem.addStoredBlock: blockMap updated: 10.251.73.220:50010", "BLOCK* NameSystem.addStoredBlock: blockMap updated: <*>"],
-  ["081109 204106 WARN dfs.DataNode: Slow BlockReceiver write packet to mirror took 3121ms", "Slow BlockReceiver write packet to mirror took <*>"],
-];
-
-function Logs() {
-  return (
-    <div className="absolute inset-0 flex flex-col justify-center gap-3 p-5 text-[clamp(9.5px,0.95vw,12.5px)] leading-snug">
-      {LOGS.map(([raw, tpl]) => (
-        <div key={raw}>
-          <p className="truncate text-white/30">{raw}</p>
-          <p className="truncate text-ink">
-            <span className="text-ember-text">→ </span>
-            {tpl.split("<*>").map((part, i, all) => (
-              <span key={i}>
-                {part}
-                {i < all.length - 1 ? <span className="rounded-sm bg-ember-soft px-0.5 text-ember-text">&lt;*&gt;</span> : null}
-              </span>
-            ))}
+      <div className="mt-7 grid grid-cols-2 gap-4">
+        <div className="rounded-lg border border-hairline p-4">
+          <p className="font-body text-[13px] font-semibold text-ink-muted">Threads finish in any order</p>
+          <p className="mt-2 font-body text-[13px] leading-snug text-ink-faint">
+            Partial sums meet in a different order each run, so the answer drifts in its last bits.
           </p>
         </div>
-      ))}
-      <p className="mt-1 text-[11px] text-ink-faint">Drain clusters · DeepSeek-R1 names the template</p>
+        <div className="rounded-lg border border-ember-line bg-ember-soft/40 p-4">
+          <p className="font-body text-[13px] font-semibold text-ink">Fixed reduction order</p>
+          <p className="mt-2 font-body text-[13px] leading-snug text-ink-muted">
+            Every run combines the same pairs in the same order, so it matches bit for bit.
+          </p>
+        </div>
+      </div>
+      <Caption>Same input, same bits, every run, without giving up the parallel speed.</Caption>
     </div>
   );
 }
 
-/** A road in perspective with a detection box, drawn in text. */
-function Road() {
-  const W = 46;
-  const H = 17;
-  const cx = 23;
-  const lines: string[] = [];
-  for (let y = 0; y < H; y++) {
-    const row = Array(W).fill(" ");
-    const d = y * 1.32;
-    const lx = Math.round(cx - 1 - d);
-    const rx = Math.round(cx + 1 + d);
-    if (lx >= 0) row[lx] = "/";
-    if (rx < W) row[rx] = "\\";
-    if (y % 3 !== 2) row[cx] = y > 10 ? "┃" : "│";
-    lines.push(row.join(""));
-  }
-  const box = ["┌─────────┐", "│  car    │", "│   0.94  │", "└─────────┘"];
-  box.forEach((b, i) => {
-    const y = 6 + i;
-    const x = 27;
-    lines[y] = lines[y].slice(0, x) + b + lines[y].slice(x + b.length);
-  });
+const PA = [
+  { name: "Drain", v: 0.335 },
+  { name: "LogPPT", v: 0.916 },
+  { name: "LLMParser", v: 0.959 },
+  { name: "DeepParse", v: 0.976, me: true },
+];
+
+/** DeepParse: the paper's averages across 16 LogHub-2k systems. */
+function Results() {
   return (
-    <div className="absolute inset-0 grid place-items-center p-5">
-      <pre className="text-[clamp(9px,1vw,13px)] leading-[1.2] text-white/35">
-        {lines.map((l, y) => (
-          <span key={y} className="block">
-            {y >= 6 && y <= 9 ? (
-              <>
-                {l.slice(0, 27)}
-                <span className="text-ember-text">{l.slice(27, 38)}</span>
-                {l.slice(38)}
-              </>
-            ) : (
-              l
-            )}
-          </span>
+    <div>
+      <p className="font-mono text-[12px] text-ink-faint">Parsing accuracy, average of 16 LogHub-2k systems</p>
+      <div className="mt-5 space-y-3">
+        {PA.map((r) => (
+          <div key={r.name} className="grid grid-cols-[6.5rem_minmax(0,1fr)_3.5rem] items-center gap-3">
+            <span className={cn("font-body text-[14px]", r.me ? "font-semibold text-ink" : "text-ink-muted")}>{r.name}</span>
+            <span className="relative h-2.5 overflow-hidden rounded-full bg-white/[0.06]">
+              <span
+                className={cn("absolute inset-y-0 left-0 rounded-full", r.me ? "bg-ember shadow-[0_0_12px_rgba(240,40,60,0.7)]" : "bg-white/25")}
+                style={{ width: `${r.v * 100}%` }}
+              />
+            </span>
+            <span className={cn("text-right font-mono text-[13px]", r.me ? "text-ember-text" : "text-ink-muted")}>{r.v.toFixed(3)}</span>
+          </div>
         ))}
-      </pre>
-      <div className="absolute top-4 left-5 flex gap-4 text-[11px] text-ink-faint">
-        <span>OBD 62 km/h</span>
-        <span>2100 rpm</span>
-        <span className="text-ember-text">lane ok</span>
       </div>
+
+      <div className="mt-7 grid grid-cols-2 gap-4">
+        <div className="rounded-lg border border-hairline p-4">
+          <p className="font-body text-[13px] text-ink-muted">Per-line LLM</p>
+          <p className="mt-1 font-headline text-[clamp(1.4rem,2vw,1.9rem)] font-bold text-ink-muted">29 s</p>
+          <p className="font-body text-[12.5px] text-ink-faint">per 100 logs</p>
+        </div>
+        <div className="rounded-lg border border-ember-line bg-ember-soft/40 p-4">
+          <p className="font-body text-[13px] text-ink">DeepParse</p>
+          <p className="mt-1 font-headline text-[clamp(1.4rem,2vw,1.9rem)] font-bold text-ember-text">0.30 s</p>
+          <p className="font-body text-[12.5px] text-ink-faint">per 100 logs, same templates every time</p>
+        </div>
+      </div>
+      <Caption>From the paper, accepted at EASE 2026. The LLM writes regex masks once; Drain parses every line after that.</Caption>
+    </div>
+  );
+}
+
+const NODES = [
+  { k: "In", t: "OBD-II adapter", d: "speed, RPM, fuel, coolant" },
+  { k: "In", t: "Pi camera", d: "road ahead" },
+  { k: "Edge", t: "Raspberry Pi 4", d: "python-OBD · YOLOv5n" },
+  { k: "Out", t: "MQTT to Blynk", d: "live dashboard" },
+  { k: "Out", t: "Driver alerts", d: "speed and fuel limits" },
+];
+
+/** VehiPlus: how the parts connect. */
+function Wiring() {
+  const [a, b, pi, c, d] = NODES;
+  const Node = ({ n, hot }: { n: (typeof NODES)[number]; hot?: boolean }) => (
+    <div className={cn("rounded-lg border px-4 py-3", hot ? "border-ember-line bg-ember-soft/40" : "border-hairline bg-black/30")}>
+      <p className="font-mono text-[11px] text-ink-faint">{n.k}</p>
+      <p className={cn("font-body text-[15px] font-semibold", hot ? "text-ink" : "text-ink")}>{n.t}</p>
+      <p className="font-body text-[12.5px] text-ink-muted">{n.d}</p>
+    </div>
+  );
+  const Arrow = () => (
+    <div aria-hidden className="flex items-center justify-center text-ember-text">
+      <svg viewBox="0 0 24 24" className="size-5 rotate-90 sm:rotate-0" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M4 12h15M13 6l6 6-6 6" />
+      </svg>
+    </div>
+  );
+  return (
+    <div>
+      <p className="font-mono text-[12px] text-ink-faint">How it is wired</p>
+      <div className="mt-5 grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_1.5rem_minmax(0,1.05fr)_1.5rem_minmax(0,1fr)]">
+        <div className="space-y-3">
+          <Node n={a} />
+          <Node n={b} />
+        </div>
+        <Arrow />
+        <Node n={pi} hot />
+        <Arrow />
+        <div className="space-y-3">
+          <Node n={c} />
+          <Node n={d} />
+        </div>
+      </div>
+      <Caption>Telemetry and object detection run on the Pi in the car; the dashboard and alert limits sync over MQTT.</Caption>
     </div>
   );
 }

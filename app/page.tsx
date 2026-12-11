@@ -44,7 +44,6 @@ export default function HomePage() {
             index="01"
             title="About"
             meta="profile"
-            lead="The short version of a longer story: from Mansoura to Toronto, always drawn to the layer just below the surface."
           >
             <ApAbout />
           </Section>
@@ -54,7 +53,6 @@ export default function HomePage() {
             index="02"
             title="Capabilities"
             meta="stack"
-            lead="The tools I reach for, stacked by where they live: from the metal up to the model. Point at a layer to light it."
           >
             <ApCapabilities />
           </Section>
@@ -64,7 +62,6 @@ export default function HomePage() {
             index="03"
             title="Projects"
             meta="case studies + archive"
-            lead="Three deep dives into systems, ML and embedded work, then the archive of everything else I have built."
           >
             <ApProjects />
           </Section>

@@ -6,7 +6,7 @@ import { profile } from "@/data/profile";
 import { SplitHeading } from "../ds/split-heading";
 import { Reveal } from "../reveal";
 import { CountUp } from "../count-up";
-import { AsciiPortrait } from "./ascii-portrait";
+import { InkPortrait } from "./ink-portrait";
 
 type Fact = { value: ReactNode; label: string; note: string };
 
@@ -32,35 +32,23 @@ export function ApAbout() {
             by="lines"
             className="font-headline text-[clamp(1.6rem,2.9vw,2.6rem)] leading-[1.1] font-semibold tracking-[-0.02em] text-ink"
           >
-            I work where correctness, performance and hardware meet, and I like it most when the answer has to be measured, not guessed.
+            Correctness, speed and hardware. I like problems where the answer has to be measured, not guessed.
           </SplitHeading>
 
-          <div className="mt-10 max-w-[60ch] space-y-5 font-body text-[17px] leading-relaxed text-ink-muted">
-            <Reveal>
-              <p>
-                Today I&apos;m at AMD, building Linux GPU drivers for the <span className="text-ink">ROCm</span> platform:
-                the layer that lets machine learning and data center workloads actually reach the hardware. That
-                means kernel and driver work in C and C++, shipping features for current and next-gen GPUs, and
-                chasing down the hard issues customers and QA surface.
-              </p>
-            </Reveal>
-            <Reveal delay={80}>
-              <p>
-                Before AMD I made large-scale optimization solvers deterministic and fast at Huawei, researched formal
-                methods and LLM-assisted verification at Queen&apos;s, and spent years in embedded work across
-                automotive, robotics and board bring-up. The constant is low-level systems where correctness and
-                performance both have to hold.
-              </p>
-            </Reveal>
-          </div>
+          <Reveal>
+            <p className="mt-8 max-w-[52ch] font-body text-[17px] leading-relaxed text-ink-muted">
+              Today: Linux GPU drivers for <span className="text-ink">ROCm</span>{" "}at AMD. Before: deterministic
+              solvers at Huawei, LLM research at Queen&apos;s, and years of embedded work in cars and robots.
+            </p>
+          </Reveal>
         </div>
 
         <figure className="order-first lg:order-none lg:col-span-5">
           <div className="rounded-bezel border border-hairline bg-shell p-1.5">
-            <AsciiPortrait
+            <InkPortrait
               src="/images/portrait-about.webp"
               alt={`${profile.name} at Queen's University`}
-              className="aspect-4/5 w-full rounded-core"
+              className="aspect-[11/14] w-full rounded-core"
             />
           </div>
           <figcaption className="mt-4 flex items-baseline justify-between gap-4 font-mono text-[12px] text-ink-faint">

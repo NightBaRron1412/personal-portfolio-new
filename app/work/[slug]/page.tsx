@@ -76,7 +76,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
           <p className="mt-8 max-w-[60ch] font-body text-[18px] leading-relaxed text-ink-muted">{c.description}</p>
         </div>
 
-        <ProjectSpecimen kind={c.specimen} className="mt-12 aspect-[16/10] w-full sm:aspect-[16/8]" />
+        <ProjectSpecimen kind={c.specimen} className="mt-12 w-full lg:px-16 lg:py-12" />
 
         <dl className="mt-10 grid grid-cols-1 gap-6 border-y border-hairline py-8 sm:grid-cols-3">
           {c.metrics.map((m) => (
