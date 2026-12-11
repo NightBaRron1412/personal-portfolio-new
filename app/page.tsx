@@ -4,7 +4,6 @@ import { BackToTop } from "./components/back-to-top";
 import { ApertureHero } from "./components/aperture/hero";
 import { Boot } from "./components/aperture/boot";
 import { GenjutsuTransition } from "./components/aperture/genjutsu";
-import { TomoeCursor } from "./components/aperture/tomoe-cursor";
 import { Hud } from "./components/aperture/hud";
 import { SmoothScroll } from "./components/ds/smooth-scroll";
 import { WorkedAt } from "./components/worked-at";
@@ -137,7 +136,6 @@ export default function HomePage() {
       <BackToTop />
       <Hud />
       <GenjutsuTransition />
-      <TomoeCursor />
     </SmoothScroll>
   );
 }

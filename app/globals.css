@@ -1282,14 +1282,27 @@ a:focus-visible, button:focus-visible {
   }
 }
 
-html.ap-cursor,
-html.ap-cursor * {
-  cursor: none !important;
-}
-html.ap-cursor input,
-html.ap-cursor textarea,
-html.ap-cursor [contenteditable] {
-  cursor: text !important;
+/* Cursor: OS-drawn images, so they never lag. A crimson-edged pointer, and a small
+   Sharingan over anything clickable. Mouse and trackpad only. */
+@media (pointer: fine) and (hover: hover) {
+  html {
+    cursor: url("/cursors/pointer.svg") 3 2, auto;
+  }
+  a,
+  button,
+  [role="button"],
+  label,
+  summary,
+  select,
+  canvas,
+  .cursor-pointer {
+    cursor: url("/cursors/sharingan.svg") 14 14, pointer !important;
+  }
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  textarea,
+  [contenteditable] {
+    cursor: text;
+  }
 }
 
 /* Hero atmosphere: blood moon, mist, crows crossing. Sits above the opaque eye canvas in screen blend. */

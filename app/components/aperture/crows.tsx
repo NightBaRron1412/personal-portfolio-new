@@ -2,7 +2,7 @@
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { useReducedMotion } from "../ds/use-motion";
-import { CrowBurst, CrowSky } from "./crow-engine";
+import { CrowBurst, CrowSky, loadCrowAtlas } from "./crow-engine";
 
 export type CrowsApi = {
   /** Scatter the flock outward from a point given in 0..1 of the box (center by default). */
@@ -22,6 +22,7 @@ function useCanvasScene(scene: Scene) {
   useEffect(() => {
     const el = canvas.current;
     if (!el) return;
+    loadCrowAtlas();
     ctx.current = el.getContext("2d");
     const fit = () => {
       const { width, height } = el.getBoundingClientRect();
