@@ -11,6 +11,8 @@
  * - Keyboard handling moved out to the host page; the actions are methods.
  * - Adds pause/resume, a single still frame for reduced motion, and
  *   WebGL context-loss cleanup. The Lively Wallpaper hooks are dropped.
+ * - Adds an optional eye `sequence` for click/next/prev, and an adaptive
+ *   render scale that steps down on devices that cannot hold ~30 fps.
  */
 import { ASCII_FS, BLOOM_EXTRACT_FS, BLUR_FS, COMP_FS, QUAD_VS, SCENE_FS } from "./shaders";
 
@@ -42,6 +44,10 @@ export type EyeEngineOptions = {
   spinSpeed?: number;
   /** CSS font-family for the glyph atlas. */
   fontFamily?: string;
+  /** Eyes that click/next/prev step through, in order. Defaults to all 14. */
+  sequence?: number[];
+  /** Lower the render resolution when frames are slow. Default true. */
+  adaptiveQuality?: boolean;
   /** Called when the visible eye or the cycle/hold mode changes. */
   onEyeChange?: (eye: number, cycling: boolean) => void;
 };
@@ -432,6 +438,9 @@ export class FramekindEyeEngine {
   readonly canvas: HTMLCanvasElement;
   private gl: WebGL2RenderingContext;
   private opts: Required<Omit<EyeEngineOptions, "onEyeChange">> & Pick<EyeEngineOptions, "onEyeChange">;
+  private renderScale = 1;
+  private slowFrames = 0;
+  private sampledFrames = 0;
 
   private W = 1920;
   private H = 1080;
@@ -505,6 +514,10 @@ export class FramekindEyeEngine {
       cursorTracking: options.cursorTracking ?? true,
       spinSpeed: clamp(options.spinSpeed ?? 1.0, 0.2, 2.5),
       fontFamily: options.fontFamily ?? '"JetBrains Mono", "Cascadia Mono", "Consolas", "Courier New", monospace',
+      sequence: options.sequence?.length
+        ? options.sequence.map((i) => clamp(Math.floor(i), 0, EYE_COUNT - 1))
+        : Array.from({ length: EYE_COUNT }, (_, i) => i),
+      adaptiveQuality: options.adaptiveQuality ?? true,
       onEyeChange: options.onEyeChange,
     };
     const gl = canvas.getContext("webgl2", {
@@ -645,11 +658,29 @@ export class FramekindEyeEngine {
   }
 
   next() {
-    this.jumpToEye(this.currentEye() + 1);
+    this.jumpToEye(this.stepInSequence(1));
   }
 
   prev() {
-    this.jumpToEye(this.currentEye() + EYE_COUNT - 1);
+    this.jumpToEye(this.stepInSequence(-1));
+  }
+
+  /** The eye `delta` steps from the current one within `sequence`. */
+  private stepInSequence(delta: number) {
+    const seq = this.opts.sequence;
+    const cur = this.currentEye();
+    let i = seq.indexOf(cur);
+    if (i < 0) {
+      // Not in the sequence: go to the first entry after it (or before it, going back).
+      if (delta > 0) {
+        i = seq.findIndex((e) => e > cur) - 1;
+        if (i < -1) i = -1;
+      } else {
+        i = seq.findIndex((e) => e >= cur);
+        if (i < 0) i = 0;
+      }
+    }
+    return seq[(((i + delta) % seq.length) + seq.length) % seq.length];
   }
 
   /** Space in the original: toggle between cycling all eyes and holding the current one. */
@@ -736,7 +767,7 @@ export class FramekindEyeEngine {
     const rect = this.canvas.getBoundingClientRect();
     const vw = Math.max(240, Math.round(rect.width) || 240);
     const vh = Math.max(240, Math.round(rect.height) || 240);
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5) * this.renderScale;
     let rw = Math.round(vw * dpr);
     let rh = Math.round(vh * dpr);
     const maxDim = Math.max(rw, rh);
@@ -1114,7 +1145,7 @@ export class FramekindEyeEngine {
       this.isPointerDown = false;
       if (this.opts.clickEvolves && wasDown && e.target === canvas) {
         if (Math.hypot(e.clientX - this.downX, e.clientY - this.downY) < 10) {
-          this.jumpToEye((this.currentEye() + 1) % EYE_COUNT, !this.isAuto);
+          this.jumpToEye(this.stepInSequence(1), !this.isAuto);
         }
       }
     });
@@ -1130,6 +1161,21 @@ export class FramekindEyeEngine {
     this.cleanup.push(() => canvas.removeEventListener("webglcontextlost", onLost));
   }
 
+  /** Step the render scale down (1, 0.75, 0.5) when most recent frames take over 40 ms. */
+  private adaptQuality(frameSec: number) {
+    if (this.renderScale <= 0.5) return;
+    if (frameSec > 0.25) return; // tab switch or hitch, not a real frame time
+    this.sampledFrames++;
+    if (frameSec > 0.04) this.slowFrames++;
+    if (this.sampledFrames < 60) return;
+    if (this.slowFrames > 40) {
+      this.renderScale = this.renderScale > 0.75 ? 0.75 : 0.5;
+      this.resize();
+    }
+    this.sampledFrames = 0;
+    this.slowFrames = 0;
+  }
+
   private tick = (nowMs: number) => {
     if (!this.running) return;
     if (this.gl.isContextLost()) {
@@ -1138,6 +1184,7 @@ export class FramekindEyeEngine {
     }
     if (!this.lastRafMs) this.lastRafMs = nowMs;
     const rawDt = Math.max(0.0, (nowMs - this.lastRafMs) / 1000);
+    if (this.opts.adaptiveQuality && this.lastRafMs !== nowMs) this.adaptQuality(rawDt);
     const dt = Math.min(0.05, rawDt);
     this.lastRafMs = nowMs;
     this.liveTime += dt;
