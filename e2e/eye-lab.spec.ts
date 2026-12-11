@@ -15,6 +15,12 @@ test.describe("Eye lab", () => {
     // WebGL must come up (or report unsupported), never stay "starting"
     await expect(page.getByTestId("eye-stats")).toHaveText(/webgl|static|unsupported/, { timeout: 15000 });
 
+    // CI renders WebGL in software, so pause the loop first to keep the page responsive.
+    // Eye changes still draw a frame while paused.
+    test.slow();
+    await page.getByRole("button", { name: "[P] Pause" }).click();
+    await expect(page.getByRole("button", { name: "[P] Resume" })).toBeVisible();
+
     await page.getByRole("button", { name: "Byakugan" }).click();
     await expect(page.getByTestId("eye-index")).toHaveText(/08 \/ 14 · Byakugan · held/);
 
