@@ -36,6 +36,9 @@ function Reel() {
       if (!el || !tr || reduced) return;
       const mm = gsap.matchMedia();
       mm.add("(min-width: 1024px)", () => {
+        // the sideways layout only exists while the pin runs; reduced motion and
+        // no-JS visitors keep the stacked cards
+        el.dataset.reel = "on";
         const distance = () => tr.scrollWidth - window.innerWidth;
         const tween = gsap.to(tr, {
           x: () => -distance(),
@@ -53,7 +56,10 @@ function Reel() {
             },
           },
         });
-        return () => tween.kill();
+        return () => {
+          tween.kill();
+          delete el.dataset.reel;
+        };
       });
       return () => mm.revert();
     },
@@ -61,13 +67,13 @@ function Reel() {
   );
 
   return (
-    <div ref={root} className="relative lg:mx-[calc(50%-50vw)] lg:flex lg:h-screen lg:w-screen lg:flex-col lg:justify-center lg:overflow-hidden">
-      <div ref={track} className="flex flex-col gap-6 lg:w-max lg:flex-row lg:gap-10 lg:px-[max(2rem,calc(50vw-36rem))]">
+    <div ref={root} className="group/reel relative data-[reel=on]:mx-[calc(50%-50vw)] data-[reel=on]:flex data-[reel=on]:h-screen data-[reel=on]:w-screen data-[reel=on]:flex-col data-[reel=on]:justify-center data-[reel=on]:overflow-hidden">
+      <div ref={track} className="flex flex-col gap-6 group-data-[reel=on]/reel:w-max group-data-[reel=on]/reel:flex-row group-data-[reel=on]/reel:gap-10 group-data-[reel=on]/reel:px-[max(2rem,calc(50vw-36rem))]">
         {caseStudies.map((c, i) => (
           <Card key={c.slug} study={c} index={i} active={current === i} />
         ))}
       </div>
-      <div aria-hidden className="mt-8 hidden items-center gap-4 px-[max(2rem,calc(50vw-36rem))] font-mono text-[12px] text-ink-faint lg:flex">
+      <div aria-hidden className="mt-8 hidden items-center gap-4 px-[max(2rem,calc(50vw-36rem))] font-mono text-[12px] text-ink-faint group-data-[reel=on]/reel:flex">
         <span className="text-ember-text">{String(current + 1).padStart(2, "0")}</span>
         <span className="relative h-px w-40 bg-hairline">
           <span
@@ -86,9 +92,9 @@ function Card({ study, index, active }: { study: CaseStudy; index: number; activ
   return (
     <article
       className={cn(
-        "rounded-bezel border border-hairline bg-shell p-1.5 lg:w-[min(72rem,84vw)] lg:shrink-0",
+        "rounded-bezel border border-hairline bg-shell p-1.5 group-data-[reel=on]/reel:w-[min(72rem,84vw)] group-data-[reel=on]/reel:shrink-0",
         "transition-[border-color] duration-500",
-        active && "lg:border-ember-line",
+        active && "group-data-[reel=on]/reel:border-ember-line",
       )}
     >
       <div className="grid h-full gap-6 rounded-core bg-linear-to-b from-core to-core-deep p-4 shadow-[var(--ap-highlight)] sm:p-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10 lg:p-8">
@@ -101,7 +107,7 @@ function Card({ study, index, active }: { study: CaseStudy; index: number; activ
             key={active ? "on" : "off"}
             className={cn(
               "mt-3 font-headline text-[clamp(1.6rem,2.6vw,2.4rem)] leading-[1.05] font-bold tracking-[-0.025em] text-ink",
-              active && "lg:ap-glitch-once",
+              active && "group-data-[reel=on]/reel:ap-glitch-once",
             )}
           >
             {study.title.split(":")[0]}
