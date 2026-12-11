@@ -103,7 +103,7 @@ export function ApertureHero() {
       {/* The eye is drawn much larger than the viewport and cropped, so it fills the screen above the copy. */}
       <div
         ref={stage}
-        className="absolute -inset-x-[22%] -top-[30%] h-[120%] will-change-transform sm:-inset-x-[12%] sm:-top-[52%] sm:h-[180%]"
+        className="absolute inset-x-0 -top-[36%] h-[130%] will-change-transform sm:-inset-x-[12%] sm:-top-[52%] sm:h-[180%]"
       >
         <FramekindEye
           engineRef={engine}

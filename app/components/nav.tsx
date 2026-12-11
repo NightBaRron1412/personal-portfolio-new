@@ -92,7 +92,7 @@ export function Nav() {
           className="group flex items-center gap-2.5 text-left"
           aria-label="amir.shetaia — back to top"
         >
-          <BrandMark className="h-[26px] w-[26px] rounded-lg shadow-soft" />
+          <BrandMark className="h-[26px] w-[26px] transition-transform duration-700 ease-spring group-hover:rotate-[120deg]" />
           <span className="mono hidden text-xs font-medium tracking-tight text-text-primary min-[360px]:inline sm:text-sm">
             amir<span className="text-text-faint">.</span>shetaia
           </span>
