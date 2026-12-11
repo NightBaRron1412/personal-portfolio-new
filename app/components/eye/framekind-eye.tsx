@@ -17,6 +17,8 @@ export type FramekindEyeProps = {
   cycle?: boolean;
   eye?: number;
   clickEvolves?: boolean;
+  /** Eyes that a click steps through. Defaults to all 14. */
+  sequence?: number[];
   /** Pause the animation loop (the last frame stays on screen). */
   paused?: boolean;
   onEyeChange?: (eye: number, cycling: boolean) => void;
@@ -34,6 +36,7 @@ export function FramekindEye({
   cycle = true,
   eye = 2,
   clickEvolves = true,
+  sequence,
   paused = false,
   onEyeChange,
   onMode,
@@ -58,6 +61,7 @@ export function FramekindEye({
         cycle: reduced ? false : cycle,
         eye,
         clickEvolves,
+        sequence,
         cursorTracking: !reduced,
         fontFamily: monoFontStack(),
         onEyeChange: (e, c) => cbs.current.onEyeChange?.(e, c),

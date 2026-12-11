@@ -21,10 +21,10 @@ type GitHubData = {
   stats: { totalCommits: number; activeDays: number; currentStreak: number; repos: number };
 };
 
-// Teal ramp matching the design system (5 stops: level 0 → 4).
+// Crimson ramp matching the design system (5 stops: level 0 → 4).
 const CAL_THEME: ThemeInput = {
-  light: ["#e8edf1", "#b5ece3", "#6fd3c5", "#23a594", "#0d9488"],
-  dark: ["#1a2230", "#134e48", "#15786e", "#1ba89a", "#2dd4bf"],
+  light: ["#efe9ea", "#f2b8c0", "#e5707f", "#cc2a40", "#9e0f24"],
+  dark: ["#1c1416", "#4a0f19", "#7d1324", "#c0182f", "#ff3347"],
 };
 
 export function GitHubPanel() {

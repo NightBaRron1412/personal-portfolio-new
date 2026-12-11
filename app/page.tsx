@@ -1,7 +1,12 @@
 import { Nav } from "./components/nav";
 import { ScrollProgress } from "./components/scroll-progress";
 import { BackToTop } from "./components/back-to-top";
-import { Hero } from "./components/hero";
+import { ApertureHero } from "./components/aperture/hero";
+import { Boot } from "./components/aperture/boot";
+import { GenjutsuTransition } from "./components/aperture/genjutsu";
+import { TomoeCursor } from "./components/aperture/tomoe-cursor";
+import { Hud } from "./components/aperture/hud";
+import { SmoothScroll } from "./components/ds/smooth-scroll";
 import { WorkedAt } from "./components/worked-at";
 import { Section } from "./components/section";
 import { About } from "./components/about";
@@ -15,12 +20,11 @@ import { Games } from "./components/games";
 import { Contact } from "./components/contact";
 import { Footer } from "./components/footer";
 import { SpotifyWidget } from "./components/spotify-widget";
-import { CursorGlow } from "./components/cursor-glow";
-import { HeroBackdrop } from "./components/hero-backdrop";
 
 export default function HomePage() {
   return (
-    <>
+    <SmoothScroll>
+      <Boot />
       {/* skip-to-content: first focusable element, visible only on keyboard focus */}
       <a
         href="#content"
@@ -28,15 +32,11 @@ export default function HomePage() {
       >
         Skip to content
       </a>
-      {/* animated plasma shader band with scroll parallax */}
-      <HeroBackdrop />
-      <div className="aurora" aria-hidden />
-      <CursorGlow />
       <ScrollProgress />
       <Nav />
       <main id="content" className="relative z-10">
+        <ApertureHero />
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <Hero />
 
           <WorkedAt />
 
@@ -135,6 +135,9 @@ export default function HomePage() {
       </main>
       <SpotifyWidget />
       <BackToTop />
-    </>
+      <Hud />
+      <GenjutsuTransition />
+      <TomoeCursor />
+    </SmoothScroll>
   );
 }
