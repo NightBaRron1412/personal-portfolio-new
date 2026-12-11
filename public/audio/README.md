@@ -7,5 +7,5 @@ the site owner. Re-encoded to 128 kbps MP3 with metadata stripped.
 Notes:
 - Only host audio the site owner is licensed to use.
 - If the file is missing, the music button hides itself automatically.
-- Music is opt-in: it plays when a visitor presses the music button, and only
-  autostarts on later visits for someone who turned it on before.
+- Browsers block sound until the first interaction, so the track starts on the
+  visitor's first tap or click, unless they muted it before.
