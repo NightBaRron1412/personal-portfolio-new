@@ -54,7 +54,7 @@ export function Work() {
                     <span className="eyebrow" style={{ color }}>
                       P-{String(i + 1).padStart(2, "0")}
                     </span>
-                    <span className="mono rounded border border-border-subtle px-1.5 py-0.5 text-[10px] text-text-secondary">
+                    <span className="mono rounded-sm border border-border-subtle px-1.5 py-0.5 text-[10px] text-text-secondary">
                       Featured
                     </span>
                   </div>
@@ -149,7 +149,7 @@ export function Work() {
         );
       })}
 
-      <Reveal className="!mt-10">
+      <Reveal className="mt-10!">
         <div className="flex flex-col gap-3 border-t border-border-subtle pt-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <PanelLabel>project archive</PanelLabel>

@@ -251,7 +251,7 @@ export function InstrumentField({ className }: { className?: string }) {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerleave", onLeave);
-      window.removeEventListener("blur", onLeave);
+      window.removeEventListener("blur-sm", onLeave);
       document.removeEventListener("visibilitychange", onVisibility);
       unsubscribe();
     };

@@ -120,7 +120,7 @@ export function Experience() {
                     <span
                       aria-hidden
                       className={cn(
-                        "absolute left-5 top-8 z-[1] h-3 w-3 -translate-x-1/2 rounded-full border-2 border-bg-secondary transition-transform duration-300 sm:left-6",
+                        "absolute left-5 top-8 z-1 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-bg-secondary transition-transform duration-300 sm:left-6",
                         isOpen && "scale-[1.35]"
                       )}
                       style={{
@@ -194,7 +194,7 @@ export function Experience() {
                             {job.tech.map((t) => (
                               <span
                                 key={t}
-                                className="mono rounded border border-border-subtle bg-surface px-1.5 py-0.5 text-[11px] text-text-faint"
+                                className="mono rounded-sm border border-border-subtle bg-surface px-1.5 py-0.5 text-[11px] text-text-faint"
                               >
                                 {t}
                               </span>

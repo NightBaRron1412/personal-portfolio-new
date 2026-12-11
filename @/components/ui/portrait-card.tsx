@@ -53,12 +53,12 @@ export function PortraitCard({
   ];
 
   return (
-    <div className={cn("[perspective:1000px]", className)}>
+    <div className={cn("perspective-[1000px]", className)}>
       <motion.div
         onMouseMove={onMove}
         onMouseLeave={onLeave}
         style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        className="portrait-ring panel group/portrait relative aspect-[4/5] w-full rounded-2xl"
+        className="portrait-ring panel group/portrait relative aspect-4/5 w-full rounded-2xl"
       >
         <div
           style={{ transform: "translateZ(45px)", transformStyle: "preserve-3d" }}
@@ -75,7 +75,7 @@ export function PortraitCard({
           />
 
           {/* legibility gradient */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/15" />
+          <div className="absolute inset-0 bg-linear-to-t from-black/75 via-transparent to-black/15" />
 
           {/* faint CRT scanlines */}
           <div className="portrait-lines pointer-events-none absolute inset-0 opacity-60" aria-hidden />
@@ -83,7 +83,7 @@ export function PortraitCard({
           {/* vertical scan sweep */}
           <div
             aria-hidden
-            className="portrait-scan pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-transparent via-accent/30 to-transparent"
+            className="portrait-scan pointer-events-none absolute inset-x-0 top-0 h-10 bg-linear-to-b from-transparent via-accent/30 to-transparent"
           />
 
           {/* top telemetry strip */}
@@ -91,11 +91,11 @@ export function PortraitCard({
             style={{ transform: "translateZ(40px)" }}
             className="absolute inset-x-0 top-0 flex items-center justify-between p-3"
           >
-            <span className="mono inline-flex items-center gap-1.5 rounded bg-black/45 px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-white/85 backdrop-blur-sm">
+            <span className="mono inline-flex items-center gap-1.5 rounded-sm bg-black/45 px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-white/85 backdrop-blur-xs">
               <span className="pulse-dot relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
               LIVE
             </span>
-            <span className="mono rounded bg-black/45 px-1.5 py-0.5 text-[10px] tracking-wide text-white/65 backdrop-blur-sm">
+            <span className="mono rounded-sm bg-black/45 px-1.5 py-0.5 text-[10px] tracking-wide text-white/65 backdrop-blur-xs">
               {coords}
             </span>
           </div>

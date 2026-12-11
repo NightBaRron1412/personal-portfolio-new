@@ -174,7 +174,7 @@ export function GitHubPanel() {
               </div>
               <ReactTooltip
                 id="gh-cal-tip"
-                className="!rounded-md !bg-bg-elevated !text-text-primary"
+                className="rounded-md! bg-bg-elevated! text-text-primary!"
               />
             </div>
 
