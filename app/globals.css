@@ -3,9 +3,37 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-sans: var(--font-sans), system-ui, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
-  --font-display: var(--font-display), var(--font-sans), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+  --font-display: var(--font-space-grotesk), var(--font-inter), system-ui, sans-serif;
+
+  /* Aperture redesign: see "Aperture tokens" below and lib/motion-tokens.ts */
+  --font-headline: var(--font-hubot), var(--font-mona), system-ui, sans-serif;
+  --font-body: var(--font-mona), system-ui, sans-serif;
+
+  --color-obsidian: var(--ap-obsidian);
+  --color-core: var(--ap-core);
+  --color-core-deep: var(--ap-core-deep);
+  --color-ink: var(--ap-ink);
+  --color-ink-muted: var(--ap-ink-muted);
+  --color-ink-faint: var(--ap-ink-faint);
+  --color-ember: var(--ap-ember);
+  --color-ember-text: var(--ap-ember-text);
+  --color-ember-soft: var(--ap-ember-soft);
+  --color-ember-line: var(--ap-ember-line);
+  --color-live: var(--ap-live);
+  --color-hairline: var(--ap-hairline);
+  --color-hairline-strong: var(--ap-hairline-strong);
+  --color-shell: var(--ap-shell);
+
+  --radius-pill: 999px;
+  --radius-bezel: 26px;
+  --radius-core: 20px;
+  --radius-media: 14px;
+  --radius-chip: 10px;
+
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
   --color-surface: var(--surface);
 
@@ -1119,4 +1147,63 @@ a:focus-visible, button:focus-visible {
   }
   [data-reveal].game-reveal { will-change: opacity, transform; }
   [data-game-card] { contain: paint; isolation: isolate; }
+}
+
+/* ──────────────────────────────────────────────────────────────
+   APERTURE tokens (2026 redesign)
+   Dark obsidian surfaces, one ember signal accent, one cool "live"
+   accent reserved for live data. Exposed to Tailwind through @theme
+   above (bg-obsidian, text-ink, text-ember, rounded-bezel, ease-spring
+   and so on). The light "daylight" values are a first pass; they are
+   tuned in phase 5. Motion values live in lib/motion-tokens.ts.
+   ────────────────────────────────────────────────────────────── */
+:root {
+  --ap-obsidian: #06070a;
+  --ap-core: #0c0e14;
+  --ap-core-deep: #08090d;
+  --ap-ink: #f4f5f7;
+  --ap-ink-muted: #a3abb7;
+  --ap-ink-faint: #7c8592;
+  --ap-ember: #ff4a35;
+  --ap-ember-text: #ff7a68;
+  --ap-ember-soft: rgba(255, 74, 53, 0.13);
+  --ap-ember-line: rgba(255, 74, 53, 0.34);
+  --ap-live: #38d9c4;
+  --ap-hairline: rgba(255, 255, 255, 0.075);
+  --ap-hairline-strong: rgba(255, 255, 255, 0.11);
+  --ap-shell: rgba(255, 255, 255, 0.032);
+  --ap-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.light {
+  --ap-obsidian: #f3f1ee;
+  --ap-core: #ffffff;
+  --ap-core-deep: #f7f6f3;
+  --ap-ink: #121316;
+  --ap-ink-muted: #4a4f57;
+  --ap-ink-faint: #5f656e;
+  --ap-ember: #d4231a;
+  --ap-ember-text: #b81e16;
+  --ap-ember-soft: rgba(212, 35, 26, 0.1);
+  --ap-ember-line: rgba(212, 35, 26, 0.3);
+  --ap-live: #0b7d72;
+  --ap-hairline: rgba(0, 0, 0, 0.1);
+  --ap-hairline-strong: rgba(0, 0, 0, 0.16);
+  --ap-shell: rgba(0, 0, 0, 0.035);
+  --ap-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Live dot: the one ambient loop allowed outside the hero. */
+@keyframes ap-live-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.84); }
+}
+.ap-live-dot {
+  animation: ap-live-pulse 2.4s ease-in-out infinite;
+  box-shadow: 0 0 10px currentColor;
+}
+/* SplitText line masks: keep descenders visible while lines slide up. */
+.ap-split-line {
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
 }
