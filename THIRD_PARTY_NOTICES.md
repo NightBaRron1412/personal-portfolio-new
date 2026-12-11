@@ -37,3 +37,9 @@ https://opengameart.org/content/raven-0, released under CC0 1.0 (public domain
 dedication). The wingbeat frames were rendered in Blender with a custom dark
 material and crimson rim lighting. No attribution is required; credited here
 with thanks.
+
+## Music
+
+`public/audio/senya.mp3` is "Senya" from the Naruto Shippuden original
+soundtrack, composed by Yasuharu Takanashi. Used under a license held by the
+site owner; not covered by this repository's license and not for reuse.

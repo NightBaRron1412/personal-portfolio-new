@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
  * loop is genuinely running, then detach. Scrolling can't unlock; the next real
  * tap will. Playback pauses when backgrounded; the on/off choice persists.
  */
-const SRC = "/audio/menu.mp3";
+const SRC = "/audio/senya.mp3";
 const LS_KEY = "music-on";
 // No keydown (a screen reader's first Tab would start audio) and no touchend (fires on scroll).
 const GESTURES = ["pointerdown", "pointerup", "click"] as const;
