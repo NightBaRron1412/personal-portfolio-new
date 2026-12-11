@@ -11,6 +11,7 @@ import { useMotionGSAP, useReducedMotion } from "../ds/use-motion";
 import { PillLink } from "../ds/pill-link";
 import { Crows, type CrowsApi } from "./crows";
 import { TomoeMark } from "./tomoe";
+import { HeroAtmosphere } from "./atmosphere";
 
 /** The Sharingan line: 1, 2, 3 tomoe, the Mangekyō forms, then Rinne Sharingan. */
 const SHARINGAN_LINE = [0, 1, 2, 3, 4, 5, 6, 13];
@@ -99,8 +100,11 @@ export function ApertureHero() {
       aria-label="Intro"
       className="relative h-svh min-h-[600px] w-full overflow-hidden bg-obsidian text-ink"
     >
-      {/* The eye is drawn larger than the viewport and raised, so it sits above the copy. */}
-      <div ref={stage} className="absolute inset-x-0 -top-[36%] h-[130%] will-change-transform sm:-top-[25%]">
+      {/* The eye is drawn much larger than the viewport and cropped, so it fills the screen above the copy. */}
+      <div
+        ref={stage}
+        className="absolute -inset-x-[22%] -top-[30%] h-[120%] will-change-transform sm:-inset-x-[12%] sm:-top-[52%] sm:h-[180%]"
+      >
         <FramekindEye
           engineRef={engine}
           className="absolute inset-0"
@@ -110,6 +114,17 @@ export function ApertureHero() {
           onEyeChange={(e) => setEye(e)}
           onMode={(m) => setReady(m === "webgl")}
         />
+      </div>
+
+      <HeroAtmosphere />
+
+      {/* vertical Sharingan lettering on the right edge */}
+      <div
+        aria-hidden
+        className="ap-kanji pointer-events-none absolute top-1/2 right-4 hidden -translate-y-[60%] font-headline text-[min(15vh,140px)] lg:block xl:right-10"
+        lang="ja"
+      >
+        写輪眼
       </div>
 
       {/* scrims keep the copy legible over the eye */}

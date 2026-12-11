@@ -2,10 +2,7 @@
 
 import { forwardRef, useImperativeHandle, useRef } from "react";
 import { gsap } from "@/lib/gsap";
-
-// Crow in flight, facing right, wings raised. 64x40 box.
-const CROW =
-  "M1 24 C8 20 15 19 22 21 C24 13 30 5 43 1 C37 8 35 14 35 19 C41 17 49 16 55 18 L63 16 L58 21 C54 26 46 28 38 28 L35 33 L31 28 C23 28 11 27 1 24 Z";
+import { CROW_PATH } from "./crow-path";
 
 export type CrowsApi = {
   /** Scatter the flock outward from a point given in 0..1 of the box (center by default). */
@@ -83,7 +80,7 @@ export const Crows = forwardRef<CrowsApi, { className?: string; count?: number }
           className="absolute top-0 left-0 h-10 w-16 text-black opacity-0 [filter:drop-shadow(0_0_6px_rgba(240,24,46,0.35))]"
         >
           <svg viewBox="0 0 64 40" className="h-full w-full" fill="currentColor">
-            <path data-wing d={CROW} />
+            <path data-wing d={CROW_PATH} />
           </svg>
         </div>
       ))}
