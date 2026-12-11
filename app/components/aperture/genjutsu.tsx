@@ -42,6 +42,9 @@ export function GenjutsuTransition() {
       if (!el || !root.current) return false;
       if (busy.current) return true;
       busy.current = true;
+      // Jump on a wall-clock timer, not inside the timeline: GSAP slows its clock on
+      // janky frames (lag smoothing), and the page must land even if the ripple lags.
+      window.setTimeout(() => jump(el), 520);
       const open = "circle(0% at 50% 50%)";
       const full = "circle(150% at 50% 50%)";
       gsap
@@ -60,7 +63,6 @@ export function GenjutsuTransition() {
           { scale: 1, rotation: 0, autoAlpha: 1, duration: 0.45, ease: "power3.out" },
           0.28,
         )
-        .add(() => jump(el), 0.52)
         .to(mark.current, { scale: 0.1, rotation: 240, autoAlpha: 0, duration: 0.35, ease: "power3.in" }, 0.7)
         .to(dark.current, { clipPath: open, duration: 0.42, ease: "power3.inOut" }, 0.78)
         .to(red.current, { clipPath: open, duration: 0.42, ease: "power3.inOut" }, 0.86);
