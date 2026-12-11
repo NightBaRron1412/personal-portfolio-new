@@ -63,8 +63,8 @@ test.describe("Portfolio", () => {
   });
 
   test("featured and additional projects are listed", async ({ page }) => {
-    await expect(page.getByText("DeepParse:", { exact: false })).toBeVisible();
-    await expect(page.getByText("VehiPlus:", { exact: false })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /DeepParse/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /VehiPlus/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Money Dashboard" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Recipe Box" })).toBeVisible();
   });
@@ -113,7 +113,25 @@ test.describe("Portfolio", () => {
 
   test("project cards link to their GitHub repositories", async ({ page }) => {
     await page.locator("#work").scrollIntoViewIfNeeded();
-    await expect(page.getByRole("link", { name: "Repository" }).first()).toBeVisible();
+    const code = page.locator("#work").getByRole("link", { name: /^Code/ }).first();
+    await expect(code).toBeVisible();
+    await expect(code).toHaveAttribute("href", /github\.com\/NightBaRron1412\//);
+  });
+
+  test("archive filter narrows the project list", async ({ page }) => {
+    const archive = page.locator("#work");
+    await archive.getByRole("button", { name: "Systems" }).click();
+    await expect(archive.getByRole("heading", { name: "ATmega32-CTOS" })).toBeVisible();
+    await expect(archive.getByRole("heading", { name: "Money Dashboard" })).toBeHidden();
+    await archive.getByRole("button", { name: "All" }).click();
+    await expect(archive.getByRole("heading", { name: "Money Dashboard" })).toBeVisible();
+  });
+
+  test("case study pages render and link onward", async ({ page }) => {
+    await page.goto("/work/deepparse");
+    await expect(page.getByRole("heading", { level: 1, name: "DeepParse" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "The approach" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Next: VehiPlus/ })).toHaveAttribute("href", "/work/vehiplus");
   });
 
   test("game covers finish loading before their cards reveal", async ({ page }) => {

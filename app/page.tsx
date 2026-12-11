@@ -8,9 +8,9 @@ import { Hud } from "./components/aperture/hud";
 import { SmoothScroll } from "./components/ds/smooth-scroll";
 import { WorkedAt } from "./components/worked-at";
 import { Section } from "./components/section";
-import { About } from "./components/about";
-import { Skills } from "./components/skills";
-import { Work } from "./components/work";
+import { ApAbout } from "./components/aperture/about";
+import { ApCapabilities } from "./components/aperture/capabilities";
+import { ApProjects } from "./components/aperture/projects";
 import { Experience } from "./components/experience";
 import { Education } from "./components/education";
 import { Signals } from "./components/signals";
@@ -44,9 +44,9 @@ export default function HomePage() {
             index="01"
             title="About"
             meta="profile"
-            lead="The short version of a longer story — from Mansoura to Toronto, always drawn to the layer just below the surface."
+            lead="The short version of a longer story: from Mansoura to Toronto, always drawn to the layer just below the surface."
           >
-            <About />
+            <ApAbout />
           </Section>
 
           <Section
@@ -54,9 +54,9 @@ export default function HomePage() {
             index="02"
             title="Capabilities"
             meta="stack"
-            lead="The tools I reach for, grouped by where they live in the stack — from silicon up to models."
+            lead="The tools I reach for, stacked by where they live: from the metal up to the model. Point at a layer to light it."
           >
-            <Skills />
+            <ApCapabilities />
           </Section>
 
           <Section
@@ -64,9 +64,9 @@ export default function HomePage() {
             index="03"
             title="Projects"
             meta="case studies + archive"
-            lead="Deep dives into systems, ML, and embedded work — plus the products, research tools, and experiments I've built along the way."
+            lead="Three deep dives into systems, ML and embedded work, then the archive of everything else I have built."
           >
-            <Work />
+            <ApProjects />
           </Section>
 
           <Section

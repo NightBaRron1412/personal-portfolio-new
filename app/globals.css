@@ -1376,3 +1376,29 @@ a:focus-visible, button:focus-visible {
   letter-spacing: 0.08em;
   color: rgba(240, 24, 46, 0.14);
 }
+
+/* Phase 3: capability slabs and the case-study glitch */
+.ap-slab {
+  background-image:
+    linear-gradient(rgba(255, 70, 90, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 70, 90, 0.07) 1px, transparent 1px);
+  background-size: 18px 18px;
+  backface-visibility: hidden;
+}
+
+@utility ap-glitch-once {
+  animation: ap-glitch 0.5s steps(1, end) 1;
+}
+
+@keyframes ap-glitch {
+  0% { text-shadow: 3px 0 rgba(240, 40, 60, 0.9), -3px 0 rgba(255, 255, 255, 0.5); clip-path: inset(10% 0 55% 0); transform: translateX(-3px); }
+  20% { text-shadow: -4px 0 rgba(240, 40, 60, 0.9), 2px 0 rgba(255, 255, 255, 0.45); clip-path: inset(60% 0 8% 0); transform: translateX(3px); }
+  40% { text-shadow: 2px 0 rgba(240, 40, 60, 0.8), -2px 0 rgba(255, 255, 255, 0.4); clip-path: inset(30% 0 35% 0); transform: translateX(-1px); }
+  60% { text-shadow: -1px 0 rgba(240, 40, 60, 0.6); clip-path: none; transform: none; }
+  100% { text-shadow: none; clip-path: none; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="ap-glitch-once"] { animation: none !important; }
+}
+html[data-force-motion="false"] [class*="ap-glitch-once"] { animation: none !important; }

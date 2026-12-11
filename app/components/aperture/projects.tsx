@@ -1,0 +1,228 @@
+"use client";
+
+import { useLayoutEffect, useRef, useState } from "react";
+import { Github } from "lucide-react";
+import { archive, archiveTags, caseStudies, type CaseStudy } from "@/lib/work";
+import { Flip, gsap } from "@/lib/gsap";
+import { cn } from "@/lib/utils";
+import { PillLink } from "../ds/pill-link";
+import { useMotionGSAP } from "../ds/use-motion";
+import { Reveal } from "../reveal";
+import { ProjectSpecimen } from "./specimens";
+
+/**
+ * Projects: three case studies in a horizontal reel that pins while you scroll
+ * through it on large screens (a short glitch marks each new card), then the
+ * archive, filterable by tag with Flip. Phones get the case studies stacked.
+ */
+export function ApProjects() {
+  return (
+    <div className="space-y-24 sm:space-y-32">
+      <Reel />
+      <Archive />
+    </div>
+  );
+}
+
+function Reel() {
+  const root = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const [current, setCurrent] = useState(0);
+
+  useMotionGSAP(
+    ({ reduced }) => {
+      const el = root.current;
+      const tr = track.current;
+      if (!el || !tr || reduced) return;
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 1024px)", () => {
+        const distance = () => tr.scrollWidth - window.innerWidth;
+        const tween = gsap.to(tr, {
+          x: () => -distance(),
+          ease: "none",
+          scrollTrigger: {
+            trigger: el,
+            start: "top top",
+            end: () => `+=${distance()}`,
+            pin: true,
+            scrub: 0.6,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const i = Math.min(caseStudies.length - 1, Math.round(self.progress * (caseStudies.length - 1)));
+              setCurrent((c) => (c === i ? c : i));
+            },
+          },
+        });
+        return () => tween.kill();
+      });
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
+
+  return (
+    <div ref={root} className="relative lg:mx-[calc(50%-50vw)] lg:flex lg:h-screen lg:w-screen lg:flex-col lg:justify-center lg:overflow-hidden">
+      <div ref={track} className="flex flex-col gap-6 lg:w-max lg:flex-row lg:gap-10 lg:px-[max(2rem,calc(50vw-36rem))]">
+        {caseStudies.map((c, i) => (
+          <Card key={c.slug} study={c} index={i} active={current === i} />
+        ))}
+      </div>
+      <div aria-hidden className="mt-8 hidden items-center gap-4 px-[max(2rem,calc(50vw-36rem))] font-mono text-[12px] text-ink-faint lg:flex">
+        <span className="text-ember-text">{String(current + 1).padStart(2, "0")}</span>
+        <span className="relative h-px w-40 bg-hairline">
+          <span
+            className="absolute inset-y-0 left-0 bg-ember transition-[width] duration-500 ease-spring"
+            style={{ width: `${((current + 1) / caseStudies.length) * 100}%` }}
+          />
+        </span>
+        <span>{String(caseStudies.length).padStart(2, "0")}</span>
+        <span className="ml-4">Keep scrolling</span>
+      </div>
+    </div>
+  );
+}
+
+function Card({ study, index, active }: { study: CaseStudy; index: number; active: boolean }) {
+  return (
+    <article
+      className={cn(
+        "rounded-bezel border border-hairline bg-shell p-1.5 lg:w-[min(72rem,84vw)] lg:shrink-0",
+        "transition-[border-color] duration-500",
+        active && "lg:border-ember-line",
+      )}
+    >
+      <div className="grid h-full gap-6 rounded-core bg-linear-to-b from-core to-core-deep p-4 shadow-[var(--ap-highlight)] sm:p-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10 lg:p-8">
+        <ProjectSpecimen kind={study.specimen} className="aspect-[4/3] w-full lg:aspect-auto lg:min-h-[26rem]" />
+        <div className="flex min-w-0 flex-col">
+          <p className="font-mono text-[12px] text-ink-faint">
+            <span className="text-ember-text">Case study {index + 1}</span> · {study.role}
+          </p>
+          <h3
+            key={active ? "on" : "off"}
+            className={cn(
+              "mt-3 font-headline text-[clamp(1.6rem,2.6vw,2.4rem)] leading-[1.05] font-bold tracking-[-0.025em] text-ink",
+              active && "lg:ap-glitch-once",
+            )}
+          >
+            {study.title.split(":")[0]}
+            <span className="mt-1 block text-[0.55em] leading-tight font-semibold tracking-[-0.01em] text-ink-muted">
+              {study.title.split(":")[1]?.trim()}
+            </span>
+          </h3>
+          <p className="mt-4 max-w-[52ch] font-body text-[16px] leading-relaxed text-ink-muted">{study.description}</p>
+
+          <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-hairline pt-5">
+            {study.metrics.map((m) => (
+              <div key={m.label} className="min-w-0">
+                <dt className="sr-only">{m.label}</dt>
+                <dd className="font-headline text-[clamp(1rem,1.35vw,1.3rem)] leading-tight font-bold tracking-[-0.02em] text-ember-text">
+                  {m.value}
+                </dd>
+                <dd className="mt-1 font-body text-[13px] leading-snug text-ink-faint">{m.label}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className="mt-auto flex flex-wrap gap-3 pt-7">
+            <PillLink href={`/work/${study.slug}`} label="Read the case study" variant="primary" />
+            {study.repo ? (
+              <PillLink href={study.repo} label="Code" meta="GitHub" variant="tertiary" icon={<Github className="size-4" />} />
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function Archive() {
+  const grid = useRef<HTMLUListElement>(null);
+  const flipState = useRef<Flip.FlipState | null>(null);
+  const [tag, setTag] = useState<(typeof archiveTags)[number]>("All");
+
+  const choose = (t: (typeof archiveTags)[number]) => {
+    if (t === tag) return;
+    const cards = grid.current?.querySelectorAll("[data-card]");
+    if (cards?.length) flipState.current = Flip.getState(cards);
+    setTag(t);
+  };
+
+  useLayoutEffect(() => {
+    const state = flipState.current;
+    if (!state) return;
+    flipState.current = null;
+    if (document.documentElement.dataset.forceMotion === "false" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    Flip.from(state, {
+      duration: 0.6,
+      ease: "spring",
+      absolute: true,
+      nested: true,
+      onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.5, ease: "spring" }),
+    });
+  }, [tag]);
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <h3 className="font-headline text-[clamp(1.6rem,2.6vw,2.2rem)] leading-tight font-bold tracking-[-0.02em] text-ink">
+            The archive
+          </h3>
+          <p className="mt-2 max-w-[56ch] font-body text-[16px] text-ink-muted">
+            Products, research tools and experiments I built on my own time.
+          </p>
+        </div>
+        <div role="group" aria-label="Filter projects" className="flex flex-wrap gap-2">
+          {archiveTags.map((t) => (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={tag === t}
+              onClick={() => choose(t)}
+              className={cn(
+                "min-h-11 rounded-pill border px-4 font-body text-[14px] font-semibold transition-colors duration-300",
+                tag === t
+                  ? "border-ember bg-ember text-white"
+                  : "border-hairline text-ink-muted hover:border-hairline-strong hover:text-ink",
+              )}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <ul ref={grid} className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {archive.map((p, i) => (
+          <li
+            key={p.title}
+            data-card
+            data-flip-id={p.title}
+            className={cn(tag !== "All" && p.tag !== tag && "hidden")}
+          >
+            <Reveal delay={(i % 3) * 60} className="h-full">
+              <article className="flex h-full flex-col rounded-core border border-hairline bg-core p-6 transition-colors duration-300 hover:border-hairline-strong">
+                <p className="font-mono text-[12px] text-ink-faint">{p.category}</p>
+                <h4 className="mt-2 font-headline text-[21px] leading-tight font-bold tracking-[-0.015em] text-ink">{p.title}</h4>
+                <p className="mt-3 font-body text-[15px] leading-relaxed text-ink-muted">{p.description}</p>
+                <p className="mt-4 font-mono text-[12px] leading-relaxed text-ink-faint">{p.tech.join(" · ")}</p>
+                <div className="mt-auto flex gap-5 pt-5 font-body text-[14px] font-semibold">
+                  {p.repo ? (
+                    <a href={p.repo} target="_blank" rel="noreferrer noopener" className="text-ink underline decoration-hairline-strong underline-offset-4 hover:text-ember-text hover:decoration-ember">
+                      Code
+                    </a>
+                  ) : null}
+                  {p.demo ? (
+                    <a href={p.demo} target="_blank" rel="noreferrer noopener" className="text-ink underline decoration-hairline-strong underline-offset-4 hover:text-ember-text hover:decoration-ember">
+                      {p.demo.includes("github.com") ? "Download" : "Live"}
+                    </a>
+                  ) : null}
+                </div>
+              </article>
+            </Reveal>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

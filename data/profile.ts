@@ -319,6 +319,7 @@ export const profile = {
   projects: [
     {
       title: "OptVerse: Deterministic Sparse Linear Solver",
+      slug: "optverse",
       role: "R&D Software Engineer · Huawei",
       description:
         "Made Huawei's OptVerse Cholesky solver bit-for-bit reproducible across runs in C++/OpenMP without giving up HPC throughput.",
@@ -340,6 +341,7 @@ export const profile = {
     },
     {
       title: "DeepParse: LLM-Enhanced Log Parsing Framework",
+      slug: "deepparse",
       role: "Project Lead",
       description: "Hybrid log parsing system combining DeepSeek-R1:8B and Drain algorithm achieving 97.6% accuracy across 16 datasets.",
       tech: ["LLMs", "DeepSeek-R1", "NLP", "Python", "Log Parsing"],
@@ -356,6 +358,7 @@ export const profile = {
     },
     {
       title: "VehiPlus: Embedded Telematics & Driver Assistance Platform",
+      slug: "vehiplus",
       role: "Developer",
       description: "Raspberry Pi 4 based real-time diagnostics platform combining OBD-II telemetry, MQTT messaging, YOLO object detection, and ML for driver assistance.",
       tech: ["Raspberry Pi", "OBD-II", "MQTT", "YOLO", "TensorFlow", "MobileNet"],
@@ -374,6 +377,7 @@ export const profile = {
   otherProjects: [
     {
       title: "Money Dashboard",
+      tag: "Product",
       category: "Product · Personal Finance",
       description:
         "A full-stack finance dashboard for accounts, cards, investments, budgets, savings goals, and multi-currency reporting, with Gemini-powered insights and voice transaction entry.",
@@ -383,6 +387,7 @@ export const profile = {
     },
     {
       title: "Recipe Box",
+      tag: "AI",
       category: "Product · AI Automation",
       description:
         "An Arabic-first recipe PWA and Telegram bot that turns social links, videos, photos, and text into structured recipes using Gemini and a serverless media resolver.",
@@ -392,6 +397,7 @@ export const profile = {
     },
     {
       title: "Studio Manager",
+      tag: "Product",
       category: "Desktop · Offline-first",
       description:
         "A fully Arabic, RTL desktop system for photography studios covering sales, customers, debts, bookings, expenses, reporting, and local-first data storage.",
@@ -401,6 +407,7 @@ export const profile = {
     },
     {
       title: "StockPulse",
+      tag: "Research",
       category: "Research Tool · Market Analysis",
       description:
         "A self-hosted stock research system that scans the S&P 500, combines multiple signals, advises on portfolio risk, and delivers Telegram and Discord alerts without auto-trading.",
@@ -410,6 +417,7 @@ export const profile = {
     },
     {
       title: "Personal AI Companion",
+      tag: "AI",
       category: "AI Product · Arabic-first",
       description:
         "A private AI companion with streaming chat, persistent editable memories, an evolving personality, Arabic dialect controls, and multi-model Google Gemma support.",
@@ -419,6 +427,7 @@ export const profile = {
     },
     {
       title: "Tetris AI Agent",
+      tag: "AI",
       category: "Interactive AI · Game Agent",
       description:
         "A browser-based Tetris agent that evaluates placements in real time, improves its heuristic weights through hill climbing, and visualizes its decisions alongside a manual play mode.",
@@ -428,6 +437,7 @@ export const profile = {
     },
     {
       title: "ATmega32-CTOS",
+      tag: "Systems",
       category: "Embedded · Driver Library",
       description:
         "A layered bare-metal driver suite for ATmega32 microcontrollers, with clean MCAL and HAL interfaces spanning core peripherals and reusable hardware modules.",
@@ -437,6 +447,7 @@ export const profile = {
     },
     {
       title: "Automated Planning",
+      tag: "Research",
       category: "Graduate Work · Planning Systems",
       description:
         "Graduate-level planning systems across epidemic control, manufacturing, warehouse automation, epistemic reasoning, and space-colony domains.",
