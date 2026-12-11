@@ -75,7 +75,7 @@ Set these in `.env.local` (dev) and on Vercel (prod). All are optional — featu
 | `GITHUB_TOKEN` | Optional — higher rate limits for the GitHub activity feed |
 | `NEXT_PUBLIC_ENABLE_ANALYTICS` / `NEXT_PUBLIC_ENABLE_SPEED_INSIGHTS` | Toggle Vercel Analytics / Speed Insights |
 
-> Background music lives at `public/audio/menu.mp3`. Use a track you have the rights to.
+> Background music lives at `public/audio/senya.mp3` (licensed by the site owner).
 
 ## Deployment
 

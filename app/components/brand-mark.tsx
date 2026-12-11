@@ -1,60 +1,28 @@
 /**
- * BrandMark — the "AS" monogram squircle, matching the favicon / OG image so the
- * brand reads consistently across tab icon, social preview, and header. Glossy
- * app-icon treatment: radial highlight + top sheen + inner stroke, white "AS".
- * Inline SVG: crisp at any size, theme-independent, weightless (no request).
+ * BrandMark: a Mangekyō-style pinwheel (three curved blades around the pupil),
+ * matching the favicon and app icons. Inline SVG: crisp at any size, no request.
  */
 export function BrandMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden="true" focusable="false">
+    <svg viewBox="-32 -32 64 64" className={className} aria-hidden="true" focusable="false">
       <defs>
-        <linearGradient id="brandmark-grad" x1="0" y1="0" x2="1" y2="1">
-          {/* Fixed deep gradient matching the favicon (the var-driven one read
-              washed-out/too light in dark mode). */}
-          <stop offset="0" stopColor="#0b857a" />
-          <stop offset="0.52" stopColor="#7c3aed" />
-          <stop offset="1" stopColor="#c026d3" />
-        </linearGradient>
-        <radialGradient id="brandmark-hl" cx="0.3" cy="0.24" r="0.9">
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0.3" />
-          <stop offset="0.55" stopColor="#ffffff" stopOpacity="0" />
+        <radialGradient id="brandmark-iris" cx="0" cy="0" r="30" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#ff3b4e" />
+          <stop offset="0.7" stopColor="#e3112a" />
+          <stop offset="1" stopColor="#9c0a1c" />
         </radialGradient>
-        <linearGradient id="brandmark-sheen" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0.32" />
-          <stop offset="0.46" stopColor="#ffffff" stopOpacity="0" />
-        </linearGradient>
-        <filter id="brandmark-sh" x="-30%" y="-30%" width="160%" height="160%">
-          <feDropShadow dx="0" dy="0.2" stdDeviation="0.5" floodColor="#06201b" floodOpacity="0.5" />
-        </filter>
       </defs>
-      <rect width="32" height="32" rx="8" fill="url(#brandmark-grad)" />
-      <rect width="32" height="32" rx="8" fill="url(#brandmark-hl)" />
-      <rect width="32" height="32" rx="8" fill="url(#brandmark-sheen)" />
-      <rect
-        x="0.6"
-        y="0.6"
-        width="30.8"
-        height="30.8"
-        rx="7.4"
-        fill="none"
-        stroke="#ffffff"
-        strokeOpacity="0.16"
-        strokeWidth="0.8"
-      />
-      <text
-        x="16"
-        y="16.6"
-        textAnchor="middle"
-        dominantBaseline="central"
-        fontFamily="var(--font-display), system-ui, sans-serif"
-        fontSize="15.5"
-        fontWeight="700"
-        letterSpacing="-1"
-        fill="#ffffff"
-        filter="url(#brandmark-sh)"
-      >
-        AS
-      </text>
+      <circle r="31" fill="#070203" />
+      <circle r="27" fill="url(#brandmark-iris)" />
+      <g fill="#070203">
+        <circle r="5.2" />
+        <path d={BLADE} />
+        <path d={BLADE} transform="rotate(120)" />
+        <path d={BLADE} transform="rotate(240)" />
+      </g>
+      <circle r="27" fill="none" stroke="#070203" strokeWidth="2.4" />
     </svg>
   );
 }
+
+const BLADE = "M-3.6 -3.4 C -6 -13 -1 -24.5 9.5 -27.6 C 3.5 -21.5 2.6 -12 4.6 -2.2 Z";

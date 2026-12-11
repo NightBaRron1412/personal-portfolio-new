@@ -146,35 +146,35 @@
   :root {
     color-scheme: dark;
 
-    --bg-main: #0a0b0d;
-    --bg-secondary: #0e1014;
-    --bg-elevated: #14171c;
+    --bg-main: #070506;
+    --bg-secondary: #0c090a;
+    --bg-elevated: #151012;
     --surface: rgba(255, 255, 255, 0.018);
 
     --text-primary: #e8eaed;
     --text-secondary: #99a0aa;
     --text-faint: #878f9c;
-    --text-on-accent: #04211d;
+    --text-on-accent: #160204;
 
     --border-subtle: rgba(255, 255, 255, 0.09);
     --border-strong: rgba(255, 255, 255, 0.16);
 
-    /* dual signal accents: teal (primary) + violet (secondary) */
-    --accent: #2dd4bf;
-    --accent-2: #a78bfa;
+    /* Aperture: one crimson signal (Sharingan red) over black, with a deep blood second */
+    --accent: #ff3347;
+    --accent-2: #b3122a;
     --accent-blue: var(--accent);
     --accent-purple: var(--accent-2);
     --accent-pink: var(--accent-2);
-    --accent-3: #f0abfc;
-    --accent-soft: rgba(45, 212, 191, 0.12);
-    --accent-glow: rgba(45, 212, 191, 0.22);
-    --accent-2-soft: rgba(167, 139, 250, 0.14);
-    --accent-2-glow: rgba(167, 139, 250, 0.26);
+    --accent-3: #ff8a96;
+    --accent-soft: rgba(255, 51, 71, 0.12);
+    --accent-glow: rgba(255, 51, 71, 0.24);
+    --accent-2-soft: rgba(179, 18, 42, 0.16);
+    --accent-2-glow: rgba(179, 18, 42, 0.3);
     --gradient: linear-gradient(
       110deg,
-      var(--accent) 0%,
-      var(--accent-2) 70%,
-      #f0abfc 100%
+      #ff8a96 0%,
+      var(--accent) 45%,
+      var(--accent-2) 100%
     );
 
     --grid: rgba(255, 255, 255, 0.028);
@@ -207,18 +207,18 @@
     --border-subtle: rgba(15, 20, 25, 0.1);
     --border-strong: rgba(15, 20, 25, 0.18);
 
-    --accent: #0b857a;
-    --accent-2: #7c3aed;
-    --accent-3: #c026d3;
-    --accent-soft: rgba(13, 148, 136, 0.1);
-    --accent-glow: rgba(13, 148, 136, 0.18);
-    --accent-2-soft: rgba(124, 58, 237, 0.1);
-    --accent-2-glow: rgba(124, 58, 237, 0.18);
+    --accent: #c8102e;
+    --accent-2: #7a0b1c;
+    --accent-3: #e0475a;
+    --accent-soft: rgba(200, 16, 46, 0.09);
+    --accent-glow: rgba(200, 16, 46, 0.18);
+    --accent-2-soft: rgba(122, 11, 28, 0.1);
+    --accent-2-glow: rgba(122, 11, 28, 0.18);
     --gradient: linear-gradient(
       110deg,
-      var(--accent) 0%,
-      var(--accent-2) 70%,
-      #c026d3 100%
+      #e0475a 0%,
+      var(--accent) 45%,
+      var(--accent-2) 100%
     );
 
     --grid: rgba(15, 20, 25, 0.05);
@@ -299,7 +299,7 @@
     opacity: 0;
   }
   .glitch-404-a {
-    color: #2dd4bf;
+    color: #ff3347;
     animation: glitch404a 6s steps(1) infinite;
   }
   .glitch-404-b {
@@ -1161,16 +1161,16 @@ a:focus-visible, button:focus-visible {
    tuned in phase 5. Motion values live in lib/motion-tokens.ts.
    ────────────────────────────────────────────────────────────── */
 :root {
-  --ap-obsidian: #06070a;
-  --ap-core: #0c0e14;
-  --ap-core-deep: #08090d;
+  --ap-obsidian: #050304;
+  --ap-core: #0d0a0b;
+  --ap-core-deep: #080607;
   --ap-ink: #f4f5f7;
   --ap-ink-muted: #a3abb7;
   --ap-ink-faint: #7c8592;
-  --ap-ember: #ff4a35;
-  --ap-ember-text: #ff7a68;
-  --ap-ember-soft: rgba(255, 74, 53, 0.13);
-  --ap-ember-line: rgba(255, 74, 53, 0.34);
+  --ap-ember: #f0182e;
+  --ap-ember-text: #ff5a6a;
+  --ap-ember-soft: rgba(240, 24, 46, 0.13);
+  --ap-ember-line: rgba(240, 24, 46, 0.36);
   --ap-live: #38d9c4;
   --ap-hairline: rgba(255, 255, 255, 0.075);
   --ap-hairline-strong: rgba(255, 255, 255, 0.11);
@@ -1185,10 +1185,10 @@ a:focus-visible, button:focus-visible {
   --ap-ink: #121316;
   --ap-ink-muted: #4a4f57;
   --ap-ink-faint: #5f656e;
-  --ap-ember: #d4231a;
-  --ap-ember-text: #b81e16;
-  --ap-ember-soft: rgba(212, 35, 26, 0.1);
-  --ap-ember-line: rgba(212, 35, 26, 0.3);
+  --ap-ember: #c8102e;
+  --ap-ember-text: #a50d26;
+  --ap-ember-soft: rgba(200, 16, 46, 0.1);
+  --ap-ember-line: rgba(200, 16, 46, 0.3);
   --ap-live: #0b7d72;
   --ap-hairline: rgba(0, 0, 0, 0.1);
   --ap-hairline-strong: rgba(0, 0, 0, 0.16);
@@ -1209,4 +1209,144 @@ a:focus-visible, button:focus-visible {
 .ap-split-line {
   padding-bottom: 0.08em;
   margin-bottom: -0.08em;
+}
+
+/* ──────────────────────────────────────────────────────────────
+   APERTURE: boot overlay, tomoe cursor
+   ────────────────────────────────────────────────────────────── */
+.ap-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 28px;
+  background: #050304;
+  pointer-events: none;
+  animation: ap-boot-out 0.55s cubic-bezier(0.7, 0, 0.84, 0) 1.05s forwards;
+}
+.ap-boot-mark {
+  width: 76px;
+  height: 76px;
+  border-radius: 999px;
+  background: #b3122a;
+  color: #000;
+  box-shadow: 0 0 60px rgba(240, 24, 46, 0.5);
+  animation: ap-boot-spin 1.1s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+.ap-boot-lines {
+  min-width: min(360px, 80vw);
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  line-height: 1.9;
+  color: #8a7f82;
+}
+.ap-boot-lines p {
+  opacity: 0;
+  animation: ap-boot-line 0.2s steps(2) both;
+}
+.ap-boot-lines p:last-child {
+  color: #ff5a6a;
+}
+@keyframes ap-boot-line {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ap-boot-spin {
+  from {
+    transform: rotate(-300deg) scale(0.6);
+  }
+  to {
+    transform: rotate(0) scale(1);
+  }
+}
+@keyframes ap-boot-out {
+  to {
+    clip-path: circle(0% at 50% 50%);
+    visibility: hidden;
+  }
+}
+.ap-boot {
+  clip-path: circle(150% at 50% 50%);
+}
+.ap-skip-boot .ap-boot,
+[data-force-motion="false"] .ap-boot {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-force-motion="true"]) .ap-boot {
+    display: none;
+  }
+}
+
+/* Cursor: the visitor's own system cursor. Only the hand is set on clickable controls. */
+button,
+[role="button"],
+summary,
+select,
+.cursor-pointer {
+  cursor: pointer;
+}
+
+/* Hero atmosphere: blood moon, mist, crows crossing. Sits above the opaque eye canvas in screen blend. */
+.ap-atmo {
+  mix-blend-mode: screen;
+}
+.ap-moon {
+  position: absolute;
+  top: calc(1% - 12vmin);
+  right: -30vmin;
+  width: 70vmin;
+  height: 70vmin;
+  opacity: 0.6;
+  animation: ap-moon-breathe 9s ease-in-out infinite alternate;
+}
+.ap-mist {
+  position: absolute;
+  width: 90vmax;
+  height: 40vmax;
+  border-radius: 999px;
+  filter: blur(40px);
+  opacity: 0.55;
+}
+.ap-mist-a {
+  left: -30vmax;
+  bottom: -10vmax;
+  background: radial-gradient(closest-side, rgba(150, 10, 28, 0.55), transparent);
+  animation: ap-mist-drift 26s ease-in-out infinite alternate;
+}
+.ap-mist-b {
+  right: -35vmax;
+  top: 8vmax;
+  background: radial-gradient(closest-side, rgba(90, 6, 18, 0.6), transparent);
+  animation: ap-mist-drift 34s ease-in-out -12s infinite alternate-reverse;
+}
+@media (min-width: 640px) {
+  .ap-moon {
+    top: calc(2% - 20vmin);
+    right: -32vmin;
+    width: 90vmin;
+    height: 90vmin;
+    opacity: 0.72;
+  }
+}
+@keyframes ap-moon-breathe {
+  to { opacity: 0.85; transform: scale(1.02); }
+}
+@keyframes ap-mist-drift {
+  to { transform: translate3d(18vmax, -4vmax, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-force-motion="true"]) .ap-atmo * { animation: none !important; }
+}
+[data-force-motion="false"] .ap-atmo * { animation: none !important; }
+.ap-kanji {
+  writing-mode: vertical-rl;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: rgba(240, 24, 46, 0.14);
 }

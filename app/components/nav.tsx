@@ -75,16 +75,16 @@ export function Nav() {
   return (
     <header
       ref={headerRef}
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-colors",
-        scrolled
-          ? "border-b border-border-subtle bg-bg-main"
-          : "border-b border-transparent"
-      )}
+      className="fixed inset-x-0 top-0 z-50 px-2.5 pt-2.5 sm:px-4 sm:pt-3"
     >
       <nav
         aria-label="Primary"
-        className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6 lg:px-8"
+        className={cn(
+          "mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 rounded-pill border px-3 transition-[background-color,border-color,box-shadow] duration-500 ease-spring sm:gap-4 sm:px-4",
+          scrolled || open
+            ? "border-hairline-strong bg-obsidian/75 shadow-[0_18px_50px_-24px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl"
+            : "border-transparent bg-transparent"
+        )}
       >
         {/* Brand */}
         <button
@@ -92,7 +92,7 @@ export function Nav() {
           className="group flex items-center gap-2.5 text-left"
           aria-label="amir.shetaia — back to top"
         >
-          <BrandMark className="h-[26px] w-[26px] rounded-lg shadow-soft" />
+          <BrandMark className="h-[26px] w-[26px] transition-transform duration-700 ease-spring group-hover:rotate-[120deg]" />
           <span className="mono hidden text-xs font-medium tracking-tight text-text-primary min-[360px]:inline sm:text-sm">
             amir<span className="text-text-faint">.</span>shetaia
           </span>
@@ -154,7 +154,7 @@ export function Nav() {
 
       {/* Mobile menu */}
       {open ? (
-        <div id="mobile-navigation" className="mobile-menu max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-border-subtle bg-bg-main xl:hidden">
+        <div id="mobile-navigation" className="mobile-menu mx-auto mt-2 max-h-[calc(100dvh-5.5rem)] max-w-6xl overflow-y-auto rounded-[22px] border border-hairline-strong bg-obsidian/90 backdrop-blur-xl xl:hidden">
           <div className="mx-auto grid max-w-6xl grid-cols-2 gap-1 px-4 py-4 sm:px-6">
             {NAV_LINKS.map((link, i) => (
               <button
