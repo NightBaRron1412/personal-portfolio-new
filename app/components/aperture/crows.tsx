@@ -1,89 +1,142 @@
 "use client";
 
-import { forwardRef, useImperativeHandle, useRef } from "react";
-import { gsap } from "@/lib/gsap";
-import { CROW_PATH } from "./crow-path";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { useReducedMotion } from "../ds/use-motion";
+import { CrowBurst, CrowSky } from "./crow-engine";
 
 export type CrowsApi = {
   /** Scatter the flock outward from a point given in 0..1 of the box (center by default). */
   burst: (x?: number, y?: number) => void;
 };
 
-const COUNT = 16;
+/** Crimson rim and glow around the whole silhouette, applied once to the canvas. */
+const RIM =
+  "drop-shadow(0 0 0.6px rgba(255,90,110,0.95)) drop-shadow(0 0 5px rgba(240,24,46,0.7)) drop-shadow(0 0 14px rgba(240,24,46,0.32))";
+
+type Scene = { resize: (w: number, h: number) => void; step: (dt: number) => void; draw: (c: CanvasRenderingContext2D) => void };
+
+/** Sizes a canvas to its box at up to 2x DPR and keeps the scene told about it. */
+function useCanvasScene(scene: Scene) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const ctx = useRef<CanvasRenderingContext2D | null>(null);
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el) return;
+    ctx.current = el.getContext("2d");
+    const fit = () => {
+      const { width, height } = el.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      el.width = Math.max(1, Math.round(width * dpr));
+      el.height = Math.max(1, Math.round(height * dpr));
+      ctx.current?.setTransform(dpr, 0, 0, dpr, 0, 0);
+      scene.resize(width, height);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [scene]);
+  return { canvas, ctx };
+}
+
+/** Run fn every frame while `on` is true; dt in seconds, capped so tab switches don't jump. */
+function frameLoop(fn: (dt: number) => boolean | void) {
+  let raf = 0;
+  let last = performance.now();
+  const tick = (now: number) => {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (fn(dt) === false) return;
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+  return () => cancelAnimationFrame(raf);
+}
 
 /**
- * A flock of crow silhouettes that bursts out toward the viewer.
- * Purely decorative; does nothing until burst() is called.
+ * A murder of crows that bursts out toward the viewer. Draws nothing until
+ * burst() is called, and stops its frame loop once the last bird is gone.
  */
 export const Crows = forwardRef<CrowsApi, { className?: string; count?: number }>(function Crows(
-  { className, count = COUNT },
+  { className, count = 14 },
   ref,
 ) {
-  const root = useRef<HTMLDivElement>(null);
-  const tl = useRef<gsap.core.Timeline | null>(null);
+  const [scene] = useState(() => new CrowBurst());
+  const { canvas, ctx } = useCanvasScene(scene);
+  const reduced = useReducedMotion();
+  const stop = useRef<(() => void) | null>(null);
 
-  useImperativeHandle(ref, () => ({
-    burst(x = 0.5, y = 0.5) {
-      const el = root.current;
-      if (!el) return;
-      tl.current?.kill();
-      const { width, height } = el.getBoundingClientRect();
-      const birds = Array.from(el.querySelectorAll<HTMLElement>("[data-crow]"));
-      const wings = Array.from(el.querySelectorAll<SVGElement>("[data-wing]"));
-      const t = gsap.timeline({ onComplete: () => gsap.set(birds, { autoAlpha: 0 }) });
-      birds.forEach((b, i) => {
-        const angle = (i / birds.length) * Math.PI * 2 + gsap.utils.random(-0.35, 0.35);
-        const dist = Math.max(width, height) * gsap.utils.random(0.55, 0.95);
-        const dx = Math.cos(angle) * dist;
-        const dy = Math.sin(angle) * dist * 0.7 - height * 0.08;
-        const flip = dx < 0 ? -1 : 1;
-        t.fromTo(
-          b,
-          {
-            x: width * x - 32,
-            y: height * y - 20,
-            scale: gsap.utils.random(0.25, 0.45),
-            scaleX: 0,
-            rotation: 0,
-            autoAlpha: 0,
-          },
-          {
-            x: width * x - 32 + dx,
-            y: height * y - 20 + dy,
-            scale: gsap.utils.random(1.1, 2.4),
-            scaleX: flip,
-            rotation: gsap.utils.random(-18, 18) + (dy < 0 ? -10 : 10) * flip,
-            autoAlpha: 1,
-            duration: gsap.utils.random(1.1, 1.7),
-            ease: "power2.in",
-          },
-          gsap.utils.random(0, 0.25),
-        );
-      });
-      t.fromTo(
-        wings,
-        { scaleY: 1 },
-        { scaleY: 0.35, duration: 0.11, repeat: 15, yoyo: true, ease: "sine.inOut", transformOrigin: "50% 70%" },
-        0,
-      );
-      t.to(birds, { autoAlpha: 0, duration: 0.35, ease: "power1.in" }, "-=0.45");
-      tl.current = t;
-    },
-  }));
+  useEffect(() => () => stop.current?.(), []);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      burst(x = 0.5, y = 0.5) {
+        if (reduced || !ctx.current) return;
+        scene.burst(x, y, count);
+        stop.current?.();
+        stop.current = frameLoop((dt) => {
+          scene.step(dt);
+          if (ctx.current) scene.draw(ctx.current);
+          return scene.active;
+        });
+      },
+    }),
+    [reduced, count, scene, ctx],
+  );
 
   return (
-    <div ref={root} aria-hidden className={className} style={{ pointerEvents: "none", overflow: "hidden" }}>
-      {Array.from({ length: count }, (_, i) => (
-        <div
-          key={i}
-          data-crow
-          className="absolute top-0 left-0 h-10 w-16 text-black opacity-0 [filter:drop-shadow(0_0_6px_rgba(240,24,46,0.35))]"
-        >
-          <svg viewBox="0 0 64 40" className="h-full w-full" fill="currentColor">
-            <path data-wing d={CROW_PATH} />
-          </svg>
-        </div>
-      ))}
-    </div>
+    <canvas
+      ref={canvas}
+      aria-hidden
+      className={className}
+      style={{ pointerEvents: "none", width: "100%", height: "100%", filter: RIM }}
+    />
   );
 });
+
+/** A few crows crossing the sky behind the hero, flapping and gliding. Off for reduced motion. */
+export function SkyCrows({ className }: { className?: string }) {
+  const [sky] = useState(() => new CrowSky());
+  const { canvas, ctx } = useCanvasScene(sky);
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    const el = canvas.current;
+    const c2d = ctx.current;
+    if (!el || !c2d || reduced) return;
+    let visible = true;
+    let stop: (() => void) | null = null;
+    const run = () => {
+      stop?.();
+      stop = visible && !document.hidden
+        ? frameLoop((dt) => {
+            sky.step(dt);
+            sky.draw(c2d);
+          })
+        : null;
+    };
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      run();
+    });
+    io.observe(el);
+    document.addEventListener("visibilitychange", run);
+    run();
+    return () => {
+      stop?.();
+      io.disconnect();
+      document.removeEventListener("visibilitychange", run);
+      c2d.clearRect(0, 0, el.width, el.height);
+    };
+  }, [reduced, canvas, ctx, sky]);
+
+  return (
+    <canvas
+      ref={canvas}
+      aria-hidden
+      className={className}
+      style={{ pointerEvents: "none", width: "100%", height: "100%", filter: RIM, visibility: reduced ? "hidden" : undefined }}
+    />
+  );
+}

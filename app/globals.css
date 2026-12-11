@@ -1298,16 +1298,11 @@ html.ap-cursor [contenteditable] {
 }
 .ap-moon {
   position: absolute;
-  top: 2%;
-  right: -12vmin;
-  width: 50vmin;
-  height: 50vmin;
-  border-radius: 999px;
-  background:
-    radial-gradient(circle at 38% 36%, rgba(255, 120, 120, 0.5) 0%, rgba(214, 22, 44, 0.55) 34%, rgba(120, 6, 20, 0.45) 62%, transparent 72%),
-    radial-gradient(circle, rgba(240, 24, 46, 0.22) 0%, transparent 70%);
-  box-shadow: 0 0 140px 40px rgba(240, 24, 46, 0.1);
-  opacity: 0.5;
+  top: calc(1% - 12vmin);
+  right: -30vmin;
+  width: 70vmin;
+  height: 70vmin;
+  opacity: 0.6;
   animation: ap-moon-breathe 9s ease-in-out infinite alternate;
 }
 .ap-mist {
@@ -1330,48 +1325,25 @@ html.ap-cursor [contenteditable] {
   background: radial-gradient(closest-side, rgba(90, 6, 18, 0.6), transparent);
   animation: ap-mist-drift 34s ease-in-out -12s infinite alternate-reverse;
 }
-.ap-sky-crow {
-  position: absolute;
-  left: -8vw;
-  width: 46px;
-  height: 29px;
-  color: #000;
-  mix-blend-mode: normal;
-  animation: ap-crow-cross linear infinite;
-  will-change: transform;
-}
-.ap-sky-crow svg {
-  width: 100%;
-  height: 100%;
-  transform-origin: 50% 70%;
-  animation: ap-crow-flap 0.6s ease-in-out infinite alternate;
-}
-.ap-sky-crow-0 { top: 16%; animation-duration: 21s; animation-delay: -3s; }
-.ap-sky-crow-1 { top: 22%; animation-duration: 26s; animation-delay: -15s; scale: 0.7; }
-.ap-sky-crow-2 { top: 11%; animation-duration: 31s; animation-delay: -9s; scale: 0.55; }
-.ap-sky-crow-3 { top: 28%; animation-duration: 24s; animation-delay: -20s; scale: 0.85; }
-.ap-sky-crow-4 { top: 19%; animation-duration: 36s; animation-delay: -27s; scale: 0.45; }
-@keyframes ap-crow-cross {
-  from { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(58vw, -4vh, 0); }
-  to { transform: translate3d(118vw, 2vh, 0); }
-}
-@keyframes ap-crow-flap {
-  from { transform: scaleY(1); }
-  to { transform: scaleY(0.4); }
+@media (min-width: 640px) {
+  .ap-moon {
+    top: calc(2% - 20vmin);
+    right: -32vmin;
+    width: 90vmin;
+    height: 90vmin;
+    opacity: 0.72;
+  }
 }
 @keyframes ap-moon-breathe {
-  to { opacity: 0.68; transform: scale(1.03); }
+  to { opacity: 0.85; transform: scale(1.02); }
 }
 @keyframes ap-mist-drift {
   to { transform: translate3d(18vmax, -4vmax, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
   html:not([data-force-motion="true"]) .ap-atmo * { animation: none !important; }
-  html:not([data-force-motion="true"]) .ap-sky-crow { display: none; }
 }
 [data-force-motion="false"] .ap-atmo * { animation: none !important; }
-[data-force-motion="false"] .ap-sky-crow { display: none; }
 .ap-kanji {
   writing-mode: vertical-rl;
   font-weight: 800;
