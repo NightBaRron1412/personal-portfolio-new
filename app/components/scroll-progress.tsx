@@ -28,7 +28,7 @@ export function ScrollProgress() {
   }, []);
 
   return (
-    <div aria-hidden className="fixed inset-x-0 top-0 z-[70] h-0.5 bg-transparent">
+    <div aria-hidden className="fixed inset-x-0 top-0 z-70 h-0.5 bg-transparent">
       <div
         className="h-full w-full origin-left"
         style={{

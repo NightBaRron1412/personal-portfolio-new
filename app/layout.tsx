@@ -1,5 +1,5 @@
 import "./globals.css";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Hubot_Sans, Inter, JetBrains_Mono, Mona_Sans, Space_Grotesk } from "next/font/google";
 import type { Metadata, Viewport } from "next/types";
 import { ReactNode } from "react";
 import { Analytics } from "@vercel/analytics/react";
@@ -11,21 +11,38 @@ import { ArcadeMode } from "./components/arcade-mode";
 
 const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-sans",
+  variable: "--font-inter",
   display: "swap",
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  variable: "--font-mono",
+  variable: "--font-jetbrains",
   display: "swap",
 });
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  variable: "--font-display",
+  variable: "--font-space-grotesk",
   weight: ["500", "600", "700"],
   display: "swap",
+});
+
+// Redesign ("Aperture") type system. Not preloaded until the new sections
+// ship, so the current page does not download fonts it never renders.
+const hubotSans = Hubot_Sans({
+  subsets: ["latin"],
+  variable: "--font-hubot",
+  axes: ["wdth"],
+  display: "swap",
+  preload: false,
+});
+
+const monaSans = Mona_Sans({
+  subsets: ["latin"],
+  variable: "--font-mona",
+  display: "swap",
+  preload: false,
 });
 
 export const viewport: Viewport = {
@@ -87,7 +104,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
       data-darkreader-skip
       data-scroll-behavior="smooth"
-      className={`${inter.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable}`}
+      className={`${inter.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable} ${hubotSans.variable} ${monaSans.variable}`}
     >
       <body className="font-sans antialiased text-[15px] sm:text-base" suppressHydrationWarning data-darkreader-skip>
         <Providers>{children}</Providers>

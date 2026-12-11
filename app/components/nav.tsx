@@ -126,9 +126,9 @@ export function Nav() {
 
         {/* Actions */}
         <div className="flex items-center gap-1 sm:gap-2">
-          <MusicPlayer className="!h-10 !w-10" />
-          <MotionToggle className="!h-10 !w-10" />
-          <ThemeToggle className="!h-10 !w-10" />
+          <MusicPlayer className="h-10! w-10!" />
+          <MotionToggle className="h-10! w-10!" />
+          <ThemeToggle className="h-10! w-10!" />
           <a
             href={profile.resumeUrl}
             target="_blank"
