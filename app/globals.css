@@ -1282,13 +1282,39 @@ a:focus-visible, button:focus-visible {
   }
 }
 
-/* Cursor: the visitor's own system cursor. Only the hand is set on clickable controls. */
-button,
-[role="button"],
-summary,
-select,
-.cursor-pointer {
-  cursor: pointer;
+/* Cursor: Bibata Original (GPL-3.0, public/cursors/LICENSE) recolored to ink and crimson.
+   OS-drawn images, so they never lag; 1x and 2x PNGs keep them crisp on every screen.
+   Mouse and trackpad only, and text fields keep the native I-beam. */
+@media (pointer: fine) and (hover: hover) {
+  html {
+    cursor: url("/cursors/arrow.png") 7 2, auto;
+    cursor: -webkit-image-set(url("/cursors/arrow.png") 1x, url("/cursors/arrow@2x.png") 2x) 7 2, auto;
+    cursor: image-set(url("/cursors/arrow.png") 1x, url("/cursors/arrow@2x.png") 2x) 7 2, auto;
+  }
+  a,
+  button,
+  [role="button"],
+  summary,
+  select,
+  label[for],
+  .cursor-pointer {
+    cursor: url("/cursors/hand.png") 14 2, pointer;
+    cursor: -webkit-image-set(url("/cursors/hand.png") 1x, url("/cursors/hand@2x.png") 2x) 14 2, pointer;
+    cursor: image-set(url("/cursors/hand.png") 1x, url("/cursors/hand@2x.png") 2x) 14 2, pointer;
+  }
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"]),
+  textarea,
+  [contenteditable] {
+    cursor: text;
+  }
+}
+@media not ((pointer: fine) and (hover: hover)) {
+  button,
+  [role="button"],
+  summary,
+  select {
+    cursor: pointer;
+  }
 }
 
 /* Hero atmosphere: blood moon, mist, crows crossing. Sits above the opaque eye canvas in screen blend. */
