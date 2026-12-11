@@ -1,94 +1,50 @@
 /**
- * Procedural crows on a 2D canvas.
- *
- * Each bird is a small rig seen from below and to the side, the way crows look
- * overhead. The wing is a planform (covert area with scalloped secondaries) plus
- * five separate primary feathers, split at the wrist: the arm rotates at the
- * shoulder and the hand rotates again with a phase lag, so the fingered tips whip
- * and fold on the upstroke like a real wingbeat. The tail is a fan of six
- * feathers. Surfaces carry a faint crimson sheen, and the canvas has a crimson
- * drop-shadow in CSS that rims the whole silhouette in one pass.
+ * Crows on a 2D canvas, drawn from a sprite atlas of a real raven's wingbeat.
  *
  * Flight alternates flapping and gliding with a wandering climb and dive, birds
- * travel in loose groups, and now and then one dissolves into drifting feathers,
- * like Itachi's crow genjutsu.
+ * travel in loose groups, and now and then one dissolves into drifting feathers
+ * and embers, like Itachi's crow genjutsu. The canvas carries a crimson
+ * drop-shadow in CSS that rims every silhouette in one pass.
  */
 
 type Pt = readonly [number, number];
 
-/** Covert area of the wing: [forward x, span s]. Primaries are drawn separately. */
-const WING: Pt[] = [
-  [0.14, 0.03],
-  [0.22, 0.3],
-  [0.26, 0.6],
-  [0.17, 0.8],
-  [0.06, 0.97],
-  [-0.06, 1.03],
-  [-0.2, 0.99],
-  [-0.33, 0.92],
-  [-0.44, 0.82],
-  [-0.47, 0.74],
-  [-0.43, 0.68],
-  [-0.47, 0.61],
-  [-0.43, 0.55],
-  [-0.46, 0.48],
-  [-0.41, 0.41],
-  [-0.42, 0.33],
-  [-0.36, 0.24],
-  [-0.31, 0.13],
-  [-0.21, 0.03],
-];
-/** Scalloped trailing edge: secondaries' tips stay sharp. */
-const WING_SHARP = new Set([9, 10, 11, 12, 13, 14, 15]);
-const WRIST = 0.6;
-/** Primary feathers: base and tip in the planform, and half-width. Leading one first. */
-const PRIMARIES: [Pt, Pt, number][] = [
-  [[0.03, 0.88], [-0.04, 1.37], 0.048],
-  [[-0.06, 0.88], [-0.14, 1.35], 0.058],
-  [[-0.16, 0.85], [-0.25, 1.29], 0.062],
-  [[-0.26, 0.81], [-0.35, 1.2], 0.062],
-  [[-0.35, 0.76], [-0.45, 1.08], 0.058],
-];
-
-/** Body silhouette, canvas y down: heavy beak, round head, throat, deep chest. */
-const BODY: Pt[] = [
-  [0.68, 0.028],
-  [0.56, -0.035],
-  [0.48, -0.075],
-  [0.42, -0.1],
-  [0.35, -0.104],
-  [0.28, -0.088],
-  [0.18, -0.105],
-  [-0.06, -0.098],
-  [-0.26, -0.06],
-  [-0.4, -0.03],
-  [-0.4, 0.045],
-  [-0.24, 0.09],
-  [0.02, 0.125],
-  [0.2, 0.11],
-  [0.3, 0.075],
-  [0.4, 0.05],
-  [0.5, 0.045],
-  [0.57, 0.04],
-];
-/** Tail feathers: tip [x, sideways z], all rooted at the rump. */
-const TAIL_TIPS: Pt[] = [
-  [-0.66, -0.24],
-  [-0.71, -0.15],
-  [-0.74, -0.05],
-  [-0.74, 0.05],
-  [-0.71, 0.15],
-  [-0.66, 0.24],
-];
-const EYE: Pt = [0.415, -0.055];
-
 /**
- * Camera elevation (~30° below the bird) and a slight yaw: the span axis z shows on
- * screen, so the wings spread, fold and sweep through depth as they beat.
+ * Sprite atlas baked from the CC0 raven by Teh_Bucket (OpenGameArt), rendered in
+ * Blender with a dark crimson-rimmed material: one 17-frame wingbeat seen three
+ * quarters from the front and below (cruise), and one seen nearly head on (toward),
+ * for birds flying at the viewer. Frames are trimmed to a shared box per row; ax/ay
+ * is the body's center inside a cell. See THIRD_PARTY_NOTICES.md.
  */
-const SIN_E = Math.sin(0.5);
-const COS_E = Math.cos(0.5);
-const YAW = 0.12;
+const ATLAS_SRC = "/crows/crow-atlas.webp";
+const ATLAS = {
+  cruise: { y: 0, w: 197, h: 193, frames: 17, ax: 91, ay: 106 },
+  toward: { y: 193, w: 281, h: 177, frames: 17, ax: 135, ay: 95 },
+} as const;
+/** Rendered pixels per Blender unit; the raven is about 1.7 units from beak to tail. */
+const PX_PER_UNIT = 320 / 4.6;
+const RAVEN_LENGTH = 1.69;
+/** Cruise frame with the wings spread nearly level, held while gliding. */
+const GLIDE_FRAME = 12;
+
+let atlas: HTMLImageElement | null = null;
+let atlasLoading = false;
+/** Start loading the atlas once; birds are drawn as soon as it decodes. */
+export function loadCrowAtlas() {
+  if (atlas || atlasLoading || typeof Image === "undefined") return;
+  atlasLoading = true;
+  const img = new Image();
+  img.decoding = "async";
+  img.src = ATLAS_SRC;
+  img
+    .decode()
+    .then(() => {
+      atlas = img;
+    })
+    .catch(() => {
+      atlasLoading = false;
+    });
+}
 
 export type Crow = {
   x: number;
@@ -134,27 +90,6 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-function smoothPath(ctx: CanvasRenderingContext2D, pts: Pt[], sharp?: Set<number>) {
-  const n = pts.length;
-  const mid = (i: number): Pt => {
-    const a = pts[i % n];
-    const b = pts[(i + 1) % n];
-    return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-  };
-  const start = mid(n - 1);
-  ctx.moveTo(start[0], start[1]);
-  for (let i = 0; i < n; i++) {
-    const m = mid(i);
-    if (sharp?.has(i)) {
-      ctx.lineTo(pts[i][0], pts[i][1]);
-      ctx.lineTo(m[0], m[1]);
-    } else {
-      ctx.quadraticCurveTo(pts[i][0], pts[i][1], m[0], m[1]);
-    }
-  }
-  ctx.closePath();
-}
-
 /** A feather blade from base to tip: tapered root, widest past the middle, rounded tip. */
 function blade(ctx: CanvasRenderingContext2D, b: Pt, t: Pt, w: number) {
   const dx = t[0] - b[0];
@@ -174,141 +109,26 @@ function blade(ctx: CanvasRenderingContext2D, b: Pt, t: Pt, w: number) {
   ctx.closePath();
 }
 
-type Pose = { arm: number; hand: number; fold: number; bob: number };
-
-/** Project a planform point [x, s] of one wing. side: +1 near (toward the camera), -1 far. */
-function wingProject(p: Pose, side: number) {
-  const ca = Math.cos(p.arm);
-  const sa = Math.sin(p.arm);
-  const ch = Math.cos(p.arm + p.hand);
-  const sh = Math.sin(p.arm + p.hand);
-  return ([x, s]: Pt): Pt => {
-    let up: number;
-    let span: number;
-    if (s <= WRIST) {
-      up = s * sa;
-      span = s * ca;
-    } else {
-      const d = (s - WRIST) * p.fold;
-      up = WRIST * sa + d * sh;
-      span = WRIST * ca + d * ch;
-    }
-    const z = (span + 0.07) * side;
-    // the hand sweeps back as it folds on the upstroke
-    const sweep = s > WRIST ? (1 - p.fold) * (s - WRIST) * 1.1 : 0;
-    return [x - sweep + z * YAW, -up * COS_E + z * SIN_E + p.bob];
-  };
-}
-
-function pose(c: Crow): Pose {
-  const p = c.phase;
-  // flapping: big shoulder stroke, lagging wrist, hand folds on the upstroke
-  const fArm = 0.18 + 0.9 * Math.sin(p);
-  const fHand = -0.15 + 0.5 * Math.sin(p - 1.1);
-  const fFold = 1 - 0.3 * Math.max(0, Math.cos(p));
-  const fBob = -0.045 * Math.cos(p);
-  // gliding: wings held in a shallow dihedral, fingers spread
-  const g = c.glide;
-  return {
-    arm: lerp(fArm, 0.16, g),
-    hand: lerp(fHand, -0.14, g),
-    fold: lerp(fFold, 1, g),
-    bob: lerp(fBob, 0, g),
-  };
-}
-
-function drawWing(ctx: CanvasRenderingContext2D, p: Pose, side: number, detail: boolean) {
-  const proj = wingProject(p, side);
-  const near = side > 0;
-  const pts = WING.map(proj);
-  // sheen runs from the leading edge (wrist) to the trailing edge
-  const lead = pts[2];
-  const trail = pts[12];
-  const g = ctx.createLinearGradient(lead[0], lead[1], trail[0], trail[1]);
-  g.addColorStop(0, near ? "#2a0810" : "#24070d");
-  g.addColorStop(0.45, near ? "#12030a" : "#160409");
-  g.addColorStop(1, "#070102");
-
-  // primaries first, so the covert area overlaps their roots
-  ctx.fillStyle = near ? "#0b0204" : "#120307";
-  ctx.beginPath();
-  for (const [b, t, w] of PRIMARIES) blade(ctx, proj(b), proj(t), w);
-  ctx.fill();
-  if (detail) {
-    ctx.strokeStyle = "rgba(255, 70, 90, 0.2)";
-    ctx.lineWidth = 0.008;
-    ctx.beginPath();
-    for (const [b, t] of PRIMARIES) {
-      const pb = proj(b);
-      const pt = proj(t);
-      ctx.moveTo(pb[0], pb[1]);
-      ctx.lineTo(lerp(pb[0], pt[0], 0.92), lerp(pb[1], pt[1], 0.92));
-    }
-    ctx.stroke();
-  }
-
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  smoothPath(ctx, pts, WING_SHARP);
-  ctx.fill();
-
-  if (detail) {
-    // covert line: where the small feathers end and the flight feathers begin
-    const c0 = proj([-0.1, 0.06]);
-    const c1 = proj([-0.15, 0.4]);
-    const c2 = proj([-0.12, 0.8]);
-    ctx.strokeStyle = "rgba(255, 70, 90, 0.12)";
-    ctx.lineWidth = 0.01;
-    ctx.beginPath();
-    ctx.moveTo(c0[0], c0[1]);
-    ctx.quadraticCurveTo(c1[0], c1[1], c2[0], c2[1]);
-    ctx.stroke();
-  }
-}
-
-export function drawCrow(ctx: CanvasRenderingContext2D, c: Crow) {
+/**
+ * Draw one crow from the atlas: the wingbeat frame follows its flap phase (a held,
+ * wings-spread frame while gliding), it faces its direction of travel and pitches
+ * with its climb or dive.
+ */
+export function drawCrow(ctx: CanvasRenderingContext2D, c: Crow, row: keyof typeof ATLAS = "cruise") {
+  if (!atlas) return;
+  const r = ATLAS[row];
+  const turn = (((c.phase / (Math.PI * 2)) % 1) + 1) % 1;
+  const frame = row === "cruise" && c.glide > 0.55 ? GLIDE_FRAME : Math.floor(turn * r.frames) % r.frames;
   const facing = c.vx >= 0 ? 1 : -1;
-  const pitch = clamp(Math.atan2(c.vy, Math.abs(c.vx) + 1e-3), -0.55, 0.55);
-  const p = pose(c);
-  const detail = c.size > 30;
-
+  const pitch = clamp(Math.atan2(c.vy, Math.abs(c.vx) + 1e-3), -0.5, 0.5) * 0.7;
+  // size is pixels per old body unit (1.45 units beak to tail)
+  const k = (c.size * 1.45) / (RAVEN_LENGTH * PX_PER_UNIT);
   ctx.save();
   ctx.globalAlpha = c.alpha;
   ctx.translate(c.x, c.y);
-  ctx.scale(facing * c.size, c.size);
+  ctx.scale(facing * k, k);
   ctx.rotate(pitch);
-
-  drawWing(ctx, p, -1, false);
-
-  // tail: six feathers fanning from the rump
-  ctx.fillStyle = "#0a0204";
-  ctx.beginPath();
-  for (const [x, z] of TAIL_TIPS) {
-    blade(ctx, [-0.3, p.bob + z * 0.1], [x + z * YAW, z * SIN_E + p.bob], 0.05);
-  }
-  ctx.fill();
-
-  // body, with a crimson sheen along the back
-  const bg = ctx.createLinearGradient(0, -0.11 + p.bob, 0, 0.12 + p.bob);
-  bg.addColorStop(0, "#2a0710");
-  bg.addColorStop(0.35, "#0d0205");
-  bg.addColorStop(1, "#050102");
-  ctx.fillStyle = bg;
-  ctx.beginPath();
-  smoothPath(
-    ctx,
-    BODY.map(([x, y]) => [x, y + p.bob] as Pt),
-  );
-  ctx.fill();
-
-  drawWing(ctx, p, 1, detail);
-
-  // a Sharingan-red eye
-  ctx.fillStyle = "#ff2a40";
-  ctx.beginPath();
-  ctx.arc(EYE[0], EYE[1] + p.bob, Math.max(0.017, 1.1 / c.size), 0, Math.PI * 2);
-  ctx.fill();
-
+  ctx.drawImage(atlas, frame * r.w, r.y, r.w, r.h, -r.ax, -r.ay, r.w, r.h);
   ctx.restore();
 }
 
@@ -446,11 +266,11 @@ export class CrowSky {
     const y = rand(0.1, 0.38) * this.h;
     const seed = rand(0, 100);
     const wait = inView ? 0 : rand(0.3, 2.5);
-    const lead = lerp(24, 54, depth) * this.unit();
+    const lead = lerp(38, 84, depth) * this.unit();
     const x0 = inView ? rand(0.15, 0.6) * this.w : dir > 0 ? -lead * 1.6 : this.w + lead * 1.6;
     for (let i = 0; i < n; i++) {
       const d = clamp(depth + rand(-0.18, 0.12), 0, 1);
-      const size = lerp(24, 54, d) * this.unit();
+      const size = lerp(38, 84, d) * this.unit();
       // followers trail behind and to the side of the leader
       const back = i === 0 ? 0 : rand(1.3, 2.6) * lead * i * 0.8;
       this.crows.push({
@@ -558,7 +378,7 @@ export class CrowBurst {
         seed: rand(0, 100),
         age: -rand(0, 0.25),
         life: rand(1.1, 1.6),
-        grow: rand(70, 150) * unit,
+        grow: rand(55, 110) * unit,
       };
     });
   }
@@ -589,7 +409,7 @@ export class CrowBurst {
   draw(ctx: CanvasRenderingContext2D) {
     ctx.clearRect(0, 0, this.w, this.h);
     const live = this.crows.filter((c) => c.age >= 0).sort((a, b) => a.size - b.size);
-    for (const c of live) drawCrow(ctx, c);
+    for (const c of live) drawCrow(ctx, c, "toward");
     for (const f of this.feathers) drawFeather(ctx, f);
   }
 }

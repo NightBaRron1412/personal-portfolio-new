@@ -161,7 +161,7 @@ export function MusicPlayer({ className }: { className?: string }) {
         }
       } else if (wasPlaying) {
         wasPlaying = false;
-        if (saved() !== "false") play();
+        if (saved() === "true") play();
       }
     };
 
@@ -171,10 +171,11 @@ export function MusicPlayer({ className }: { className?: string }) {
 
     window.addEventListener("arcade-music", onArcade);
     document.addEventListener("visibilitychange", onVisibility);
-    // Arm autostart now (not behind the HEAD check) so a slow mobile connection
-    // can't let the first tap slip by unarmed. Listeners persist until the loop
-    // is actually running, so a scroll can't waste the chance.
-    if (saved() !== "false") {
+    // Music is opt-in: it only autostarts for a visitor who turned it on before.
+    // Arm now (not behind the HEAD check) so a slow mobile connection can't let
+    // the first tap slip by unarmed. Listeners persist until the loop is
+    // actually running, so a scroll can't waste the chance.
+    if (saved() === "true") {
       wantRef.current = true;
       arm();
     }
