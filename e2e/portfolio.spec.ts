@@ -35,14 +35,19 @@ test.describe("Portfolio", () => {
     } else {
       await page.getByRole("button", { name: "Work", exact: true }).first().click();
     }
-    await page.waitForTimeout(800);
-    const inView = await page.evaluate(() => {
-      const el = document.getElementById("work");
-      if (!el) return false;
-      const top = el.getBoundingClientRect().top;
-      return top > -50 && top < window.innerHeight;
-    });
-    expect(inView).toBe(true);
+    // Smooth scrolling can take longer on slow CI runners, so poll instead of a fixed wait.
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const el = document.getElementById("work");
+            if (!el) return false;
+            const top = el.getBoundingClientRect().top;
+            return top > -50 && top < window.innerHeight;
+          }),
+        { timeout: 5000 },
+      )
+      .toBe(true);
   });
 
   test("theme toggle switches the html class", async ({ page }) => {
