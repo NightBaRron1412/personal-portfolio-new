@@ -143,8 +143,7 @@ export function ApertureHero() {
         ref={copy}
         className="pointer-events-none absolute inset-x-0 bottom-0 z-10 mx-auto max-w-6xl px-5 pb-10 sm:px-8 sm:pb-14 lg:pb-16"
       >
-        <p className="flex items-center gap-2.5 font-mono text-[11.5px] font-medium tracking-[0.14em] text-ink-muted uppercase">
-          <span aria-hidden className="ap-live-dot size-1.5 shrink-0 rounded-full bg-ember text-ember" />
+        <p className="font-mono text-[11.5px] font-medium tracking-[0.14em] text-ink-muted uppercase">
           Senior software engineer · AMD ROCm
         </p>
         <h1 className="mt-4 font-headline text-[clamp(50px,8.6vw,132px)] leading-[0.86] font-extrabold tracking-[-0.045em] [font-stretch:112%]">
