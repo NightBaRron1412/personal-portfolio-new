@@ -21,7 +21,7 @@ type PillLinkProps = {
 };
 
 const shell: Record<PillVariant, string> = {
-  primary: "bg-ink text-obsidian border-transparent hover:bg-white",
+  primary: "bg-ink text-obsidian border-transparent hover:bg-ink/90",
   secondary: "bg-shell text-ink border-hairline-strong hover:bg-white/[0.06]",
   tertiary: "bg-transparent text-ink border-hairline hover:border-hairline-strong hover:bg-shell",
 };
