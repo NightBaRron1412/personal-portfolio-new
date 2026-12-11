@@ -12,17 +12,21 @@ test.describe("Eye lab", () => {
     // decorative: the wrapper is hidden from assistive tech
     await expect(page.locator("[aria-hidden] canvas").first()).toBeAttached();
 
-    // WebGL or the static fallback must come up, never stay "starting"
-    await expect(page.getByTestId("eye-stats")).toHaveText(/webgl|static|fallback/, { timeout: 15000 });
+    // WebGL must come up (or report unsupported), never stay "starting"
+    await expect(page.getByTestId("eye-stats")).toHaveText(/webgl|static|unsupported/, { timeout: 15000 });
 
-    await page.getByRole("button", { name: /GPU drivers/ }).click();
-    await expect(page.getByText("04 / 04 · GPU drivers")).toBeVisible();
+    await page.getByRole("button", { name: "Byakugan" }).click();
+    await expect(page.getByTestId("eye-index")).toHaveText(/08 \/ 14 · Byakugan · held/);
+
     // shortcuts are ignored while a control has focus
-    await page.keyboard.press("e");
-    await expect(page.getByText("04 / 04 · GPU drivers")).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByTestId("eye-index")).toHaveText(/08 \/ 14/);
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-    await page.keyboard.press("e");
-    await expect(page.getByText("01 / 04 · Embedded")).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByTestId("eye-index")).toHaveText(/09 \/ 14 · Tenseigan/);
+
+    await page.keyboard.press("Space");
+    await expect(page.getByTestId("eye-index")).toHaveText(/cycling/);
 
     expect(errors).toEqual([]);
   });
@@ -31,7 +35,7 @@ test.describe("Eye lab", () => {
     const context = await browser.newContext({ reducedMotion: "reduce" });
     const page = await context.newPage();
     await page.goto("/lab/eye");
-    await expect(page.getByTestId("eye-stats")).toHaveText(/static|fallback/, { timeout: 15000 });
+    await expect(page.getByTestId("eye-stats")).toHaveText(/static|unsupported/, { timeout: 15000 });
     await context.close();
   });
 });
