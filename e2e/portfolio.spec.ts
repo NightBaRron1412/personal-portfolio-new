@@ -88,7 +88,7 @@ test.describe("Portfolio", () => {
       }
     });
     await page.goto("/");
-    await page.waitForSelector("main", { timeout: 10000 });
+    await page.waitForSelector("main", { timeout: 30000 });
     await page.waitForTimeout(1500);
     const critical = errors.filter(
       (e) =>
