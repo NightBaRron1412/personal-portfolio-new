@@ -27,7 +27,7 @@ export function MotionToggle({ className }: { className?: string }) {
       title={hydrated ? (motionEnabled ? "Reduce motion" : "Enable motion") : undefined}
       onClick={toggleMotion}
       className={
-        "inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-text-secondary transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent " +
+        "inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-text-secondary transition-colors hover:border-accent hover:text-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent " +
         (className ?? "")
       }
     >

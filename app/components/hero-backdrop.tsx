@@ -28,7 +28,7 @@ export function HeroBackdrop() {
       <div className="mobile-atmosphere" />
       {detailed ? <ShaderBackground className="h-full w-full opacity-50" /> : null}
       {/* darken the left (text) side, keep the shader vivid on the right */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-bg-main via-bg-main/85 to-transparent" />
+      <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-bg-main via-bg-main/85 to-transparent" />
       {/* gentle overall floor for small/secondary text */}
       <div className="pointer-events-none absolute inset-0 bg-bg-main/25" />
     </motion.div>

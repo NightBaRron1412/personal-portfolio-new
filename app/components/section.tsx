@@ -27,7 +27,7 @@ export function Section({ id, index, title, meta, lead, children, className }: S
       {/* section separator — a faint fading rule for rhythm between sections */}
       <div
         aria-hidden
-        className="mb-8 h-px w-full bg-gradient-to-r from-transparent via-border-strong/60 to-transparent sm:mb-16"
+        className="mb-8 h-px w-full bg-linear-to-r from-transparent via-border-strong/60 to-transparent sm:mb-16"
       />
       <Reveal>
         <div className="mb-6 flex items-center gap-4">

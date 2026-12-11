@@ -8,7 +8,7 @@ import { WORLD_VIEWBOX, WORLD_PINS } from "@/data/world-map";
  */
 export function WorldMap({ className }: { className?: string }) {
   return (
-    <div className={"relative aspect-[87/44] w-full " + (className ?? "")} aria-hidden>
+    <div className={"relative aspect-87/44 w-full " + (className ?? "")} aria-hidden>
       {/* dots (themeable via mask + background-color) */}
       <div
         className="absolute inset-0 opacity-[0.42]"
