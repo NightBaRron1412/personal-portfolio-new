@@ -7,8 +7,6 @@
  * drop-shadow in CSS that rims every silhouette in one pass.
  */
 
-type Pt = readonly [number, number];
-
 /**
  * Sprite atlas of "Raven flying" by netgfx (OpenGameArt, CC-BY-SA 3.0): a 25-frame
  * hand-drawn wingbeat, red eye included, trimmed to a shared box and scaled down.
@@ -21,23 +19,29 @@ const LENGTH = 258;
 /** Frame with the wings held out level, used while gliding. */
 const GLIDE_FRAME = 8;
 
+/** A loose feather: "duck feather" by weirdybeardy (OpenGameArt, CC0), tinted ink-dark. */
+const FEATHER_SRC = "/crows/feather.webp";
+
 let atlas: HTMLImageElement | null = null;
-let atlasLoading = false;
-/** Start loading the atlas once; birds are drawn as soon as it decodes. */
+let feather: HTMLImageElement | null = null;
+let loading = false;
+/** Start loading the sprites once; birds and feathers draw as soon as they decode. */
 export function loadCrowAtlas() {
-  if (atlas || atlasLoading || typeof Image === "undefined") return;
-  atlasLoading = true;
-  const img = new Image();
-  img.decoding = "async";
-  img.src = ATLAS_SRC;
-  img
-    .decode()
-    .then(() => {
-      atlas = img;
-    })
-    .catch(() => {
-      atlasLoading = false;
-    });
+  if (loading || typeof Image === "undefined") return;
+  loading = true;
+  const load = (src: string, done: (img: HTMLImageElement) => void) => {
+    const img = new Image();
+    img.decoding = "async";
+    img.src = src;
+    img
+      .decode()
+      .then(() => done(img))
+      .catch(() => {
+        loading = false;
+      });
+  };
+  load(ATLAS_SRC, (img) => (atlas = img));
+  load(FEATHER_SRC, (img) => (feather = img));
 }
 
 export type Crow = {
@@ -84,25 +88,6 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-/** A feather blade from base to tip: tapered root, widest past the middle, rounded tip. */
-function blade(ctx: CanvasRenderingContext2D, b: Pt, t: Pt, w: number) {
-  const dx = t[0] - b[0];
-  const dy = t[1] - b[1];
-  const len = Math.hypot(dx, dy) || 1;
-  const nx = (-dy / len) * w;
-  const ny = (dx / len) * w;
-  const at = (k: number, side: number): Pt => [b[0] + dx * k + nx * side, b[1] + dy * k + ny * side];
-  const l1 = at(0.55, 1.15);
-  const r1 = at(0.55, -1.15);
-  const l2 = at(0.97, 0.75);
-  const r2 = at(0.97, -0.75);
-  ctx.moveTo(b[0] + nx * 0.5, b[1] + ny * 0.5);
-  ctx.quadraticCurveTo(l1[0], l1[1], l2[0], l2[1]);
-  ctx.quadraticCurveTo(t[0] + dx * 0.03 / len, t[1] + dy * 0.03 / len, r2[0], r2[1]);
-  ctx.quadraticCurveTo(r1[0], r1[1], b[0] - nx * 0.5, b[1] - ny * 0.5);
-  ctx.closePath();
-}
-
 /**
  * Draw one crow from the atlas: the wingbeat frame follows its flap phase (a held,
  * wings-spread frame while gliding), it faces its direction of travel and pitches
@@ -141,18 +126,18 @@ export function drawFeather(ctx: CanvasRenderingContext2D, f: Feather) {
     ctx.restore();
     return;
   }
+  if (!feather) {
+    ctx.restore();
+    return;
+  }
+  // turn the quill along f.rot, then narrow its vanes as it rolls over in the air
   ctx.rotate(f.rot);
-  ctx.scale(f.len, f.len);
-  ctx.fillStyle = "#0b0204";
-  ctx.beginPath();
-  blade(ctx, [-0.5, 0], [0.5, 0], 0.2);
-  ctx.fill();
-  ctx.strokeStyle = "rgba(255, 70, 90, 0.35)";
-  ctx.lineWidth = 0.03;
-  ctx.beginPath();
-  ctx.moveTo(-0.6, 0);
-  ctx.lineTo(0.45, 0);
-  ctx.stroke();
+  ctx.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(f.age * 1.9 + f.sway)));
+  // the sprite's feather runs corner to corner, tip at the top right
+  ctx.rotate(Math.PI / 4);
+  const s = (f.len * 1.5) / feather.width;
+  ctx.scale(s, s);
+  ctx.drawImage(feather, -feather.width / 2, -feather.height / 2);
   ctx.restore();
 }
 
