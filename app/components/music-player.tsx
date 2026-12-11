@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
  * loop is genuinely running, then detach. Scrolling can't unlock; the next real
  * tap will. Playback pauses when backgrounded; the on/off choice persists.
  */
-const SRC = "/audio/menu.mp3";
+const SRC = "/audio/senya.mp3";
 const LS_KEY = "music-on";
 // No keydown (a screen reader's first Tab would start audio) and no touchend (fires on scroll).
 const GESTURES = ["pointerdown", "pointerup", "click"] as const;
@@ -171,9 +171,10 @@ export function MusicPlayer({ className }: { className?: string }) {
 
     window.addEventListener("arcade-music", onArcade);
     document.addEventListener("visibilitychange", onVisibility);
-    // Arm autostart now (not behind the HEAD check) so a slow mobile connection
-    // can't let the first tap slip by unarmed. Listeners persist until the loop
-    // is actually running, so a scroll can't waste the chance.
+    // Music starts on the visitor's first tap or click (browsers block sound
+    // before any interaction), unless they muted it before. Arm now (not behind
+    // the HEAD check) so a slow mobile connection can't let the first tap slip
+    // by unarmed. Listeners persist until the loop is actually running.
     if (saved() !== "false") {
       wantRef.current = true;
       arm();

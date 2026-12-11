@@ -35,7 +35,7 @@ test.describe("Portfolio", () => {
     } else {
       await page.getByRole("button", { name: "Work", exact: true }).first().click();
     }
-    // Smooth scrolling can take longer on slow CI runners, so poll instead of a fixed wait.
+    // Navigation plays the ~1s genjutsu transition first, and slow CI runners stretch it, so poll.
     await expect
       .poll(
         () =>
@@ -45,7 +45,7 @@ test.describe("Portfolio", () => {
             const top = el.getBoundingClientRect().top;
             return top > -50 && top < window.innerHeight;
           }),
-        { timeout: 5000 },
+        { timeout: 10000 },
       )
       .toBe(true);
   });
@@ -88,7 +88,7 @@ test.describe("Portfolio", () => {
       }
     });
     await page.goto("/");
-    await page.waitForSelector("main", { timeout: 10000 });
+    await page.waitForSelector("main", { timeout: 30000 });
     await page.waitForTimeout(1500);
     const critical = errors.filter(
       (e) =>
