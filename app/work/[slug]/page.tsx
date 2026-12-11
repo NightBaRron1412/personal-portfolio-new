@@ -47,7 +47,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
     <main id="content" className="relative min-h-screen bg-obsidian text-ink">
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-6 sm:px-8">
         <Link href="/" className="group inline-flex min-h-11 items-center gap-2.5">
-          <BrandMark className="h-7 w-7 transition-transform duration-700 ease-spring group-hover:rotate-[120deg]" />
+          <BrandMark className="h-7 w-7 transition-transform duration-700 ease-spring group-hover:-rotate-[6deg]" />
           <span className="font-mono text-sm text-ink">
             amir<span className="text-ink-faint">.</span>shetaia
           </span>

@@ -55,3 +55,9 @@ Licensed under the GNU General Public License v3.0; the full text is in `public/
 [NASA SVS CGI Moon Kit](https://svs.gsfc.nasa.gov/4720) (NASA's Scientific Visualization
 Studio), which is in the public domain. Changes: rendered as a lit sphere and tinted crimson.
 NASA does not endorse this site.
+
+## Logo
+
+The AS letters in the logo, favicon and app icons are glyphs from
+[Kaushan Script](https://fonts.google.com/specimen/Kaushan+Script) by Impallari Type,
+converted to vector outlines. Licensed under the SIL Open Font License 1.1.
