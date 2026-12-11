@@ -34,11 +34,14 @@ export function EyeLab() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement) return;
+      // Leave keys alone on controls, so Space and Enter still press the focused button.
+      const t = e.target as HTMLElement | null;
+      if (t?.closest("button, input, select, textarea, a, [contenteditable], [role=button]")) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       const k = e.key.toLowerCase();
       if (k === "b") api.current?.blink();
       else if (k === "g") api.current?.glitch();
-      else if (k === "e" || k === "enter") api.current?.evolve();
+      else if (k === "e") api.current?.evolve();
       else if (k === " ") {
         e.preventDefault();
         setPaused((p) => !p);

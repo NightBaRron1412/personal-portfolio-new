@@ -17,6 +17,10 @@ test.describe("Eye lab", () => {
 
     await page.getByRole("button", { name: /GPU drivers/ }).click();
     await expect(page.getByText("04 / 04 · GPU drivers")).toBeVisible();
+    // shortcuts are ignored while a control has focus
+    await page.keyboard.press("e");
+    await expect(page.getByText("04 / 04 · GPU drivers")).toBeVisible();
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await page.keyboard.press("e");
     await expect(page.getByText("01 / 04 · Embedded")).toBeVisible();
 

@@ -91,13 +91,16 @@ export function AsciiEye({
     stageFadeAt: -99,
     dive: 0,
     frameMs: 0,
-    dirty: true,
   });
   const cb = useRef({ onStageChange, onStats });
   cb.current = { onStageChange, onStats };
   const live = hydrated && motionEnabled && !paused;
   const liveRef = useRef(live);
   liveRef.current = live;
+  const reducedRef = useRef(!motionEnabled);
+  reducedRef.current = !motionEnabled;
+  /** Re-render the still frame after an input changes while no loop is running. */
+  const redraw = useRef<() => void>(() => {});
 
   const commitStage = (next: EyeStage) => {
     const st = s.current;
@@ -110,7 +113,7 @@ export function AsciiEye({
       st.stageMix = 0;
       st.stageFadeAt = st.t;
     }
-    st.dirty = true;
+    redraw.current();
     setStageState(next);
     cb.current.onStageChange?.(next);
   };
@@ -131,7 +134,7 @@ export function AsciiEye({
     setStage: (n) => commitStage(n),
     setDive: (v) => {
       s.current.dive = clamp(v, 0, 1);
-      s.current.dirty = true;
+      redraw.current();
     },
   };
   useImperativeHandle(apiRef, () => api);
@@ -178,7 +181,7 @@ export function AsciiEye({
 
   useEffect(() => {
     rendererRef.current?.setOptions({ columns, bloom });
-    s.current.dirty = true;
+    redraw.current();
   }, [columns, bloom, mode]);
 
   // Pointer: gaze target and squint when aiming at the pupil.
@@ -193,7 +196,6 @@ export function AsciiEye({
       const dx = e.clientX - (rect.left + rect.width / 2);
       const dy = e.clientY - (rect.top + rect.height / 2);
       st.squintTarget = Math.hypot(dx, dy) < Math.min(rect.width, rect.height) * 0.09 ? 1 : 0;
-      st.dirty = true;
     };
     const onLeave = () => {
       s.current.squintTarget = 0;
@@ -213,7 +215,9 @@ export function AsciiEye({
     const r = rendererRef.current!;
     const canvas = canvasRef.current!;
     let raf = 0;
-    let visible = true;
+    let intersecting = true;
+    let docVisible = !document.hidden;
+    const visible = () => intersecting && docVisible;
     let prev = performance.now();
     let avg = 16;
     let statsAt = 0;
@@ -241,8 +245,10 @@ export function AsciiEye({
 
     const still = () => {
       const st = s.current;
-      st.gaze = [0, 0];
-      st.squint = 0;
+      if (reducedRef.current) {
+        st.gaze = [0, 0];
+        st.squint = 0;
+      }
       st.blinkAt = st.glitchAt = -99;
       st.stageA = st.stageB;
       r.resize();
@@ -270,11 +276,11 @@ export function AsciiEye({
         statsAt = now;
         cb.current.onStats?.({ frameMs: avg, grid: r.gridSize, mode: "webgl" });
       }
-      if (visible && liveRef.current) raf = requestAnimationFrame(tick);
+      if (visible() && liveRef.current) raf = requestAnimationFrame(tick);
     };
 
     const start = () => {
-      if (raf || !visible) return;
+      if (raf || !visible()) return;
       if (!liveRef.current) return still();
       prev = performance.now();
       raf = requestAnimationFrame(tick);
@@ -286,19 +292,29 @@ export function AsciiEye({
     });
     ro.observe(canvas);
     const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting && !document.hidden;
-      if (visible) start();
+      intersecting = e.isIntersecting;
+      if (visible()) start();
     });
     io.observe(canvas);
     const onVis = () => {
-      visible = !document.hidden;
-      if (visible) start();
+      docVisible = !document.hidden;
+      if (visible()) start();
     };
     document.addEventListener("visibilitychange", onVis);
+    let pending = 0;
+    redraw.current = () => {
+      if (liveRef.current || pending) return;
+      pending = requestAnimationFrame(() => {
+        pending = 0;
+        if (!liveRef.current) still();
+      });
+    };
     start();
 
     return () => {
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(pending);
+      redraw.current = () => {};
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
