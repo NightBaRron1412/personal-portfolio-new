@@ -1,5 +1,5 @@
 /**
- * Crows on a 2D canvas, drawn from a sprite atlas of a real raven's wingbeat.
+ * Crows on a 2D canvas, drawn from a hand-drawn raven wingbeat sprite atlas.
  *
  * Flight alternates flapping and gliding with a wandering climb and dive, birds
  * travel in loose groups, and now and then one dissolves into drifting feathers
@@ -10,22 +10,16 @@
 type Pt = readonly [number, number];
 
 /**
- * Sprite atlas baked from the CC0 raven by Teh_Bucket (OpenGameArt), rendered in
- * Blender with a dark crimson-rimmed material: one 17-frame wingbeat seen three
- * quarters from the front and below (cruise), and one seen nearly head on (toward),
- * for birds flying at the viewer. Frames are trimmed to a shared box per row; ax/ay
- * is the body's center inside a cell. See THIRD_PARTY_NOTICES.md.
+ * Sprite atlas of "Raven flying" by netgfx (OpenGameArt, CC-BY-SA 3.0): a 25-frame
+ * hand-drawn wingbeat, red eye included, trimmed to a shared box and scaled down.
+ * ax/ay is the body's center inside a cell and LENGTH the beak-to-tail length in
+ * cell pixels. See THIRD_PARTY_NOTICES.md.
  */
 const ATLAS_SRC = "/crows/crow-atlas.webp";
-const ATLAS = {
-  cruise: { y: 0, w: 197, h: 193, frames: 17, ax: 91, ay: 106 },
-  toward: { y: 193, w: 281, h: 177, frames: 17, ax: 135, ay: 95 },
-} as const;
-/** Rendered pixels per Blender unit; the raven is about 1.7 units from beak to tail. */
-const PX_PER_UNIT = 320 / 4.6;
-const RAVEN_LENGTH = 1.69;
-/** Cruise frame with the wings spread nearly level, held while gliding. */
-const GLIDE_FRAME = 12;
+const ATLAS = { w: 264, h: 370, frames: 25, ax: 131, ay: 208 } as const;
+const LENGTH = 258;
+/** Frame with the wings held out level, used while gliding. */
+const GLIDE_FRAME = 8;
 
 let atlas: HTMLImageElement | null = null;
 let atlasLoading = false;
@@ -114,21 +108,21 @@ function blade(ctx: CanvasRenderingContext2D, b: Pt, t: Pt, w: number) {
  * wings-spread frame while gliding), it faces its direction of travel and pitches
  * with its climb or dive.
  */
-export function drawCrow(ctx: CanvasRenderingContext2D, c: Crow, row: keyof typeof ATLAS = "cruise") {
+export function drawCrow(ctx: CanvasRenderingContext2D, c: Crow) {
   if (!atlas) return;
-  const r = ATLAS[row];
+  const r = ATLAS;
   const turn = (((c.phase / (Math.PI * 2)) % 1) + 1) % 1;
-  const frame = row === "cruise" && c.glide > 0.55 ? GLIDE_FRAME : Math.floor(turn * r.frames) % r.frames;
+  const frame = c.glide > 0.55 ? GLIDE_FRAME : Math.floor(turn * r.frames) % r.frames;
   const facing = c.vx >= 0 ? 1 : -1;
   const pitch = clamp(Math.atan2(c.vy, Math.abs(c.vx) + 1e-3), -0.5, 0.5) * 0.7;
-  // size is pixels per old body unit (1.45 units beak to tail)
-  const k = (c.size * 1.45) / (RAVEN_LENGTH * PX_PER_UNIT);
+  // size is pixels per body unit; the bird is about 1.45 units beak to tail
+  const k = (c.size * 1.45) / LENGTH;
   ctx.save();
   ctx.globalAlpha = c.alpha;
   ctx.translate(c.x, c.y);
   ctx.scale(facing * k, k);
   ctx.rotate(pitch);
-  ctx.drawImage(atlas, frame * r.w, r.y, r.w, r.h, -r.ax, -r.ay, r.w, r.h);
+  ctx.drawImage(atlas, frame * r.w, 0, r.w, r.h, -r.ax, -r.ay, r.w, r.h);
   ctx.restore();
 }
 
@@ -409,7 +403,7 @@ export class CrowBurst {
   draw(ctx: CanvasRenderingContext2D) {
     ctx.clearRect(0, 0, this.w, this.h);
     const live = this.crows.filter((c) => c.age >= 0).sort((a, b) => a.size - b.size);
-    for (const c of live) drawCrow(ctx, c, "toward");
+    for (const c of live) drawCrow(ctx, c);
     for (const f of this.feathers) drawFeather(ctx, f);
   }
 }
