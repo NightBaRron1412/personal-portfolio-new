@@ -121,11 +121,10 @@ test.describe("Portfolio", () => {
   test("archive filter narrows the project list", async ({ page }) => {
     const archive = page.locator("#work");
     const systems = archive.getByRole("button", { name: "Systems" });
-    // a click that lands before hydration does nothing, so retry until the filter takes
-    await expect(async () => {
-      await systems.click();
-      await expect(systems).toHaveAttribute("aria-pressed", "true", { timeout: 1000 });
-    }).toPass({ timeout: 15000 });
+    // a click before hydration does nothing: wait until the filter is live
+    await expect(archive.getByRole("group", { name: "Filter projects" })).toHaveAttribute("data-ready", "true", { timeout: 20000 });
+    await systems.click();
+    await expect(systems).toHaveAttribute("aria-pressed", "true");
     await expect(archive.getByRole("heading", { name: "ATmega32-CTOS" })).toBeVisible();
     await expect(archive.getByRole("heading", { name: "Money Dashboard" })).toBeHidden();
     await archive.getByRole("button", { name: "All" }).click();

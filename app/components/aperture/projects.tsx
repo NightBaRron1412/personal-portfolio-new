@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Github } from "lucide-react";
 import { archive, archiveTags, caseStudies, type CaseStudy } from "@/lib/work";
@@ -185,6 +185,9 @@ function Archive() {
   const queued = useRef<(typeof archiveTags)[number] | null>(null);
   const [tag, setTag] = useState<(typeof archiveTags)[number]>("All");
   const current = useRef(tag);
+  // set once React owns the buttons, so a click before hydration is not lost silently
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
 
   const reduced = () =>
     document.documentElement.dataset.forceMotion === "false" || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -274,7 +277,7 @@ function Archive() {
             Products, tools and experiments.
           </p>
         </div>
-        <div role="group" aria-label="Filter projects" className="flex flex-wrap gap-2">
+        <div role="group" aria-label="Filter projects" data-ready={ready ? "true" : undefined} className="flex flex-wrap gap-2">
           {archiveTags.map((t) => (
             <button
               key={t}
