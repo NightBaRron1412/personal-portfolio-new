@@ -59,7 +59,8 @@ export function Hud() {
     >
       <span>TOR {time}</span>
       <span className="text-ember-text">
-        {String(section).padStart(2, "0")} / {String(SECTIONS.length - 1).padStart(2, "0")} · {SECTIONS[section].label}
+        {String(section).padStart(2, "0")} / {String(SECTIONS.length - 1).padStart(2, "0")} ·{" "}
+        {SECTIONS[section].label}
       </span>
       <span className="flex items-center gap-2">
         <span className="relative h-px w-16 bg-hairline-strong">
