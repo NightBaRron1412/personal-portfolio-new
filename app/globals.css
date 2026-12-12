@@ -1880,14 +1880,13 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
 }
 .ap-tun-tick {
   display: grid;
-  width: 28px;
-  height: 22px;
-  place-items: center end;
-  padding-right: 6px;
+  width: 26px;
+  height: 32px;
+  place-items: center;
 }
 .ap-tun-tick::after {
   content: "";
-  width: 8px;
+  width: 14px;
   height: 2px;
   background: #4a3237;
   transition:
@@ -1899,7 +1898,58 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
   background: #7a1624;
 }
 .ap-tun-tick[data-state="on"]::after {
-  width: 18px;
+  width: 22px;
   background: #f0283c;
   box-shadow: 0 0 10px #f0283c;
+}
+
+@media (min-width: 1024px) {
+  .ap-die-iso {
+    left: 27%;
+    top: 54%;
+  }
+  .ap-die-plate {
+    --s: min(25vw, 330px, 40vh);
+  }
+  .ap-die-lbl {
+    font-size: 12px;
+    left: 12px;
+    bottom: 9px;
+  }
+  .ap-die-lead {
+    display: none;
+  }
+  .ap-die-rung {
+    min-height: 30px;
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ap-tun-ring {
+    width: min(70vw, 1000px);
+    height: 66vh;
+    margin: -33vh 0 0 calc(min(70vw, 1000px) / -2);
+    border-radius: 28px;
+  }
+  .ap-tun-card {
+    --w: min(46vw, 620px);
+    padding: 36px 40px;
+    border-radius: 26px;
+  }
+}
+.ap-tun-cut {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  z-index: 15;
+  background: #fff;
+  box-shadow:
+    0 0 24px 6px #f0283c,
+    0 0 90px 30px rgba(240, 40, 60, 0.35);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }

@@ -35,6 +35,9 @@ export const SCENE_FS = `#version 300 es
   uniform float uBloomPulse;
   uniform vec4 uShockwaves[2];
   uniform vec2 uShockB[2];
+  uniform float uZoom;
+  uniform sampler2D uMoon;
+  uniform vec2 uMoonP;
 
   const float PI = 3.14159265359;
   const float TAU = 6.28318530718;
@@ -179,6 +182,8 @@ export const SCENE_FS = `#version 300 es
     vec2 rel = isLandscape
       ? (vUv - 0.5) * vec2(uRes.x / uRes.y, 1.0) * 2.55
       : (vUv - 0.5) * vec2(1.0, uRes.y / uRes.x) * 2.0;
+    vec2 rel0 = rel;
+    rel /= max(uZoom, 1.0);
 
     float R_eye = 0.90;
     float nx = clamp(rel.x / R_eye, -1.0, 1.0);
@@ -548,6 +553,18 @@ export const SCENE_FS = `#version 300 es
         vec3 sTint = vec3(uShockwaves[i].z, uShockwaves[i].w, uShockB[i].x);
         col += sTint * ringEnv * fadeOut * str * edgeMaskX * 1.15;
       }
+    }
+
+    // the dive: an image forms in the dark of the eye, in screen space
+    if (uMoonP.x > 0.001) {
+      vec2 mu = rel0 / max(uMoonP.y, 0.05) * 0.5 + 0.5;
+      float inBox = step(abs(mu.x - 0.5), 0.5) * step(abs(mu.y - 0.5), 0.5);
+      vec4 m = texture(uMoon, clamp(mu, 0.0, 1.0));
+      float w = uMoonP.x * inBox * m.a;
+      // the eye sinks into the dark as the moon forms out of it
+      col *= 1.0 - uMoonP.x * 0.92;
+      col = mix(col, m.rgb * 2.1, w);
+      inkMask *= 1.0 - w * smoothstep(0.02, 0.12, dot(m.rgb, vec3(0.299, 0.587, 0.114)));
     }
 
     fragColor = vec4(clamp(col, 0.0, 1.5), clamp(inkMask, 0.0, 1.0));

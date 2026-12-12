@@ -113,17 +113,26 @@ function omegaDegPerSec(t: number) {
   let w = 135.0;
   if (t >= 3.85 && t < 4.85) {
     const u = t - 3.85;
-    w = u < 0.45 ? mix(130.0, 540.0, easeInOutCubic(u / 0.45)) : mix(540.0, 165.0, easeInOutCubic((u - 0.45) / 0.55));
+    w =
+      u < 0.45
+        ? mix(130.0, 540.0, easeInOutCubic(u / 0.45))
+        : mix(540.0, 165.0, easeInOutCubic((u - 0.45) / 0.55));
   } else if (t >= 4.85 && t < 6.15) {
     w = mix(165.0, 140.0, easeInOutCubic((t - 4.85) / 1.3));
   } else if (t >= 6.15 && t < 7.15) {
     const u = t - 6.15;
-    w = u < 0.45 ? mix(140.0, 540.0, easeInOutCubic(u / 0.45)) : mix(540.0, 175.0, easeInOutCubic((u - 0.45) / 0.55));
+    w =
+      u < 0.45
+        ? mix(140.0, 540.0, easeInOutCubic(u / 0.45))
+        : mix(540.0, 175.0, easeInOutCubic((u - 0.45) / 0.55));
   } else if (t >= 7.15 && t < 8.55) {
     w = mix(175.0, 150.0, easeInOutCubic((t - 7.15) / 1.4));
   } else if (t >= 8.55 && t < 9.55) {
     const u = t - 8.55;
-    w = u < 0.38 ? mix(150.0, 560.0, easeInOutCubic(u / 0.38)) : mix(560.0, 160.0, easeInOutCubic((u - 0.38) / 0.62));
+    w =
+      u < 0.38
+        ? mix(150.0, 560.0, easeInOutCubic(u / 0.38))
+        : mix(560.0, 160.0, easeInOutCubic((u - 0.38) / 0.62));
   } else if (t >= 9.55 && t < 16.45) {
     w = 140.0;
   } else if (t >= 16.45 && t < 18.95) {
@@ -168,7 +177,13 @@ function blinkEnv(t: number, center: number) {
   return 1.0 - easeOutCubic((t - (center + 0.015)) / 0.14);
 }
 
-function saccadePulse(t: number, tStart: number, tHoldEnd: number, tReturnEnd: number, targetVal: number) {
+function saccadePulse(
+  t: number,
+  tStart: number,
+  tHoldEnd: number,
+  tReturnEnd: number,
+  targetVal: number
+) {
   if (t <= tStart || t >= tReturnEnd) return 0.0;
   if (t < tStart + 0.24) return targetVal * (1.0 - Math.pow(1.0 - (t - tStart) / 0.24, 3.5));
   if (t <= tHoldEnd) return targetVal;
@@ -324,7 +339,7 @@ function computeState(rawT: number): State {
     glitchBurst(t, 26.57, 0.15, 0.62),
     glitchBurst(t, 27.42, 0.22, 0.88),
     glitchBurst(t, 29.27, 0.16, 0.72),
-    glitchBurst(t, 31.17, 0.3, 0.95),
+    glitchBurst(t, 31.17, 0.3, 0.95)
   );
 
   return {
@@ -350,7 +365,12 @@ function computeState(rawT: number): State {
   };
 }
 
-function computeHoldState(dotIdx: number, elapsed: number, rotAngle: number, liveTime: number): State {
+function computeHoldState(
+  dotIdx: number,
+  elapsed: number,
+  rotAngle: number,
+  liveTime: number
+): State {
   let eyeMode = 9,
     tomoeCount = 3.0,
     mangekyo = 0.0,
@@ -440,7 +460,8 @@ type Uniforms = Record<string, WebGLUniformLocation | null>;
 export class FramekindEyeEngine {
   readonly canvas: HTMLCanvasElement;
   private gl: WebGL2RenderingContext;
-  private opts: Required<Omit<EyeEngineOptions, "onEyeChange">> & Pick<EyeEngineOptions, "onEyeChange">;
+  private opts: Required<Omit<EyeEngineOptions, "onEyeChange">> &
+    Pick<EyeEngineOptions, "onEyeChange">;
   private renderScale = 1;
   private slowFrames = 0;
   private sampledFrames = 0;
@@ -506,6 +527,11 @@ export class FramekindEyeEngine {
   private lastReportedEye = -1;
   private lastReportedAuto: boolean | null = null;
   private cleanup: (() => void)[] = [];
+  // the dive: zoom into the pupil, and a texture (the blood moon) that forms in its dark
+  private zoom = 1;
+  private moonMix = 0;
+  private moonSize = 0.9;
+  private moonTex: WebGLTexture | null = null;
 
   /** Throws if WebGL2 is not available. */
   constructor(canvas: HTMLCanvasElement, options: EyeEngineOptions = {}) {
@@ -516,7 +542,9 @@ export class FramekindEyeEngine {
       clickEvolves: options.clickEvolves ?? true,
       cursorTracking: options.cursorTracking ?? true,
       spinSpeed: clamp(options.spinSpeed ?? 1.0, 0.2, 2.5),
-      fontFamily: options.fontFamily ?? '"JetBrains Mono", "Cascadia Mono", "Consolas", "Courier New", monospace',
+      fontFamily:
+        options.fontFamily ??
+        '"JetBrains Mono", "Cascadia Mono", "Consolas", "Courier New", monospace',
       sequence: options.sequence?.length
         ? options.sequence.map((i) => clamp(Math.floor(i), 0, EYE_COUNT - 1))
         : Array.from({ length: EYE_COUNT }, (_, i) => i),
@@ -571,8 +599,18 @@ export class FramekindEyeEngine {
       "uShockwaves[1]",
       "uShockB[0]",
       "uShockB[1]",
+      "uZoom",
+      "uMoon",
+      "uMoonP",
     ]);
-    this.uAscii = this.getUniforms(this.progAscii, ["uScene", "uAtlas", "uRes", "uGrid", "uDarkTint", "uTime"]);
+    this.uAscii = this.getUniforms(this.progAscii, [
+      "uScene",
+      "uAtlas",
+      "uRes",
+      "uGrid",
+      "uDarkTint",
+      "uTime",
+    ]);
     this.uExtract = this.getUniforms(this.progExtract, ["uAscii"]);
     this.uBlur = this.getUniforms(this.progBlur, ["uTex", "uDir"]);
     this.uComp = this.getUniforms(this.progComp, [
@@ -617,7 +655,9 @@ export class FramekindEyeEngine {
   /** Draw one frame without advancing time (for reduced motion or while paused). */
   renderStill() {
     if (this.disposed || this.gl.isContextLost()) return;
-    const st = this.isAuto ? computeState(this.autoT) : computeHoldState(this.holdDot, 1.2, this.holdRot, this.liveTime);
+    const st = this.isAuto
+      ? computeState(this.autoT)
+      : computeHoldState(this.holdDot, 1.2, this.holdRot, this.liveTime);
     if (this.isAuto) st.rot = this.autoRotAccum || st.rot;
     this.renderState(st);
     this.report();
@@ -730,6 +770,40 @@ export class FramekindEyeEngine {
     }
   }
 
+  /** Magnify the eye around its center (1 = normal). Glyphs keep their size. */
+  setZoom(z: number) {
+    this.zoom = Math.max(1, z);
+    if (!this.running) this.renderStill();
+  }
+
+  /** Fade an image into the dark of the eye (the pupil once zoomed in). size is its radius in eye units. */
+  setMoon(mix: number, size = this.moonSize) {
+    this.moonMix = Math.min(1, Math.max(0, mix));
+    this.moonSize = size;
+    if (!this.running) this.renderStill();
+  }
+
+  /** Load the image that setMoon fades in. */
+  loadMoon(url: string) {
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => {
+      if (this.disposed) return;
+      const gl = this.gl;
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      this.moonTex = tex;
+    };
+    img.src = url;
+  }
+
   setSpinSpeed(speed: number) {
     this.opts.spinSpeed = clamp(speed, 0.2, 2.5);
   }
@@ -747,7 +821,10 @@ export class FramekindEyeEngine {
   /** Whether a viewport point falls on the iris (the eye is drawn centered in the canvas). */
   onIris(x: number, y: number) {
     const r = this.canvas.getBoundingClientRect();
-    return Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) < IRIS_HIT * Math.min(r.width, r.height);
+    return (
+      Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) <
+      IRIS_HIT * Math.min(r.width, r.height)
+    );
   }
 
   setClickEvolves(on: boolean) {
@@ -788,7 +865,10 @@ export class FramekindEyeEngine {
     if (rw === this.W && rh === this.H && this.fboScene) return;
     this.W = rw;
     this.H = rh;
-    const cellW = this.W > this.H ? Math.max(7.0, Math.min(10.0, this.H / 135)) : Math.max(4.5, Math.min(10.0, this.W / 120));
+    const cellW =
+      this.W > this.H
+        ? Math.max(7.0, Math.min(10.0, this.H / 135))
+        : Math.max(4.5, Math.min(10.0, this.W / 120));
     const cellH = cellW * (16 / 9);
     this.GRID_COLS = Math.max(48, Math.round(this.W / cellW));
     this.GRID_ROWS = Math.max(48, Math.round(this.H / cellH));
@@ -819,7 +899,14 @@ export class FramekindEyeEngine {
       this.destroyFBO(this.fboBloomA);
       this.destroyFBO(this.fboBloomB);
       if (this.atlasTex) gl.deleteTexture(this.atlasTex);
-      for (const p of [this.progScene, this.progAscii, this.progExtract, this.progBlur, this.progComp]) gl.deleteProgram(p);
+      for (const p of [
+        this.progScene,
+        this.progAscii,
+        this.progExtract,
+        this.progBlur,
+        this.progComp,
+      ])
+        gl.deleteProgram(p);
       gl.deleteBuffer(this.quadBuf);
       gl.deleteVertexArray(this.vao);
     }
@@ -957,7 +1044,9 @@ export class FramekindEyeEngine {
     gl.useProgram(this.progScene);
     gl.uniform2f(uScene.uRes, W, H);
     gl.uniform1f(uScene.uTime, st.t);
-    gl.uniform2f(uScene.uGaze, st.yaw, st.pitch);
+    // the dive flies into the pupil: hold the gaze still so the pupil stays dead center
+    const gazeHold = Math.max(0, 1 - (this.zoom - 1) / 2);
+    gl.uniform2f(uScene.uGaze, st.yaw * gazeHold, st.pitch * gazeHold);
     gl.uniform1f(uScene.uBlink, st.blink);
     gl.uniform1f(uScene.uSquint, st.squint);
     gl.uniform1i(uScene.uEyeMode, st.eyeMode);
@@ -976,6 +1065,11 @@ export class FramekindEyeEngine {
     gl.uniform4f(uScene["uShockwaves[1]"], s1.age, s1.str, s1.tint[0], s1.tint[1]);
     gl.uniform2f(uScene["uShockB[0]"], s0.tint[2], 0);
     gl.uniform2f(uScene["uShockB[1]"], s1.tint[2], 0);
+    gl.uniform1f(uScene.uZoom, this.zoom);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, this.moonTex ?? this.atlasTex);
+    gl.uniform1i(uScene.uMoon, 2);
+    gl.uniform2f(uScene.uMoonP, this.moonTex ? this.moonMix : 0, this.moonSize);
     this.drawQuad();
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, fboAscii.fbo);
@@ -1054,10 +1148,12 @@ export class FramekindEyeEngine {
   private ensureAudio() {
     if (!this.audioCtx) {
       const AC =
-        window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (AC) this.audioCtx = new AC();
     }
-    if (this.audioCtx && this.audioCtx.state === "suspended") this.audioCtx.resume().catch(() => {});
+    if (this.audioCtx && this.audioCtx.state === "suspended")
+      this.audioCtx.resume().catch(() => {});
     return this.audioCtx;
   }
 
@@ -1124,7 +1220,7 @@ export class FramekindEyeEngine {
     const eyeRadiusPx = vw > vh ? (0.9 / 2.55) * vh : 0.45 * vw;
     const distPupil = Math.hypot(
       (e.clientX - eyeX) / Math.max(1, eyeRadiusPx),
-      (e.clientY - eyeY) / Math.max(1, eyeRadiusPx),
+      (e.clientY - eyeY) / Math.max(1, eyeRadiusPx)
     );
     this.pointerTargetSquint = distPupil < 0.46 ? smoothstep(0.46, 0.12, distPupil) * 0.88 : 0.0;
     this.lastPointerMs = performance.now();
@@ -1136,7 +1232,7 @@ export class FramekindEyeEngine {
       target: Window | HTMLElement,
       type: K,
       fn: (e: WindowEventMap[K]) => void,
-      opts?: AddEventListenerOptions,
+      opts?: AddEventListenerOptions
     ) => {
       target.addEventListener(type, fn as EventListener, opts);
       this.cleanup.push(() => target.removeEventListener(type, fn as EventListener, opts));
@@ -1152,7 +1248,12 @@ export class FramekindEyeEngine {
     on(window, "pointerup", (e) => {
       const wasDown = this.isPointerDown;
       this.isPointerDown = false;
-      if (this.opts.clickEvolves && wasDown && e.target === canvas && this.onIris(e.clientX, e.clientY)) {
+      if (
+        this.opts.clickEvolves &&
+        wasDown &&
+        e.target === canvas &&
+        this.onIris(e.clientX, e.clientY)
+      ) {
         if (Math.hypot(e.clientX - this.downX, e.clientY - this.downY) < 10) {
           this.jumpToEye(this.stepInSequence(1), !this.isAuto);
         }
@@ -1212,7 +1313,8 @@ export class FramekindEyeEngine {
     let fxGlitch = 0.0;
     if (this.fxGlitchAge >= 0.0) {
       this.fxGlitchAge += rawDt;
-      if (this.fxGlitchAge < 0.3) fxGlitch = this.fxGlitchAmp * Math.pow(1.0 - this.fxGlitchAge / 0.3, 1.6);
+      if (this.fxGlitchAge < 0.3)
+        fxGlitch = this.fxGlitchAmp * Math.pow(1.0 - this.fxGlitchAge / 0.3, 1.6);
       else this.fxGlitchAge = -1.0;
     }
 
@@ -1235,7 +1337,10 @@ export class FramekindEyeEngine {
     } else {
       this.holdElapsed += dt;
       let holdSpeed = this.holdDot === 6 ? 110.0 : this.holdDot === 8 ? 95.0 : 140.0;
-      if ((this.holdDot === 1 || this.holdDot === 2 || this.holdDot === 3) && this.holdElapsed < 0.75) {
+      if (
+        (this.holdDot === 1 || this.holdDot === 2 || this.holdDot === 3) &&
+        this.holdElapsed < 0.75
+      ) {
         holdSpeed = mix(540.0, 155.0, easeInOutCubic(this.holdElapsed / 0.75));
       }
       this.holdRot += holdSpeed * this.opts.spinSpeed * DEG * dt;
@@ -1245,12 +1350,14 @@ export class FramekindEyeEngine {
     const damp = 1.0 - Math.exp(-dt * 12.0);
     this.pointerYaw += (this.pointerTargetYaw - this.pointerYaw) * damp;
     this.pointerPitch += (this.pointerTargetPitch - this.pointerPitch) * damp;
-    this.pointerSquint += (this.pointerTargetSquint - this.pointerSquint) * (1.0 - Math.exp(-dt * 10.0));
+    this.pointerSquint +=
+      (this.pointerTargetSquint - this.pointerSquint) * (1.0 - Math.exp(-dt * 10.0));
 
     const pointerIdle = (nowMs - this.lastPointerMs) / 1000.0;
     const pointerActive = this.opts.cursorTracking && (this.isPointerDown || pointerIdle < 2.0);
     const targetBlend = pointerActive ? 1.0 : 0.0;
-    this.pointerBlend += (targetBlend - this.pointerBlend) * (1.0 - Math.exp(-dt * (pointerActive ? 12.0 : 3.5)));
+    this.pointerBlend +=
+      (targetBlend - this.pointerBlend) * (1.0 - Math.exp(-dt * (pointerActive ? 12.0 : 3.5)));
 
     st.yaw = mix(st.yaw, this.pointerYaw, this.pointerBlend);
     st.pitch = mix(st.pitch, this.pointerPitch, this.pointerBlend);

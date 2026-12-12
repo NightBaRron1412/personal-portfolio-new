@@ -149,7 +149,7 @@ export function ApCapabilities() {
 
   return (
     <div ref={root}>
-      <div className="hidden gap-16 lg:grid lg:grid-cols-12">
+      <div className={cn("hidden gap-16 lg:grid-cols-12", !dieOn && "lg:grid")}>
         {/* the stack: model on top, metal at the bottom */}
         <div className="col-span-5">
           <div className="sticky top-28">
@@ -259,11 +259,7 @@ export function ApCapabilities() {
       </div>
 
       {/* phones and tablets: the die stack, or a sticky trace that lights up layer by layer */}
-      {dieOn ? (
-        <div className="lg:hidden">
-          <DieStack layers={DIE_LAYERS} />
-        </div>
-      ) : null}
+      {dieOn ? <DieStack layers={DIE_LAYERS} /> : null}
       <div className={cn("lg:hidden", dieOn && "hidden")}>
         <div className="sticky top-0 z-20 -mx-4 border-b border-hairline bg-obsidian px-4 pt-[92px] pb-3 sm:-mx-6 sm:px-6">
           <div className="relative px-1.5">

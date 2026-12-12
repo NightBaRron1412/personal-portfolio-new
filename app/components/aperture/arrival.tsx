@@ -8,9 +8,9 @@ import { BloodMoon } from "./blood-moon";
 import { SkyCrows } from "./crows";
 
 /**
- * Where the dive lands. The pupil opens onto the sky, and the first thing in it
- * is a blood moon rising behind one statement, embers drifting up past it and
- * crows crossing it. The statement develops word by word with the scroll, so it
+ * Where the dive lands. The hero flies through the pupil, where the blood moon
+ * forms out of glyphs; it resolves here into the real moon behind one
+ * statement, with embers drifting up past it and crows crossing it. The statement develops word by word with the scroll, so it
  * reads at the reader's pace and cannot be skipped.
  */
 export function Arrival() {
@@ -32,34 +32,47 @@ export function Arrival() {
         defaults: { ease: "none" },
         scrollTrigger: { trigger: root.current, start: "top 85%", end: "bottom 75%", scrub: 0.6 },
       });
-      tl.fromTo(
+      // the moon arrives from the hero's dive (fixed, placed by the hero); here
+      // it only drifts up and sinks into the dark as the statement takes over
+      const drift = gsap.fromTo(
         moon.current,
-        { yPercent: 45, scale: 0.78, autoAlpha: 0.2 },
-        { yPercent: 0, scale: 1, autoAlpha: 1, duration: 0.7 },
-        0
+        { yPercent: 0, scale: 1, autoAlpha: 1 },
+        {
+          yPercent: -38,
+          scale: 0.82,
+          autoAlpha: 0,
+          ease: "none",
+          scrollTrigger: { trigger: root.current, start: "top 20%", end: "bottom top", scrub: 0.4 },
+        }
+      );
+      tl.fromTo(
+        words[0]?.words ?? [],
+        { autoAlpha: 0.08, yPercent: 40, filter: "blur(8px)" },
+        {
+          autoAlpha: 1,
+          yPercent: 0,
+          filter: "blur(0px)",
+          duration: 0.3,
+          stagger: 0.06,
+          ease: "power2.out",
+        },
+        0.12
       )
-        .fromTo(
-          words[0]?.words ?? [],
-          { autoAlpha: 0.08, yPercent: 40, filter: "blur(8px)" },
-          {
-            autoAlpha: 1,
-            yPercent: 0,
-            filter: "blur(0px)",
-            duration: 0.3,
-            stagger: 0.06,
-            ease: "power2.out",
-          },
-          0.12
-        )
         .fromTo(
           words[1]?.words ?? [],
           { autoAlpha: 0.08, filter: "blur(6px)" },
           { autoAlpha: 1, filter: "blur(0px)", duration: 0.2, stagger: 0.025 },
           0.42
         )
-        .fromTo(sign.current, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.15 }, 0.75)
-        .to(moon.current, { yPercent: -12, duration: 0.3 }, 0.7);
+        .fromTo(
+          sign.current,
+          { autoAlpha: 0, y: 14 },
+          { autoAlpha: 1, y: 0, duration: 0.15 },
+          0.75
+        );
       return () => {
+        drift.scrollTrigger?.kill();
+        drift.kill();
         tl.scrollTrigger?.kill();
         tl.kill();
         words.forEach((w) => w.revert());
@@ -138,18 +151,37 @@ export function Arrival() {
       aria-label="Introduction"
       className="relative mx-[calc(50%-50vw)] grid min-h-[115svh] place-items-center overflow-hidden px-5 py-24 text-center"
     >
+      {/* the moon the dive resolves into: fixed where the hero's glyph moon was */}
+      {hydrated && motionEnabled ? (
+        <div
+          aria-hidden
+          className="pointer-events-none fixed -translate-x-1/2 -translate-y-1/2"
+          style={{
+            left: "var(--ap-moon-x, 50vw)",
+            top: "var(--ap-moon-y, 48vh)",
+            width: "var(--ap-moon-d, 80vw)",
+            height: "var(--ap-moon-d, 80vw)",
+            opacity: "var(--ap-moon-o, 0)",
+          }}
+        >
+          <div ref={moon} className="absolute inset-0">
+            <BloodMoon className="absolute inset-0" />
+          </div>
+        </div>
+      ) : null}
       {/* the sky layers fade out at both edges, so the section has no seams */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_62%,transparent)]"
       >
-        <div
-          ref={moon}
-          aria-hidden
-          className="pointer-events-none absolute top-1/2 left-1/2 size-[min(120vw,820px)] -translate-x-1/2 -translate-y-[58%]"
-        >
-          <BloodMoon className="absolute inset-0 opacity-80" />
-        </div>
+        {hydrated && motionEnabled ? null : (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 left-1/2 size-[min(120vw,820px)] -translate-x-1/2 -translate-y-[58%]"
+          >
+            <BloodMoon className="absolute inset-0 opacity-80" />
+          </div>
+        )}
         <div aria-hidden className="ap-mist ap-mist-a opacity-40" />
         <canvas
           ref={embers}

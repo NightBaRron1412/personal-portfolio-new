@@ -46,6 +46,11 @@ export function ArchiveTunnel() {
       // a filter change rebuilds the tunnel: cut back to its mouth, like a new shot
       if (rewind.current) {
         rewind.current = false;
+        gsap.fromTo(
+          el.querySelector("[data-cut]"),
+          { autoAlpha: 1, scaleX: 0.2 },
+          { autoAlpha: 0, scaleX: 1.6, duration: 0.55, ease: "power2.out" }
+        );
         window.scrollTo({
           top: el.getBoundingClientRect().top + window.scrollY,
           behavior: "instant",
@@ -147,30 +152,17 @@ export function ArchiveTunnel() {
       </p>
       <div
         ref={pin}
-        className="relative -mx-4 mt-4 sm:-mx-6"
+        className="relative -mx-4 mt-4 sm:-mx-6 lg:mx-[calc(50%-50vw)]"
         style={{ height: `${(n + 1) * 75}svh` }}
       >
         <div className="sticky top-0 h-svh overflow-hidden">
           <div aria-hidden className="ap-die-sky" />
-          <div className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6">
+          <div className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6 lg:inset-x-[max(2.5rem,calc(50vw-36rem))] lg:top-[120px] lg:text-[12.5px]">
             <span data-thud className="text-ember-text">
               01 / {pad(n)}
             </span>
             <span>archive{tag !== "All" ? ` · ${tag.toLowerCase()}` : ""}</span>
           </div>
-          <ol className="absolute top-1/2 right-2 z-20 grid -translate-y-1/2 sm:right-4">
-            {list.map((p, i) => (
-              <li key={p.title}>
-                <button
-                  type="button"
-                  data-tick
-                  onClick={() => jumpTo.current(i)}
-                  aria-label={`Project ${i + 1}: ${p.title}`}
-                  className="ap-tun-tick"
-                />
-              </li>
-            ))}
-          </ol>
           <div className="ap-tun">
             {/* the corridor: four rails run from the corners to the vanishing point */}
             <svg
@@ -227,13 +219,13 @@ export function ArchiveTunnel() {
               <article key={p.title} data-tcard className="ap-tun-card">
                 <i aria-hidden data-tscan className="ap-tun-scan" />
                 <p className="font-mono text-[12px] text-ink-faint">{p.category}</p>
-                <h4 className="mt-1.5 font-headline text-[26px] leading-[1.05] font-extrabold tracking-[-0.02em] text-ink [font-stretch:112%]">
+                <h4 className="mt-1.5 font-headline text-[26px] lg:mt-2 lg:text-[40px] leading-[1.05] font-extrabold tracking-[-0.02em] text-ink [font-stretch:112%]">
                   {p.title}
                 </h4>
-                <p className="mt-2 line-clamp-3 font-body text-[14.5px] leading-relaxed text-ink-muted">
+                <p className="mt-2 line-clamp-3 font-body text-[14.5px] leading-relaxed text-ink-muted lg:mt-4 lg:line-clamp-4 lg:text-[17px]">
                   {p.description}
                 </p>
-                <p className="mt-3 font-mono text-[11.5px] leading-relaxed text-ember-text">
+                <p className="mt-3 font-mono text-[11.5px] leading-relaxed text-ember-text lg:mt-5 lg:text-[13px]">
                   {p.tech.join(" · ")}
                 </p>
                 {p.repo || p.demo ? (
@@ -263,29 +255,46 @@ export function ArchiveTunnel() {
               </article>
             ))}
           </div>
-          <div
-            role="group"
-            aria-label="Filter projects"
-            data-ready={ready ? "true" : undefined}
-            className="absolute inset-x-0 bottom-[calc(16px+env(safe-area-inset-bottom))] z-20 flex gap-1.5 overflow-x-auto px-4 pr-20 [scrollbar-width:none] sm:px-6 sm:pr-20"
-          >
-            {archiveTags.map((t) => (
-              <button
-                key={t}
-                type="button"
-                aria-pressed={tag === t}
-                onClick={() => choose(t)}
-                className={cn(
-                  "min-h-10 flex-none rounded-pill border px-3.5 font-body text-[13px] font-semibold transition-colors duration-300",
-                  tag === t
-                    ? "border-ember bg-ember text-white"
-                    : "border-hairline bg-obsidian/80 text-ink-muted"
-                )}
-              >
-                {t}
-              </button>
-            ))}
+          <div className="absolute inset-x-4 top-[118px] z-20 sm:inset-x-6 lg:inset-x-0 lg:top-[150px] lg:flex lg:justify-center">
+            <div
+              role="group"
+              aria-label="Filter projects"
+              data-ready={ready ? "true" : undefined}
+              className="flex rounded-pill border border-hairline bg-obsidian/75 p-1 backdrop-blur-md lg:w-[460px]"
+            >
+              {archiveTags.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  aria-pressed={tag === t}
+                  onClick={() => choose(t)}
+                  className={cn(
+                    "min-h-9 flex-1 rounded-pill px-1 font-body text-[13px] font-semibold transition-[background-color,color,box-shadow] duration-300 ease-spring",
+                    tag === t
+                      ? "bg-ember text-white shadow-[0_0_18px_rgba(240,40,60,0.45)]"
+                      : "text-ink-muted hover:text-ink"
+                  )}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
           </div>
+          <ol className="absolute inset-x-0 bottom-[calc(20px+env(safe-area-inset-bottom))] z-20 flex justify-center gap-0.5">
+            {list.map((p, i) => (
+              <li key={p.title}>
+                <button
+                  type="button"
+                  data-tick
+                  onClick={() => jumpTo.current(i)}
+                  aria-label={`Project ${i + 1}: ${p.title}`}
+                  className="ap-tun-tick"
+                />
+              </li>
+            ))}
+          </ol>
+          {/* the cut when the filter rebuilds the tunnel */}
+          <i aria-hidden data-cut className="ap-tun-cut" />
         </div>
       </div>
     </div>

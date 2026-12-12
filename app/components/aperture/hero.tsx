@@ -27,11 +27,8 @@ export function ApertureHero() {
   const scene = useRef<HTMLDivElement>(null);
   const name = useRef<HTMLHeadingElement>(null);
   const bars = useRef<HTMLDivElement>(null);
-  const flash = useRef<HTMLDivElement>(null);
   const runway = useRef<HTMLDivElement>(null);
   const copy = useRef<HTMLDivElement>(null);
-  const veil = useRef<HTMLDivElement>(null);
-  const rings = useRef<HTMLDivElement>(null);
   const cue = useRef<HTMLDivElement>(null);
   const crows = useRef<CrowsApi>(null);
   const engine = useRef<FramekindEyeEngine | null>(null);
@@ -65,10 +62,11 @@ export function ApertureHero() {
 
   // Scroll dive, shot by shot: letterbox bars close in, the name breaks apart
   // letter by letter, the eye pushes in and spins up, glitches as the genjutsu
-  // is cast, then a crimson flash and the pupil opens onto the sky the page
-  // lives on. The pin adds no spacing; a short runway after the hero lets the
-  // dive play full screen before the page rises over the melting sky, and the
-  // hero fades out entirely, so no edge is left to scroll past.
+  // is cast, then the camera flies through the pupil, where the blood moon
+  // forms out of glyphs and resolves into the real moon (drawn by Arrival from
+  // the --ap-moon-* variables set here). The pin adds no spacing; a short
+  // runway lets the dive play full screen before the page rises, and the hero
+  // fades out entirely, so no edge is left to scroll past.
   useMotionGSAP(
     ({ reduced: r }) => {
       if (r || !section.current) return;
@@ -87,6 +85,31 @@ export function ApertureHero() {
         ? Array.from(copy.current.children).filter((c) => c !== name.current)
         : [];
       gsap.set(runway.current, { height: "40svh" });
+      const dive = { k: 0, m: 0, h: 0 };
+      let moonLoaded = false;
+      const root = document.documentElement;
+      const fly = () => {
+        const eng = engine.current;
+        const st = stage.current;
+        if (eng && !moonLoaded) {
+          moonLoaded = true;
+          eng.loadMoon("/images/blood-moon.webp");
+        }
+        if (!st) return;
+        // where the moon sits on screen: the canvas center, at a size that fits
+        const r = st.getBoundingClientRect();
+        const cssScale = r.width / Math.max(1, st.offsetWidth);
+        const landscape = st.offsetWidth > st.offsetHeight;
+        const relPx = (landscape ? st.offsetHeight / 2.55 : st.offsetWidth / 2) * cssScale;
+        const d = Math.min(window.innerWidth * 0.95, window.innerHeight * 0.74);
+        const size = d / 2 / relPx;
+        eng?.setZoom(Math.exp(Math.log(40) * dive.k));
+        eng?.setMoon(dive.m, size * (0.55 + 0.45 * dive.m));
+        root.style.setProperty("--ap-moon-x", `${(r.left + r.width / 2).toFixed(1)}px`);
+        root.style.setProperty("--ap-moon-y", `${(r.top + r.height / 2).toFixed(1)}px`);
+        root.style.setProperty("--ap-moon-d", `${d.toFixed(1)}px`);
+        root.style.setProperty("--ap-moon-o", dive.h.toFixed(3));
+      };
       const tl = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
@@ -111,7 +134,7 @@ export function ApertureHero() {
               engine.current?.glitch();
             }
             if (p < 0.1) cast = false;
-            setWorld(p > 0.32);
+            setWorld(p > 0.55);
           },
         },
       });
@@ -152,31 +175,23 @@ export function ApertureHero() {
           },
           0
         )
-        .to(stage.current, { scale: 3, duration: 0.36, ease: "power3.in" }, 0.14)
-        // the cast: a crimson flash, and the pupil opens onto the sky
-        .fromTo(flash.current, { autoAlpha: 0 }, { autoAlpha: 0.75, duration: 0.03 }, 0.3)
-        .to(flash.current, { autoAlpha: 0, duration: 0.14, ease: "power2.out" }, 0.33)
-        .set(veil.current, { autoAlpha: 1 }, 0.3)
-        .fromTo(
-          veil.current,
-          { "--ap-open": "0%" },
-          { "--ap-open": "90%", duration: 0.3, ease: "power2.in" },
-          0.3
-        )
-        .fromTo(
-          rings.current?.children ?? [],
-          { scale: 0.05, autoAlpha: 0.9 },
-          { scale: 3.2, autoAlpha: 0, duration: 0.36, stagger: 0.07, ease: "power1.out" },
-          0.31
-        )
-        // the eye is fully covered now: drop it, open the frame, melt into the fixed sky
-        .set(scene.current, { autoAlpha: 0 }, 0.6)
+        // the fall: the camera flies into the pupil (the glyphs keep their size,
+        // the eye grows under them), and in the pupil's dark the blood moon forms
+        // out of glyphs, then resolves into the real moon the page lands on
+        .to(dive, { k: 1, duration: 0.42, ease: "power2.in", onUpdate: fly }, 0.08)
+        // the sky's own moon sets, so only one moon is ever on screen
+        .to(section.current?.querySelector(".ap-moon") ?? [], { autoAlpha: 0, duration: 0.12 }, 0.2)
+        .to(dive, { m: 1, duration: 0.22, ease: "power1.inOut", onUpdate: fly }, 0.34)
+        .to(dive, { h: 1, duration: 0.1, ease: "power1.inOut", onUpdate: fly }, 0.56)
+        .to(scene.current, { autoAlpha: 0, duration: 0.12 }, 0.6)
         .to(bars.current?.children ?? [], { scaleY: 0, duration: 0.2, ease: "power2.inOut" }, 0.62)
-        .to(veil.current, { autoAlpha: 0, duration: 0.26 }, 0.62)
         .set({}, {}, 1);
       return () => {
         setWorld(false);
         engine.current?.setSpinSpeed(1);
+        engine.current?.setZoom(1);
+        engine.current?.setMoon(0);
+        root.style.setProperty("--ap-moon-o", "0");
         tl.scrollTrigger?.kill();
         tl.kill();
         split?.revert();
@@ -303,24 +318,6 @@ export function ApertureHero() {
         <div ref={bars} aria-hidden className="pointer-events-none absolute inset-0 z-40">
           <span className="absolute inset-x-0 top-0 h-[11svh] origin-top scale-y-0 bg-black" />
           <span className="absolute inset-x-0 bottom-0 h-[11svh] origin-bottom scale-y-0 bg-black" />
-        </div>
-        <div
-          ref={flash}
-          aria-hidden
-          className="pointer-events-none invisible absolute inset-0 z-[35] bg-[radial-gradient(60%_50%_at_50%_48%,rgba(255,60,80,0.9),rgba(160,8,28,0.6)_55%,transparent_100%)] mix-blend-screen"
-        />
-        <div
-          ref={veil}
-          aria-hidden
-          className="ap-genjutsu pointer-events-none invisible absolute inset-0 z-30 overflow-hidden"
-        >
-          <div className="ap-genjutsu-sky" />
-          <div className="ap-genjutsu-core" />
-          <div ref={rings}>
-            <span className="ap-genjutsu-ring" />
-            <span className="ap-genjutsu-ring" />
-            <span className="ap-genjutsu-ring" />
-          </div>
         </div>
       </section>
       {/* the dive's runway: room for it to play before the page rises (sized only while the dive runs) */}

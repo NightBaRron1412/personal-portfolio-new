@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { cn } from "@/lib/utils";
 import { useMotionGSAP } from "../ds/use-motion";
 
 export type DieLayer = {
@@ -164,9 +165,12 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
           let op = 1 - drop;
           const lift = i === k ? ss(0, 0.2, t) * (1 - ss(0.86, 1, t)) * (1 - outro) : 0;
           z += lift * px * (0.3 - k * 0.03);
-          if (i > k && intro >= 1) {
-            op = 0.14 + 0.86 * outro;
-            z += px * 0.12 * (1 - outro);
+          // the dies above the one being read dim and part, easing in after the
+          // stack has assembled (a hard switch here made the stack jump)
+          if (i > k) {
+            const part = ss(0.1, 0.17, p) * (1 - outro);
+            op *= 1 - 0.86 * part;
+            z += px * 0.12 * part;
           }
           if (i === k) activeZ = z;
           pl.style.transform = `translateZ(${z.toFixed(1)}px)`;
@@ -250,16 +254,20 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
   };
 
   return (
-    <div ref={root} className="relative -mx-4 sm:-mx-6" style={{ height: `${n * 85 + 70}svh` }}>
+    <div
+      ref={root}
+      className="relative -mx-4 sm:-mx-6 lg:mx-0"
+      style={{ height: `${n * 85 + 70}svh` }}
+    >
       <div className="sticky top-0 h-svh overflow-hidden">
         <div aria-hidden className="ap-die-sky" />
-        <div className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6">
+        <div className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6 lg:inset-x-0 lg:top-[120px] lg:text-[12.5px]">
           <span data-hud className="text-ember-text">
             L1 / {pad(n)} · {layers[0].short.toUpperCase()}
           </span>
           <span>silicon to model</span>
         </div>
-        <ol className="absolute top-[124px] right-2 z-10 grid sm:right-4">
+        <ol className="absolute top-[124px] right-2 z-10 grid sm:right-4 lg:top-1/2 lg:right-0 lg:-translate-y-1/2 lg:gap-1">
           {layers
             .map((l, i) => ({ l, i }))
             .reverse()
@@ -273,6 +281,7 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
                   className="ap-die-rung"
                 >
                   L{i + 1}
+                  <span className="hidden lg:inline"> · {l.short}</span>
                 </button>
               </li>
             ))}
@@ -313,7 +322,7 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
         </div>
         <span aria-hidden data-lead className="ap-die-lead" />
 
-        <div className="absolute inset-x-4 top-[60%] z-10 grid sm:inset-x-6">
+        <div className="absolute inset-x-4 top-[60%] z-10 grid sm:inset-x-6 lg:top-1/2 lg:right-[120px] lg:left-[54%] lg:-translate-y-1/2">
           {layers.map((l, i) => (
             <div
               key={l.group}
@@ -330,28 +339,31 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
                   {pad(i + 1)} / {pad(n)}
                 </span>
               </p>
-              <h3 className="mt-1.5 overflow-hidden font-headline text-[clamp(1.7rem,7.4vw,2.5rem)] leading-[1.04] font-extrabold tracking-[-0.025em] text-ink [font-stretch:112%]">
+              <h3 className="mt-1.5 overflow-hidden font-headline text-[clamp(1.7rem,7.4vw,2.5rem)] lg:mt-3 lg:text-[clamp(2.4rem,3.6vw,3.4rem)] leading-[1.04] font-extrabold tracking-[-0.025em] text-ink [font-stretch:112%]">
                 <span data-head className="block">
                   {l.group}
                 </span>
               </h3>
-              <ul className="mt-3 flex flex-wrap gap-1.5">
+              <ul className="mt-3 flex flex-wrap gap-1.5 lg:mt-5">
                 {l.tools.map((s) => (
                   <li
                     key={s}
                     data-chip
-                    className="rounded-md border border-ember-line bg-ember-soft px-2 py-0.5 font-mono text-[12px] text-ink"
+                    className="rounded-md border border-ember-line bg-ember-soft px-2 py-0.5 font-mono text-[12px] text-ink lg:px-2.5 lg:py-1 lg:text-[13px]"
                   >
                     {s}
                   </li>
                 ))}
               </ul>
-              <ul className="mt-3 space-y-1.5">
-                {l.proof.slice(0, 2).map((p) => (
+              <ul className="mt-3 space-y-1.5 lg:mt-6 lg:space-y-2.5">
+                {l.proof.map((p, j) => (
                   <li
                     key={p.at + p.what}
                     data-proof
-                    className="grid grid-cols-[minmax(0,6.5rem)_minmax(0,1fr)] gap-3 font-body text-[14px] leading-snug"
+                    className={cn(
+                      "grid-cols-[minmax(0,6.5rem)_minmax(0,1fr)] gap-3 font-body text-[14px] leading-snug lg:grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)] lg:gap-4 lg:text-[15.5px]",
+                      j < 2 ? "grid" : "hidden lg:grid"
+                    )}
                   >
                     <span className="font-semibold text-ink">{p.at}</span>
                     <span className="text-ink-muted">{p.what}</span>
@@ -364,9 +376,9 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
 
         <div
           data-final
-          className="pointer-events-none absolute inset-x-4 top-[62%] z-10 text-center opacity-0"
+          className="pointer-events-none absolute inset-x-4 top-[62%] z-10 text-center opacity-0 lg:top-1/2 lg:right-[120px] lg:left-[54%] lg:-translate-y-1/2 lg:text-left"
         >
-          <p className="font-headline text-[clamp(2rem,9vw,3rem)] leading-none font-extrabold tracking-[-0.03em] text-ink [font-stretch:112%]">
+          <p className="font-headline text-[clamp(2rem,9vw,3rem)] lg:text-[clamp(3rem,5vw,4.5rem)] leading-none font-extrabold tracking-[-0.03em] text-ink [font-stretch:112%]">
             Silicon to model.
           </p>
           <p className="mt-3 font-mono text-[12px] text-ink-muted">From GPU drivers to LLMs</p>
