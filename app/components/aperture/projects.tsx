@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Github } from "lucide-react";
 import { archive, archiveTags, caseStudies, type CaseStudy } from "@/lib/work";
-import { Flip, gsap } from "@/lib/gsap";
+import { Flip, ScrollTrigger, gsap } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 import { PillLink } from "../ds/pill-link";
 import { useMotionGSAP } from "../ds/use-motion";
@@ -288,14 +288,33 @@ function Archive() {
       duration: 0.75,
       ease: "spring",
       stagger: 0.025,
-      onEnter: (els) =>
-        gsap.fromTo(
+      onEnter: (els) => {
+        // shown again by the filter: show them whole; the refresh at the end
+        // hands any that are below the fold back to their scroll scan
+        gsap.set(
+          els.map((el) => el.querySelector("article")),
+          { clipPath: "inset(0% 0% 0% 0%)" }
+        );
+        return gsap.fromTo(
           els,
           { opacity: 0, y: 26, scale: 0.96 },
           { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: "spring", stagger: 0.06, delay: 0.12 }
-        ),
-      onComplete: release,
+        );
+      },
+      onComplete: () => {
+        release();
+        // cards that were hidden had no size: re-measure their scan-in triggers
+        ScrollTrigger.refresh();
+      },
     });
+    // a crimson scan line sweeps the grid as it re-forms
+    if (sweep.current) {
+      gsap.fromTo(
+        sweep.current,
+        { top: "0%", autoAlpha: 1 },
+        { top: "100%", autoAlpha: 0, duration: 0.9, ease: "power2.inOut" }
+      );
+    }
     // Flip may have nothing to move; never leave the buttons locked
     const safety = gsap.delayedCall(1.4, release);
     function release() {
@@ -308,8 +327,43 @@ function Archive() {
     }
   }, [tag]);
 
+  // Each card scans in as it reaches the screen: a crimson line draws down it
+  // and the card is revealed behind the line, tied to the scroll.
+  const root = useRef<HTMLDivElement>(null);
+  const sweep = useRef<HTMLSpanElement>(null);
+  useMotionGSAP(
+    ({ reduced: r }) => {
+      if (r || !grid.current) return;
+      const items = Array.from(grid.current.querySelectorAll<HTMLElement>("[data-card]"));
+      const tls = items.map((li) => {
+        const card = li.querySelector("article");
+        const line = li.querySelector("[data-scanline]");
+        return gsap
+          .timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: { trigger: li, start: "top 96%", end: "top 62%", scrub: 0.4 },
+          })
+          .fromTo(
+            card,
+            { clipPath: "inset(0% 0% 100% 0%)" },
+            { clipPath: "inset(0% 0% 0% 0%)", duration: 1 },
+            0
+          )
+          .fromTo(card?.children ?? [], { y: 18 }, { y: 0, duration: 1, stagger: 0.05 }, 0)
+          .fromTo(line, { top: "0%", autoAlpha: 1 }, { top: "100%", duration: 1 }, 0)
+          .to(line, { autoAlpha: 0, duration: 0.15 }, 0.95);
+      });
+      return () =>
+        tls.forEach((t) => {
+          t.scrollTrigger?.kill();
+          t.kill();
+        });
+    },
+    { scope: root }
+  );
+
   return (
-    <div>
+    <div ref={root}>
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <h3 className="font-headline text-[clamp(1.6rem,2.6vw,2.2rem)] leading-tight font-bold tracking-[-0.02em] text-ink">
@@ -346,7 +400,12 @@ function Archive() {
 
       {/* one reveal for the whole grid: per-card reveals left cards that were
           filtered out unrevealed, so they popped in late when shown again */}
-      <Reveal className="mt-10">
+      <Reveal className="relative mt-10">
+        <span
+          ref={sweep}
+          aria-hidden
+          className="pointer-events-none invisible absolute inset-x-0 z-10 h-px bg-ember shadow-[0_0_14px_rgba(240,40,60,0.9)]"
+        />
         <ul ref={grid} className="grid content-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {archive.map((p) => (
             <li
@@ -354,8 +413,13 @@ function Archive() {
               data-card
               data-tag={p.tag}
               data-flip-id={p.title}
-              className={cn(tag !== "All" && p.tag !== tag && "hidden")}
+              className={cn("relative", tag !== "All" && p.tag !== tag && "hidden")}
             >
+              <span
+                data-scanline
+                aria-hidden
+                className="pointer-events-none invisible absolute inset-x-0 z-10 h-px bg-ember shadow-[0_0_12px_rgba(240,40,60,0.9)]"
+              />
               <article className="flex h-full flex-col rounded-core border border-hairline bg-core p-6 transition-colors duration-300 hover:border-hairline-strong">
                 <p className="font-mono text-[12px] text-ink-faint">{p.category}</p>
                 <h4 className="mt-2 font-headline text-[21px] leading-tight font-bold tracking-[-0.015em] text-ink">

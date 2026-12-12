@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { gsap } from "@/lib/gsap";
+import { ScrollTrigger, gsap } from "@/lib/gsap";
 import { useMotionPreference } from "../../motion-provider";
 import { cn } from "@/lib/utils";
 
@@ -127,7 +127,7 @@ const POINTS = 48912;
 /**
  * The About portrait as a depth scan (WebGL). The plain <img> underneath is
  * what screen readers, reduced motion, no-JS and no-WebGL visitors get. The
- * reveal only runs while the frame is on screen, so it cannot be scrolled past.
+ * reveal is driven by the scroll (and holds the frame on phones), so it cannot be scrolled past.
  */
 export function ScanPortrait({
   src,
@@ -216,7 +216,13 @@ export function ScanPortrait({
       if (!status.current || !points.current || !zread.current) return;
       const p = state.prog;
       status.current.textContent =
-        p <= 0 ? "STANDBY" : p < 1 ? `SCANNING ${String(Math.round(p * 100)).padStart(3, "0")}%` : over ? "X-RAY" : "LOCKED";
+        p <= 0
+          ? "STANDBY"
+          : p < 1
+            ? `SCANNING ${String(Math.round(p * 100)).padStart(3, "0")}%`
+            : over
+              ? "X-RAY"
+              : "LOCKED";
       points.current.textContent = Math.round(p * POINTS).toLocaleString("en-US");
       if (depthPx && (over || now - lastMove < 1500)) {
         const ix = Math.min(89, Math.max(0, Math.round(state.mx * 89)));
@@ -307,15 +313,65 @@ export function ScanPortrait({
     });
     io.observe(el);
 
-    const reveal = gsap.to(state, { prog: 1, duration: 5, ease: "power1.inOut", paused: true });
-    const seen = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) reveal.delay(reveal.progress() === 0 ? 0.25 : 0).play();
-        else if (reveal.progress() < 1) reveal.pause();
-      },
-      { threshold: 0.5 }
-    );
-    seen.observe(el);
+    // The scan is driven by the scroll, so it cannot be scrolled past: the
+    // points gather as the frame comes in, then on phones the frame holds in
+    // place while the scan line sweeps it, and lets go once the photo resolves.
+    // Wide screens have room to see it whole, so the sweep runs as it passes.
+    const frame = (el.closest("figure") as HTMLElement | null) ?? el;
+    const GATHER = 0.16;
+    const mm = gsap.matchMedia();
+    const scrubs = (pin: boolean) => {
+      const holdAt = () =>
+        pin && frame.offsetHeight < window.innerHeight - 120
+          ? "center 52%"
+          : pin
+            ? "top 84px"
+            : "top 70%";
+      const gather = gsap.fromTo(
+        state,
+        { prog: 0 },
+        {
+          prog: GATHER,
+          ease: "none",
+          scrollTrigger: {
+            trigger: frame,
+            start: "top bottom",
+            end: holdAt,
+            scrub: 0.4,
+            invalidateOnRefresh: true,
+            refreshPriority: 1,
+          },
+        }
+      );
+      const sweep = gsap.fromTo(
+        state,
+        { prog: GATHER },
+        {
+          prog: 1,
+          ease: "none",
+          immediateRender: false,
+          scrollTrigger: {
+            trigger: frame,
+            start: holdAt,
+            end: () => (pin ? `+=${Math.round(window.innerHeight * 0.9)}` : "bottom 30%"),
+            pin,
+            scrub: 0.5,
+            invalidateOnRefresh: true,
+            // created after sections below it, so it must measure first
+            refreshPriority: 1,
+          },
+        }
+      );
+      return () => {
+        gather.scrollTrigger?.kill();
+        gather.kill();
+        sweep.scrollTrigger?.kill(true);
+        sweep.kill();
+      };
+    };
+    mm.add("(max-width: 1023px)", () => scrubs(true));
+    mm.add("(min-width: 1024px)", () => scrubs(false));
+    ScrollTrigger.refresh();
 
     const move = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
@@ -340,8 +396,7 @@ export function ScanPortrait({
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
-      seen.disconnect();
-      reveal.kill();
+      mm.revert();
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerleave", leave);
     };
@@ -374,7 +429,10 @@ export function ScanPortrait({
         </p>
         <p className="absolute right-5 bottom-5 text-right">
           <span ref={points}>0</span> PTS
-          <br />Z <span ref={zread} className="text-ember-text">0.000</span>
+          <br />Z{" "}
+          <span ref={zread} className="text-ember-text">
+            0.000
+          </span>
         </p>
       </div>
     </div>
