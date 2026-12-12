@@ -281,7 +281,7 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
       className="relative -mx-4 sm:-mx-6 lg:mx-0"
       style={{ height: `${n * 85 + 70}svh` }}
     >
-      <div className="sticky top-0 h-svh overflow-hidden">
+      <div className="sticky top-0 h-svh overflow-hidden ap-stage-fade">
         <div aria-hidden className="ap-die-sky" />
         <div className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6 lg:inset-x-0 lg:top-[120px] lg:text-[12.5px]">
           <span data-hud className="text-ember-text">

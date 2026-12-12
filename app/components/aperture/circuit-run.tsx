@@ -4,6 +4,7 @@ import { memo, useRef, useState } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { profile } from "@/data/profile";
 import { Logo } from "../logo";
+import { MARKS } from "./marks";
 import { useMotionGSAP } from "../ds/use-motion";
 
 const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -23,7 +24,35 @@ const SHORT: Record<string, string> = {
   "Mansoura Robotics Club": "MRC",
 };
 
-type Role = (typeof profile.experience)[number] & { start: number; sh: string; since: string };
+type ChipMark = { src: string; ar: number; wide: boolean };
+type Role = (typeof profile.experience)[number] & {
+  start: number;
+  sh: string;
+  since: string;
+  mark: ChipMark | null;
+};
+
+const markFor = (logo: string): ChipMark | null => {
+  const m = MARKS[logo];
+  return m ? { ...m, wide: m.ar > 2.2 } : null;
+};
+
+/** A company mark etched into the lid: a keyed-out alpha mask lit by the chip's --on. */
+function Mark({ m, h }: { m: ChipMark; h: number }) {
+  const w = Math.min(m.ar * h, 210);
+  return (
+    <span className="ap-cr-mk" aria-hidden>
+      <span
+        style={{
+          width: `${w}px`,
+          height: `${w / m.ar}px`,
+          WebkitMaskImage: `url(${m.src})`,
+          maskImage: `url(${m.src})`,
+        }}
+      />
+    </span>
+  );
+}
 
 /** Roles oldest first, with a sortable start and a short chip label. */
 const ROLES: Role[] = profile.experience
@@ -36,6 +65,7 @@ const ROLES: Role[] = profile.experience
       start: y + mi / 12,
       since: `${MONTHS[mi]} ${y}`,
       sh: SHORT[e.company] ?? e.company.split(" ")[0].toUpperCase(),
+      mark: markFor(e.logo),
     };
   })
   .sort((a, b) => a.start - b.start);
@@ -254,14 +284,21 @@ const Board = memo(function Board() {
           <div className="ap-cr-face ap-cr-fw" />
           <div className="ap-cr-lid">
             <u />
-            <span className="ap-cr-logo">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={encodeURI(ROLES[k].logo)} alt="" loading="lazy" decoding="async" />
-            </span>
-            <span className="ap-cr-txt">
-              <b>{ROLES[k].sh}</b>
-              <i>{ROLES[k].since}</i>
-            </span>
+            {ROLES[k].mark?.wide ? (
+              // a wordmark is the label: etch it alone, date under it
+              <span className="ap-cr-txt ap-cr-txt-c">
+                <Mark m={ROLES[k].mark} h={46} />
+                <i>{ROLES[k].since}</i>
+              </span>
+            ) : (
+              <>
+                {ROLES[k].mark && <Mark m={ROLES[k].mark} h={70} />}
+                <span className="ap-cr-txt">
+                  <b>{ROLES[k].sh}</b>
+                  <i>{ROLES[k].since}</i>
+                </span>
+              </>
+            )}
             <s />
           </div>
         </div>
@@ -406,7 +443,7 @@ export function CircuitRun() {
             </li>
           ))}
       </ol>
-      <div data-stage aria-hidden className="sticky top-0 h-svh overflow-hidden">
+      <div data-stage aria-hidden className="sticky top-0 h-svh overflow-hidden ap-stage-fade">
         <div className="ap-cr-sky" />
         <div className="absolute inset-0 overflow-hidden">
           <div data-board className="ap-cr-board" style={{ width: BW, height: BH }}>
@@ -428,7 +465,19 @@ export function CircuitRun() {
                 <span className="text-ember-text">{act === N - 1 ? "live" : "powered"}</span>
               </div>
               <div className="mt-2 flex items-center gap-3">
-                <Logo src={r.logo} name={r.company} className="h-9 w-9 shrink-0" />
+                {r.mark ? (
+                  <span
+                    aria-hidden
+                    className="ap-cr-ro-mk"
+                    style={{
+                      width: `${Math.min(r.mark.ar * 30, 96)}px`,
+                      WebkitMaskImage: `url(${r.mark.src})`,
+                      maskImage: `url(${r.mark.src})`,
+                    }}
+                  />
+                ) : (
+                  <Logo src={r.logo} name={r.company} className="h-9 w-9 shrink-0" />
+                )}
                 <h3 className="ap-cr-co">{r.company}</h3>
               </div>
               <p className="mt-1.5 text-[15px] text-ink">{r.role}</p>

@@ -155,7 +155,7 @@ export function ArchiveTunnel() {
         className="relative -mx-4 mt-4 sm:-mx-6 lg:mx-[calc(50%-50vw)]"
         style={{ height: `${(n + 1) * 75}svh` }}
       >
-        <div className="sticky top-0 h-svh overflow-hidden">
+        <div className="sticky top-0 h-svh overflow-hidden ap-stage-fade">
           <div aria-hidden className="ap-die-sky" />
           <div className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6 lg:inset-x-[max(2.5rem,calc(50vw-36rem))] lg:top-[120px] lg:text-[12.5px]">
             <span data-thud className="text-ember-text">
