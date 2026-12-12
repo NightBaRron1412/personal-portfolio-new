@@ -43,9 +43,10 @@ export function ApAbout() {
         <div className="lg:col-span-7">
           <Reveal>
             <p className="max-w-[52ch] font-body text-[clamp(17px,1.6vw,20px)] leading-relaxed text-ink-muted">
-              Today: Linux GPU drivers for <span className="text-ink">ROCm</span> at AMD. Before:
-              deterministic solvers at Huawei, LLM research at Queen&apos;s, and years of embedded
-              work in cars and robots.
+              Today: Linux GPU drivers for <span className="text-ink">ROCm</span>
+              {
+                " at AMD. Before: deterministic solvers at Huawei, LLM research at Queen's, and years of embedded work in cars and robots."
+              }
             </p>
           </Reveal>
         </div>
