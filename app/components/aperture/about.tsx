@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 
 import { profile } from "@/data/profile";
-import { SplitHeading } from "../ds/split-heading";
 import { Reveal } from "../reveal";
 import { CountUp } from "../count-up";
 import { ScanPortrait } from "./scan-portrait";
@@ -11,34 +10,42 @@ import { ScanPortrait } from "./scan-portrait";
 type Fact = { value: ReactNode; label: string; note: string };
 
 const FACTS: Fact[] = [
-  { value: "1st", label: "Huawei ICT Competition", note: "Global final, Cloud Track · Shenzhen 2024" },
-  { value: <CountUp value={4.3} decimals={1} className="[font-family:inherit]" />, label: "MASc GPA, out of 4.3", note: "Queen's University" },
-  { value: <CountUp value={4000} suffix="+" className="[font-family:inherit]" />, label: "People reached", note: "Talks, workshops and communities" },
-  { value: <CountUp value={profile.experience.length} className="[font-family:inherit]" />, label: "Roles", note: "Systems, HPC, ML and embedded" },
+  {
+    value: "1st",
+    label: "Huawei ICT Competition",
+    note: "Global final, Cloud Track · Shenzhen 2024",
+  },
+  {
+    value: <CountUp value={4.3} decimals={1} className="[font-family:inherit]" />,
+    label: "MASc GPA, out of 4.3",
+    note: "Queen's University",
+  },
+  {
+    value: <CountUp value={4000} suffix="+" className="[font-family:inherit]" />,
+    label: "People reached",
+    note: "Talks, workshops and communities",
+  },
+  {
+    value: <CountUp value={profile.experience.length} className="[font-family:inherit]" />,
+    label: "Roles",
+    note: "Systems, HPC, ML and embedded",
+  },
 ];
 
 /**
- * About: "pupil to portrait". The hero's dive ends in the black pupil, so this
- * section opens on black: a large statement rising line by line, the story in
- * two paragraphs, and a portrait that resolves out of a depth scan.
+ * About: the story in brief and a portrait that resolves out of a depth scan.
+ * The statement it used to open with is now the Arrival the hero's dive lands on.
  */
 export function ApAbout() {
   return (
     <div className="space-y-16 sm:space-y-24">
       <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-7">
-          <SplitHeading
-            as="p"
-            by="lines"
-            className="font-headline text-[clamp(1.6rem,2.9vw,2.6rem)] leading-[1.1] font-semibold tracking-[-0.02em] text-ink"
-          >
-            Correctness, speed and hardware. I like problems where the answer has to be measured, not guessed.
-          </SplitHeading>
-
           <Reveal>
-            <p className="mt-8 max-w-[52ch] font-body text-[17px] leading-relaxed text-ink-muted">
-              Today: Linux GPU drivers for <span className="text-ink">ROCm</span>{" "}at AMD. Before: deterministic
-              solvers at Huawei, LLM research at Queen&apos;s, and years of embedded work in cars and robots.
+            <p className="max-w-[52ch] font-body text-[clamp(17px,1.6vw,20px)] leading-relaxed text-ink-muted">
+              Today: Linux GPU drivers for <span className="text-ink">ROCm</span> at AMD. Before:
+              deterministic solvers at Huawei, LLM research at Queen&apos;s, and years of embedded
+              work in cars and robots.
             </p>
           </Reveal>
         </div>

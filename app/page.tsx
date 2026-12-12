@@ -8,6 +8,7 @@ import { Hud } from "./components/aperture/hud";
 import { GenjutsuWorld } from "./components/aperture/genjutsu-world";
 import { SmoothScroll } from "./components/ds/smooth-scroll";
 import { WorkedAt } from "./components/worked-at";
+import { Arrival } from "./components/aperture/arrival";
 import { Section } from "./components/section";
 import { ApAbout } from "./components/aperture/about";
 import { ApCapabilities } from "./components/aperture/capabilities";
@@ -38,33 +39,19 @@ export default function HomePage() {
       <main id="content" className="relative z-10">
         <ApertureHero />
         <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <Arrival />
 
-          <WorkedAt />
-
-          <Section
-            id="about"
-            index="01"
-            title="About"
-            meta="profile"
-          >
+          <Section id="about" index="01" title="About" meta="profile">
             <ApAbout />
           </Section>
 
-          <Section
-            id="skills"
-            index="02"
-            title="Capabilities"
-            meta="stack"
-          >
+          <WorkedAt />
+
+          <Section id="skills" index="02" title="Capabilities" meta="stack">
             <ApCapabilities />
           </Section>
 
-          <Section
-            id="work"
-            index="03"
-            title="Projects"
-            meta="case studies + archive"
-          >
+          <Section id="work" index="03" title="Projects" meta="case studies + archive">
             <ApProjects />
           </Section>
 
