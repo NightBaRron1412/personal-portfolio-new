@@ -93,7 +93,7 @@ export function SpotifyWidget() {
   }, [data?.title]);
 
   if (!data) return unavailable ? (
-    <aside aria-label="Spotify status" className="spotify-widget fixed bottom-4 left-4 z-40 flex w-[230px] items-center gap-2.5 rounded-xl border border-border-subtle bg-bg-secondary p-3 shadow-soft">
+    <aside aria-label="Spotify status" className="spotify-widget fixed bottom-4 left-4 z-40 hidden w-[230px] sm:flex items-center gap-2.5 rounded-xl border border-border-subtle bg-bg-secondary p-3 shadow-soft">
       <Music className="h-5 w-5 shrink-0 text-accent" aria-hidden />
       <div><p className="text-xs font-medium text-text-primary">Spotify</p><p className="mt-0.5 text-[11px] text-text-secondary">Listening activity unavailable</p></div>
     </aside>
@@ -104,14 +104,14 @@ export function SpotifyWidget() {
     <div
       role="complementary"
       aria-label="Now playing on Spotify"
-      className="spotify-widget fixed bottom-4 left-4 z-40 w-[230px]"
+      className="spotify-widget fixed bottom-4 left-4 z-40 w-auto sm:w-[230px]"
       style={{ transform: ready ? "translateY(0)" : "translateY(160%)", opacity: ready ? 1 : 0 }}
     >
       <a
         href={data.songUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="group flex items-center gap-2.5 rounded-xl border border-border-subtle bg-bg-secondary p-2 pr-3 shadow-soft transition-colors hover:border-accent/40"
+        className="group flex items-center gap-2.5 rounded-xl border border-border-subtle bg-bg-secondary p-1.5 shadow-soft transition-colors hover:border-accent/40 sm:p-2 sm:pr-3"
       >
         {/* album art */}
         <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-border-subtle">
@@ -125,8 +125,8 @@ export function SpotifyWidget() {
           )}
         </div>
 
-        {/* info */}
-        <div className="min-w-0 flex-1">
+        {/* info: phones keep just the cover, so the card never sits over the text */}
+        <div className="min-w-0 flex-1 max-sm:sr-only">
           <div className="flex items-center gap-1.5">
             {data.isPlaying ? (
               <span className="eq" aria-hidden>

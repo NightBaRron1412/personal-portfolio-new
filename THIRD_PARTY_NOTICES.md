@@ -41,3 +41,30 @@ sheet is shared under the same license.
 `public/crows/feather.webp` is tinted from "Duck & Duckling Feather Vector
 Sprites" by weirdybeardy, https://opengameart.org/content/duck-duckling-feather-vector-sprites,
 released under CC0 1.0.
+
+## Cursors
+
+`public/cursors/arrow*.png` and `public/cursors/hand*.png` are the `left_ptr` and `hand2`
+cursors from [Bibata Cursor](https://github.com/ful1e5/Bibata_Cursor) (Original variant)
+by Abdulkaiz Khatri (ful1e5), recolored to ink and crimson and rendered at 32px and 64px.
+Licensed under the GNU General Public License v3.0; the full text is in `public/cursors/LICENSE`.
+
+## Moon
+
+`public/images/blood-moon.webp` is rendered from the LRO LROC color map in the
+[NASA SVS CGI Moon Kit](https://svs.gsfc.nasa.gov/4720) (NASA's Scientific Visualization
+Studio), which is in the public domain. Changes: rendered as a lit sphere and tinted crimson.
+NASA does not endorse this site.
+
+## Logo
+
+The AS letters in the logo, favicon and app icons are glyphs from
+[Kaushan Script](https://fonts.google.com/specimen/Kaushan+Script) by Impallari Type,
+converted to vector outlines. Licensed under the SIL Open Font License 1.1.
+
+## Portrait depth map
+
+`public/images/portrait-depth.png` was generated offline from the portrait photo with
+[Depth Anything V2 Small](https://github.com/DepthAnything/Depth-Anything-V2) (Apache-2.0),
+run through the [Depth-Anything-ONNX](https://github.com/fabio-sim/Depth-Anything-ONNX) export.
+Only the generated map ships with the site; the model does not.

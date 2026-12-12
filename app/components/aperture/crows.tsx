@@ -13,7 +13,11 @@ export type CrowsApi = {
 const RIM =
   "drop-shadow(0 0 0.6px rgba(255,90,110,0.95)) drop-shadow(0 0 5px rgba(240,24,46,0.7)) drop-shadow(0 0 14px rgba(240,24,46,0.32))";
 
-type Scene = { resize: (w: number, h: number) => void; step: (dt: number) => void; draw: (c: CanvasRenderingContext2D) => void };
+type Scene = {
+  resize: (w: number, h: number) => void;
+  step: (dt: number) => void;
+  draw: (c: CanvasRenderingContext2D) => void;
+};
 
 /** Sizes a canvas to its box at up to 2x DPR and keeps the scene told about it. */
 function useCanvasScene(scene: Scene) {
@@ -60,7 +64,7 @@ function frameLoop(fn: (dt: number) => boolean | void) {
  */
 export const Crows = forwardRef<CrowsApi, { className?: string; count?: number }>(function Crows(
   { className, count = 14 },
-  ref,
+  ref
 ) {
   const [scene] = useState(() => new CrowBurst());
   const { canvas, ctx } = useCanvasScene(scene);
@@ -83,7 +87,7 @@ export const Crows = forwardRef<CrowsApi, { className?: string; count?: number }
         });
       },
     }),
-    [reduced, count, scene, ctx],
+    [reduced, count, scene, ctx]
   );
 
   return (
@@ -110,12 +114,13 @@ export function SkyCrows({ className }: { className?: string }) {
     let stop: (() => void) | null = null;
     const run = () => {
       stop?.();
-      stop = visible && !document.hidden
-        ? frameLoop((dt) => {
-            sky.step(dt);
-            sky.draw(c2d);
-          })
-        : null;
+      stop =
+        visible && !document.hidden
+          ? frameLoop((dt) => {
+              sky.step(dt);
+              sky.draw(c2d);
+            })
+          : null;
     };
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
@@ -137,7 +142,13 @@ export function SkyCrows({ className }: { className?: string }) {
       ref={canvas}
       aria-hidden
       className={className}
-      style={{ pointerEvents: "none", width: "100%", height: "100%", filter: RIM, visibility: reduced ? "hidden" : undefined }}
+      style={{
+        pointerEvents: "none",
+        width: "100%",
+        height: "100%",
+        filter: RIM,
+        visibility: reduced ? "hidden" : undefined,
+      }}
     />
   );
 }

@@ -5,12 +5,14 @@ import { ApertureHero } from "./components/aperture/hero";
 import { Boot } from "./components/aperture/boot";
 import { GenjutsuTransition } from "./components/aperture/genjutsu";
 import { Hud } from "./components/aperture/hud";
+import { GenjutsuWorld } from "./components/aperture/genjutsu-world";
 import { SmoothScroll } from "./components/ds/smooth-scroll";
 import { WorkedAt } from "./components/worked-at";
+import { Arrival } from "./components/aperture/arrival";
 import { Section } from "./components/section";
-import { About } from "./components/about";
-import { Skills } from "./components/skills";
-import { Work } from "./components/work";
+import { ApAbout } from "./components/aperture/about";
+import { ApCapabilities } from "./components/aperture/capabilities";
+import { ApProjects } from "./components/aperture/projects";
 import { Experience } from "./components/experience";
 import { Education } from "./components/education";
 import { Signals } from "./components/signals";
@@ -31,42 +33,26 @@ export default function HomePage() {
       >
         Skip to content
       </a>
+      <GenjutsuWorld />
       <ScrollProgress />
       <Nav />
       <main id="content" className="relative z-10">
         <ApertureHero />
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <Arrival />
+
+          <Section id="about" index="01" title="About" meta="profile">
+            <ApAbout />
+          </Section>
 
           <WorkedAt />
 
-          <Section
-            id="about"
-            index="01"
-            title="About"
-            meta="profile"
-            lead="The short version of a longer story — from Mansoura to Toronto, always drawn to the layer just below the surface."
-          >
-            <About />
+          <Section id="skills" index="02" title="Capabilities" meta="stack">
+            <ApCapabilities />
           </Section>
 
-          <Section
-            id="skills"
-            index="02"
-            title="Capabilities"
-            meta="stack"
-            lead="The tools I reach for, grouped by where they live in the stack — from silicon up to models."
-          >
-            <Skills />
-          </Section>
-
-          <Section
-            id="work"
-            index="03"
-            title="Projects"
-            meta="case studies + archive"
-            lead="Deep dives into systems, ML, and embedded work — plus the products, research tools, and experiments I've built along the way."
-          >
-            <Work />
+          <Section id="work" index="03" title="Projects" meta="case studies + archive">
+            <ApProjects />
           </Section>
 
           <Section
