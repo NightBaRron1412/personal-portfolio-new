@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Github } from "lucide-react";
 import { archive, archiveTags, caseStudies, type CaseStudy } from "@/lib/work";
 import { Flip, gsap } from "@/lib/gsap";
@@ -178,7 +179,7 @@ function Card({ study, index, active }: { study: CaseStudy; index: number; activ
 
 function Archive() {
   const grid = useRef<HTMLUListElement>(null);
-  const pending = useRef<{ state: Flip.FlipState; height: number } | null>(null);
+  const pending = useRef<{ state: Flip.FlipState; height: number; leaving: HTMLElement[] } | null>(null);
   const busy = useRef(false);
   // a click that lands mid-animation is kept and played as soon as it ends
   const queued = useRef<(typeof archiveTags)[number] | null>(null);
@@ -204,9 +205,11 @@ function Archive() {
     const leaving = cards.filter((c) => t !== "All" && c.dataset.tag !== t);
     const staying = cards.filter((c) => !leaving.includes(c));
     const commit = () => {
-      pending.current = { state: Flip.getState(staying), height: ul.offsetHeight };
-      gsap.set(leaving, { clearProps: "opacity,transform" });
-      setTag(t);
+      // Leaving cards stay at opacity 0 until React has hidden them: clearing
+      // their tween first painted one frame of every card at full opacity.
+      // flushSync keeps the hide and the Flip in the same frame as the fade end.
+      pending.current = { state: Flip.getState(staying), height: ul.offsetHeight, leaving };
+      flushSync(() => setTag(t));
     };
     if (!leaving.length) return commit();
     // the cards that are going fold away first, then the rest move
@@ -232,6 +235,7 @@ function Archive() {
     const p = pending.current;
     if (!ul || !p) return;
     pending.current = null;
+    gsap.set(p.leaving, { clearProps: "opacity,transform" });
     const visible = Array.from(ul.querySelectorAll<HTMLElement>("[data-card]")).filter((c) => c.offsetParent !== null);
     gsap.fromTo(ul, { height: p.height }, { height: ul.offsetHeight, duration: 0.75, ease: "spring", clearProps: "height" });
     Flip.from(p.state, {
@@ -290,8 +294,11 @@ function Archive() {
         </div>
       </div>
 
-      <ul ref={grid} className="mt-10 grid content-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {archive.map((p, i) => (
+      {/* one reveal for the whole grid: per-card reveals left cards that were
+          filtered out unrevealed, so they popped in late when shown again */}
+      <Reveal className="mt-10">
+      <ul ref={grid} className="grid content-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {archive.map((p) => (
           <li
             key={p.title}
             data-card
@@ -299,7 +306,6 @@ function Archive() {
             data-flip-id={p.title}
             className={cn(tag !== "All" && p.tag !== tag && "hidden")}
           >
-            <Reveal delay={(i % 3) * 60} className="h-full">
               <article className="flex h-full flex-col rounded-core border border-hairline bg-core p-6 transition-colors duration-300 hover:border-hairline-strong">
                 <p className="font-mono text-[12px] text-ink-faint">{p.category}</p>
                 <h4 className="mt-2 font-headline text-[21px] leading-tight font-bold tracking-[-0.015em] text-ink">{p.title}</h4>
@@ -318,10 +324,10 @@ function Archive() {
                   ) : null}
                 </div>
               </article>
-            </Reveal>
           </li>
         ))}
       </ul>
+      </Reveal>
     </div>
   );
 }
