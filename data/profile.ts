@@ -297,23 +297,6 @@ export const profile = {
         "Practiced Embedded Linux development using Buildroot and related tools, gaining exposure to kernel, drivers, and board bring-up workflows."
       ],
       tech: ["Embedded Software", "Embedded Linux", "RTOS", "C++", "AUTOSAR"]
-    },
-    {
-      company: "Mansoura Robotics Club",
-      companyUrl: "https://www.mansourarobotics.org/",
-      logo: "/images/logos/Mansoura Robotics.png",
-      role: "Co-Founder",
-      dates: "Feb 2021 – Oct 2022",
-      location: "El Mansoura, Egypt",
-      summary:
-        "Co-founded a student-run robotics club focused on innovation, hands-on learning, and community building.",
-      bullets: [
-        "Co-founded a student-run robotics club at Mansoura University focused on innovation, hands-on learning, and community building.",
-        "Organized 4 major hackathons with a combined attendance of over 4,000 participants.",
-        "Established partnerships with multinational companies including MathWorks and Dassault Systèmes.",
-        "Led workshops, training sessions, and robotics competitions to promote STEM and practical engineering skills among students."
-      ],
-      tech: ["Project Management", "Team Leadership", "Presentation Skills", "Event Planning", "Embedded Software"]
     }
   ],
   projects: [

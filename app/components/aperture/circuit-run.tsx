@@ -21,7 +21,6 @@ const SHORT: Record<string, string> = {
   "Queen's University": "QUEEN'S",
   "UCCD Mansoura Engineering": "UCCD",
   "Siemens EDA": "SIEMENS",
-  "Mansoura Robotics Club": "MRC",
 };
 
 type ChipMark = { src: string; ar: number; wide: boolean };
