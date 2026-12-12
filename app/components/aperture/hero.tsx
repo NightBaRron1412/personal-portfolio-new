@@ -24,6 +24,7 @@ const AWAKENING: [number, number][] = [
 export function ApertureHero() {
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
+  const scene = useRef<HTMLDivElement>(null);
   const copy = useRef<HTMLDivElement>(null);
   const veil = useRef<HTMLDivElement>(null);
   const rings = useRef<HTMLDivElement>(null);
@@ -47,7 +48,7 @@ export function ApertureHero() {
       timers.push(
         window.setTimeout(() => {
           if (!cancelled) engine.current?.jumpToEye(dot, true);
-        }, at),
+        }, at)
       );
     }
     const el = section.current;
@@ -58,11 +59,20 @@ export function ApertureHero() {
     };
   }, [ready, reduced]);
 
-  // Scroll dive: pin the hero, push into the pupil, scatter the crows.
+  // Scroll dive: pin the hero, push into the pupil, scatter the crows. The
+  // pin adds no spacing, so the page rises over the dive instead of leaving an
+  // empty screen; the pupil opens onto the same fixed sky the page sits on,
+  // then the hero fades out entirely, so no edge is left to scroll past.
   useMotionGSAP(
     ({ reduced: r }) => {
       if (r || !section.current) return;
       let burst = false;
+      let world = false;
+      const setWorld = (on: boolean) => {
+        if (on === world) return;
+        world = on;
+        window.dispatchEvent(new CustomEvent("ap:world", { detail: on }));
+      };
       const tl = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
@@ -70,35 +80,47 @@ export function ApertureHero() {
           start: "top top",
           end: () => `+=${Math.round(window.innerHeight * 0.85)}`,
           pin: true,
-          scrub: 0.6,
+          pinSpacing: false,
+          scrub: 0.5,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
-            if (!burst && self.progress > 0.06 && self.direction > 0) {
+            if (!burst && self.progress > 0.05 && self.direction > 0) {
               burst = true;
               crows.current?.burst(0.5, 0.48);
             }
             if (self.progress < 0.01) burst = false;
+            setWorld(self.progress > 0.3);
           },
         },
       });
       tl.to(cue.current, { autoAlpha: 0, duration: 0.08 }, 0)
-        .to(copy.current, { autoAlpha: 0, y: -80, duration: 0.4 }, 0)
-        .to(stage.current, { scale: 3.6, duration: 1, ease: "power2.in" }, 0)
+        .to(copy.current, { autoAlpha: 0, y: -60, duration: 0.3 }, 0)
+        .to(stage.current, { scale: 2.6, duration: 0.62, ease: "power2.in" }, 0)
         // genjutsu: the pupil opens onto the crimson sky the rest of the site lives in
-        .set(veil.current, { autoAlpha: 1 }, 0.5)
-        .fromTo(veil.current, { "--ap-open": "0%" }, { "--ap-open": "80%", duration: 0.42, ease: "power2.in" }, 0.5)
+        .set(veil.current, { autoAlpha: 1 }, 0.26)
+        .fromTo(
+          veil.current,
+          { "--ap-open": "0%" },
+          { "--ap-open": "90%", duration: 0.36, ease: "power2.in" },
+          0.26
+        )
         .fromTo(
           rings.current?.children ?? [],
           { scale: 0.05, autoAlpha: 0.9 },
-          { scale: 3.2, autoAlpha: 0, duration: 0.5, stagger: 0.09, ease: "power1.out" },
-          0.52,
-        );
+          { scale: 3.2, autoAlpha: 0, duration: 0.42, stagger: 0.08, ease: "power1.out" },
+          0.28
+        )
+        // the eye is fully covered now: drop it, then let the veil melt into the fixed sky
+        .set(scene.current, { autoAlpha: 0 }, 0.63)
+        .to(veil.current, { autoAlpha: 0, duration: 0.3 }, 0.66)
+        .set({}, {}, 1);
       return () => {
+        setWorld(false);
         tl.scrollTrigger?.kill();
         tl.kill();
       };
     },
-    { scope: section },
+    { scope: section }
   );
 
   return (
@@ -106,46 +128,48 @@ export function ApertureHero() {
       ref={section}
       id="home"
       aria-label="Intro"
-      className="relative h-svh min-h-[600px] w-full overflow-hidden bg-obsidian text-ink"
+      className="relative z-0 h-svh min-h-[600px] w-full overflow-hidden text-ink"
     >
-      {/* The eye is drawn much larger than the viewport and cropped, so it fills the screen above the copy. */}
-      <div
-        ref={stage}
-        className="absolute inset-x-0 -top-[36%] h-[130%] will-change-transform sm:-inset-x-[12%] sm:-top-[52%] sm:h-[180%]"
-      >
-        <FramekindEye
-          engineRef={engine}
-          className="absolute inset-0"
-          cycle={false}
-          eye={reduced ? 3 : 0}
-          sequence={SHARINGAN_LINE}
-          onEyeChange={(e) => setEye(e)}
-          onMode={(m) => setReady(m === "webgl")}
+      <div ref={scene} className="absolute inset-0 bg-obsidian">
+        {/* The eye is drawn much larger than the viewport and cropped, so it fills the screen above the copy. */}
+        <div
+          ref={stage}
+          className="absolute inset-x-0 -top-[36%] h-[130%] will-change-transform sm:-inset-x-[12%] sm:-top-[52%] sm:h-[180%]"
+        >
+          <FramekindEye
+            engineRef={engine}
+            className="absolute inset-0"
+            cycle={false}
+            eye={reduced ? 3 : 0}
+            sequence={SHARINGAN_LINE}
+            onEyeChange={(e) => setEye(e)}
+            onMode={(m) => setReady(m === "webgl")}
+          />
+        </div>
+
+        <HeroAtmosphere />
+
+        {/* vertical Sharingan lettering on the right edge */}
+        <div
+          aria-hidden
+          className="ap-kanji pointer-events-none absolute top-1/2 right-4 hidden -translate-y-[60%] font-headline text-[min(15vh,140px)] lg:block xl:right-10"
+          lang="ja"
+        >
+          写輪眼
+        </div>
+
+        {/* scrims keep the copy legible over the eye */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_45%,transparent_40%,rgba(5,3,4,0.85)_100%)]"
         />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-linear-to-t from-obsidian via-obsidian/80 to-transparent"
+        />
+
+        <Crows ref={crows} className="absolute inset-0 z-20" />
       </div>
-
-      <HeroAtmosphere />
-
-      {/* vertical Sharingan lettering on the right edge */}
-      <div
-        aria-hidden
-        className="ap-kanji pointer-events-none absolute top-1/2 right-4 hidden -translate-y-[60%] font-headline text-[min(15vh,140px)] lg:block xl:right-10"
-        lang="ja"
-      >
-        写輪眼
-      </div>
-
-      {/* scrims keep the copy legible over the eye */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_45%,transparent_40%,rgba(5,3,4,0.85)_100%)]"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-linear-to-t from-obsidian via-obsidian/80 to-transparent"
-      />
-
-      <Crows ref={crows} className="absolute inset-0 z-20" />
 
       <div
         ref={copy}
@@ -194,8 +218,8 @@ export function ApertureHero() {
         className="absolute right-5 bottom-10 z-10 hidden flex-col items-end gap-3 font-mono text-[11px] tracking-[0.14em] text-ink-faint uppercase sm:right-8 sm:bottom-14 md:flex lg:bottom-16"
       >
         <span className="text-ember-text" data-testid="hero-eye">
-          {String(SHARINGAN_LINE.indexOf(eye) + 1).padStart(2, "0")} / {String(SHARINGAN_LINE.length).padStart(2, "0")} ·{" "}
-          {EYE_NAMES[eye]}
+          {String(SHARINGAN_LINE.indexOf(eye) + 1).padStart(2, "0")} /{" "}
+          {String(SHARINGAN_LINE.length).padStart(2, "0")} · {EYE_NAMES[eye]}
         </span>
         <span>Click the eye to evolve</span>
         <button
@@ -208,7 +232,11 @@ export function ApertureHero() {
         </button>
       </div>
 
-      <div ref={veil} aria-hidden className="ap-genjutsu pointer-events-none invisible absolute inset-0 z-30 overflow-hidden">
+      <div
+        ref={veil}
+        aria-hidden
+        className="ap-genjutsu pointer-events-none invisible absolute inset-0 z-30 overflow-hidden"
+      >
         <div className="ap-genjutsu-sky" />
         <div ref={rings}>
           <span className="ap-genjutsu-ring" />
@@ -220,7 +248,15 @@ export function ApertureHero() {
   );
 }
 
-function IconLink({ href, label, children }: { href: string; label: string; children: React.ReactNode }) {
+function IconLink({
+  href,
+  label,
+  children,
+}: {
+  href: string;
+  label: string;
+  children: React.ReactNode;
+}) {
   const external = href.startsWith("http");
   return (
     <a

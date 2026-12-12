@@ -48,6 +48,7 @@ export function ApAbout() {
             <ScanPortrait
               src="/images/portrait-scan.webp"
               depth="/images/portrait-depth.png"
+              poster="/images/portrait-scan-bw.webp"
               alt={`Portrait of ${profile.name}`}
               className="aspect-[3/4] w-full rounded-core"
             />

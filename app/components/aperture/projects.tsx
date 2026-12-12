@@ -133,16 +133,17 @@ function Card({ study, index, active }: { study: CaseStudy; index: number; activ
         active && "group-data-[reel=on]/reel:border-ember-line",
       )}
     >
-      <div className="grid h-full gap-6 rounded-core bg-linear-to-b from-core to-core-deep p-4 shadow-[var(--ap-highlight)] sm:p-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10 lg:p-8">
-        <ProjectSpecimen kind={study.specimen} className="w-full lg:min-h-[26rem]" />
-        <div className="flex min-w-0 flex-col">
+      {/* Phones read it top-down: name first, then the figure, then the numbers.
+          Wide screens put the figure on the left and everything else on the right. */}
+      <div className="grid h-full gap-6 rounded-core bg-linear-to-b from-core to-core-deep p-4 shadow-[var(--ap-highlight)] sm:p-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-0 lg:p-8">
+        <header className="min-w-0 lg:col-start-2 lg:row-start-1">
           <p className="font-mono text-[12px] text-ink-faint">
             <span className="text-ember-text">Case study {index + 1}</span> · {study.role}
           </p>
           <h3
             key={active ? "on" : "off"}
             className={cn(
-              "mt-3 font-headline text-[clamp(1.6rem,2.6vw,2.4rem)] leading-[1.05] font-bold tracking-[-0.025em] text-ink",
+              "mt-3 font-headline text-[clamp(1.75rem,2.6vw,2.4rem)] leading-[1.05] font-bold tracking-[-0.025em] text-ink",
               active && "group-data-[reel=on]/reel:ap-glitch-once",
             )}
           >
@@ -151,13 +152,17 @@ function Card({ study, index, active }: { study: CaseStudy; index: number; activ
               {study.title.split(":")[1]?.trim()}
             </span>
           </h3>
-          <p className="mt-4 max-w-[52ch] font-body text-[16px] leading-relaxed text-ink-muted">{study.description}</p>
+        </header>
+        <ProjectSpecimen kind={study.specimen} className="w-full lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:min-h-[26rem]" />
+        <div className="flex min-w-0 flex-col lg:col-start-2 lg:row-start-2">
+          {/* the full story lives in the case study; phones skip straight to the numbers */}
+          <p className="mt-4 hidden max-w-[52ch] font-body text-[16px] leading-relaxed text-ink-muted lg:block">{study.description}</p>
 
-          <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-hairline pt-5">
+          <dl className="grid grid-cols-3 gap-3 border-t border-hairline pt-5 lg:mt-6">
             {study.metrics.map((m) => (
               <div key={m.label} className="min-w-0">
                 <dt className="sr-only">{m.label}</dt>
-                <dd className="font-headline text-[clamp(1rem,1.35vw,1.3rem)] leading-tight font-bold tracking-[-0.02em] text-ember-text">
+                <dd className="font-headline text-[clamp(0.9rem,1.35vw,1.3rem)] leading-tight font-bold tracking-[-0.02em] [overflow-wrap:anywhere] text-ember-text">
                   {m.value}
                 </dd>
                 <dd className="mt-1 font-body text-[13px] leading-snug text-ink-faint">{m.label}</dd>

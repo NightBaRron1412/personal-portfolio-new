@@ -22,7 +22,7 @@ export function ProjectSpecimen({ kind, className }: { kind: Specimen; className
 }
 
 function Caption({ children }: { children: ReactNode }) {
-  return <figcaption className="mt-6 font-body text-[13px] leading-snug text-ink-faint">{children}</figcaption>;
+  return <figcaption className="mt-6 hidden font-body text-[13px] leading-snug text-ink-faint sm:block">{children}</figcaption>;
 }
 
 /** OptVerse: why parallel sums drift, and what a fixed order buys. */
@@ -46,13 +46,13 @@ function Determinism() {
       <div className="mt-7 grid grid-cols-2 gap-4">
         <div className="rounded-lg border border-hairline p-4">
           <p className="font-body text-[13px] font-semibold text-ink-muted">Threads finish in any order</p>
-          <p className="mt-2 font-body text-[13px] leading-snug text-ink-faint">
+          <p className="mt-2 hidden font-body text-[13px] leading-snug text-ink-faint sm:block">
             Partial sums meet in a different order each run, so the answer drifts in its last bits.
           </p>
         </div>
         <div className="rounded-lg border border-ember-line bg-ember-soft/40 p-4">
           <p className="font-body text-[13px] font-semibold text-ink">Fixed reduction order</p>
-          <p className="mt-2 font-body text-[13px] leading-snug text-ink-muted">
+          <p className="mt-2 hidden font-body text-[13px] leading-snug text-ink-muted sm:block">
             Every run combines the same pairs in the same order, so it matches bit for bit.
           </p>
         </div>

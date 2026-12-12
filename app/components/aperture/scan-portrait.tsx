@@ -41,12 +41,13 @@ float iso(float x, float px) {
   float d = abs(fract(x + 0.5) - 0.5) / max(fwidth(x), 1e-4);
   return 1.0 - smoothstep(0.0, px, d);
 }
-vec2 toTex(vec2 uv) { return (uv - 0.5) * uCover * 0.94 + 0.5; }
+vec2 toTex(vec2 uv) { return (uv - 0.5) * uCover * 0.9 + 0.5; }
 vec2 parallax(vec2 base) {
-  vec2 off = uLook * 0.045;
+  // kept small: a bigger shift tears the background away from the hair edge
+  vec2 off = uLook * 0.024;
   vec2 t = base;
   for (int i = 0; i < 6; i++) t = base - off * (depthAt(t) - 0.45);
-  return t;
+  return clamp(t, 0.004, 0.996);
 }
 
 void main() {
@@ -67,7 +68,10 @@ void main() {
   float lum = dot(tex, vec3(0.2126, 0.7152, 0.0722));
   vec3 mono = vec3(lum) * vec3(1.0, 0.9, 0.9);
   mono = mix(mono, mono * vec3(1.4, 0.38, 0.45), smoothstep(0.6, 0.0, lum) * 0.6);
-  vec3 photo = mix(mono, tex, 0.5 * smoothstep(0.9, 1.0, uProg));
+  // settled grade: black and white, with only the saturated red rim light kept crimson
+  float redness = smoothstep(0.55, 0.85, (tex.r - max(tex.g, tex.b)) / max(tex.r, 0.02)) * smoothstep(0.08, 0.25, tex.r);
+  vec3 bw = mix(vec3(pow(lum, 1.08)) * vec3(1.0, 0.98, 0.98), vec3(0.86, 0.07, 0.1) * (0.3 + tex.r * 1.1), redness);
+  vec3 photo = mix(mono, bw, smoothstep(0.9, 1.0, uProg));
 
   // the mesh: depth contours, plus scan rows that bend over the face
   float contour = iso(d * 34.0, 1.1) * body;
@@ -128,11 +132,14 @@ const POINTS = 48912;
 export function ScanPortrait({
   src,
   depth,
+  poster,
   alt,
   className,
 }: {
   src: string;
   depth: string;
+  /** the still shown without WebGL or motion; defaults to src */
+  poster?: string;
   alt: string;
   className?: string;
 }) {
@@ -223,8 +230,8 @@ export function ScanPortrait({
       const s = (now - t0) / 1000;
       // on touch, or when the pointer rests, the head drifts on its own
       if (now - lastMove > 1500) {
-        state.tx = Math.sin(s * 0.45) * 0.6;
-        state.ty = Math.sin(s * 0.31) * 0.3;
+        state.tx = Math.sin(s * 0.45) * 0.5;
+        state.ty = Math.sin(s * 0.31) * 0.25;
       }
       state.lx += (state.tx - state.lx) * 0.06;
       state.ly += (state.ty - state.ly) * 0.06;
@@ -314,8 +321,8 @@ export function ScanPortrait({
       const r = el.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width;
       const y = (e.clientY - r.top) / r.height;
-      state.tx = (x - 0.5) * 2;
-      state.ty = (y - 0.45) * 2;
+      state.tx = Math.max(-0.8, Math.min(0.8, (x - 0.5) * 2));
+      state.ty = Math.max(-0.6, Math.min(0.6, (y - 0.45) * 2));
       state.mx = x;
       state.my = y;
       lastMove = performance.now();
@@ -344,7 +351,7 @@ export function ScanPortrait({
     <div ref={wrap} className={cn("relative touch-pan-y overflow-hidden bg-obsidian", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={src}
+        src={poster ?? src}
         alt={alt}
         loading="lazy"
         decoding="async"

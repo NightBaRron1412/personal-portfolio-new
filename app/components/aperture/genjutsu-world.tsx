@@ -19,11 +19,27 @@ export function GenjutsuWorld() {
   useEffect(() => {
     const hero = document.getElementById("home");
     if (!hero) return;
-    const io = new IntersectionObserver(([e]) => setOn(!e.isIntersecting || e.intersectionRatio < 0.98), {
-      threshold: [0, 0.98],
-    });
+    // on once the hero has scrolled away, or as soon as the hero's dive opens the pupil
+    let away = false;
+    let dive = false;
+    const sync = () => setOn(away || dive);
+    const io = new IntersectionObserver(
+      ([e]) => {
+        away = !e.isIntersecting || e.intersectionRatio < 0.98;
+        sync();
+      },
+      { threshold: [0, 0.98] },
+    );
+    const onDive = (e: Event) => {
+      dive = Boolean((e as CustomEvent<boolean>).detail);
+      sync();
+    };
     io.observe(hero);
-    return () => io.disconnect();
+    window.addEventListener("ap:world", onDive);
+    return () => {
+      io.disconnect();
+      window.removeEventListener("ap:world", onDive);
+    };
   }, []);
 
   return (
