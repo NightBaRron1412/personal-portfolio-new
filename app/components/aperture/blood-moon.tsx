@@ -8,7 +8,14 @@ export function BloodMoon({ className }: { className?: string }) {
     <div aria-hidden className={className}>
       <div className="ap-moon-halo" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/images/blood-moon.webp" alt="" width={960} height={960} decoding="async" className="ap-moon-img" />
+      <img
+        src="/images/blood-moon.webp"
+        alt=""
+        width={960}
+        height={960}
+        decoding="async"
+        className="ap-moon-img"
+      />
     </div>
   );
 }

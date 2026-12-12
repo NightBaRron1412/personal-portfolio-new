@@ -28,7 +28,7 @@ export function GenjutsuWorld() {
         away = !e.isIntersecting || e.intersectionRatio < 0.98;
         sync();
       },
-      { threshold: [0, 0.98] },
+      { threshold: [0, 0.98] }
     );
     const onDive = (e: Event) => {
       dive = Boolean((e as CustomEvent<boolean>).detail);
@@ -43,7 +43,11 @@ export function GenjutsuWorld() {
   }, []);
 
   return (
-    <div aria-hidden data-on={on || undefined} className="ap-world pointer-events-none fixed inset-0 z-0">
+    <div
+      aria-hidden
+      data-on={on || undefined}
+      className="ap-world pointer-events-none fixed inset-0 z-0"
+    >
       <div className="ap-world-sky" />
       <div className="ap-atmo absolute inset-0 overflow-hidden">
         <BloodMoon className="ap-world-moon" />

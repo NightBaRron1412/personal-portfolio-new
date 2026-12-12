@@ -55,15 +55,29 @@ export function GenjutsuTransition() {
           },
         })
         .set(root.current, { autoAlpha: 1 })
-        .fromTo(red.current, { clipPath: open }, { clipPath: full, duration: 0.42, ease: "power3.in" }, 0)
-        .fromTo(dark.current, { clipPath: open }, { clipPath: full, duration: 0.4, ease: "power3.in" }, 0.1)
+        .fromTo(
+          red.current,
+          { clipPath: open },
+          { clipPath: full, duration: 0.42, ease: "power3.in" },
+          0
+        )
+        .fromTo(
+          dark.current,
+          { clipPath: open },
+          { clipPath: full, duration: 0.4, ease: "power3.in" },
+          0.1
+        )
         .fromTo(
           mark.current,
           { scale: 0.2, rotation: -240, autoAlpha: 0 },
           { scale: 1, rotation: 0, autoAlpha: 1, duration: 0.45, ease: "power3.out" },
-          0.28,
+          0.28
         )
-        .to(mark.current, { scale: 0.1, rotation: 240, autoAlpha: 0, duration: 0.35, ease: "power3.in" }, 0.7)
+        .to(
+          mark.current,
+          { scale: 0.1, rotation: 240, autoAlpha: 0, duration: 0.35, ease: "power3.in" },
+          0.7
+        )
         .to(dark.current, { clipPath: open, duration: 0.42, ease: "power3.inOut" }, 0.78)
         .to(red.current, { clipPath: open, duration: 0.42, ease: "power3.inOut" }, 0.86);
       return true;
@@ -72,14 +86,25 @@ export function GenjutsuTransition() {
   }, [lenis, reduced]);
 
   return (
-    <div ref={root} aria-hidden className="pointer-events-none invisible fixed inset-0 z-[95] opacity-0">
+    <div
+      ref={root}
+      aria-hidden
+      className="pointer-events-none invisible fixed inset-0 z-[95] opacity-0"
+    >
       <div
         ref={red}
         className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,#ff2a40_0%,#b3122a_45%,#3a0309_100%)]"
         style={{ clipPath: "circle(0% at 50% 50%)" }}
       />
-      <div ref={dark} className="absolute inset-0 bg-obsidian" style={{ clipPath: "circle(0% at 50% 50%)" }} />
-      <div ref={mark} className="absolute top-1/2 left-1/2 -mt-16 -ml-16 size-32 rounded-full bg-[#b3122a] p-0 text-black opacity-0 shadow-[0_0_80px_rgba(240,24,46,0.55)]">
+      <div
+        ref={dark}
+        className="absolute inset-0 bg-obsidian"
+        style={{ clipPath: "circle(0% at 50% 50%)" }}
+      />
+      <div
+        ref={mark}
+        className="absolute top-1/2 left-1/2 -mt-16 -ml-16 size-32 rounded-full bg-[#b3122a] p-0 text-black opacity-0 shadow-[0_0_80px_rgba(240,24,46,0.55)]"
+      >
         <TomoeMark className="size-full" />
       </div>
     </div>

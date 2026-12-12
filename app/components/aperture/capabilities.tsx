@@ -5,6 +5,8 @@ import { profile } from "@/data/profile";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 import { useMotionGSAP } from "../ds/use-motion";
+import { useMotionPreference } from "../../motion-provider";
+import { DieStack, type DieLayer } from "./die-stack";
 
 type SkillGroup = keyof typeof profile.skills;
 
@@ -88,19 +90,31 @@ const LAYERS: Layer[] = [
   },
 ];
 
+const DIE_LAYERS: DieLayer[] = LAYERS.map((l) => ({
+  group: l.group,
+  short: l.short,
+  where: l.where,
+  tools: profile.skills[l.group].map((s) => s.name),
+  proof: l.proof,
+}));
+
 /**
  * Capabilities: "silicon to models". A readable system stack, metal at the
  * bottom and the model on top. On large screens the stack stays put while the
  * layers beside it scroll past; a crimson signal climbs the stack to the layer
- * being read, which shows its tools and where I used them. Phones get the same
- * layers as an accordion.
+ * being read, which shows its tools and where I used them. Phones get the
+ * layers as a pinned 3D die stack (see die-stack.tsx).
  */
 export function ApCapabilities() {
   const root = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+  const { hydrated, motionEnabled } = useMotionPreference();
+  // phones get the die stack once motion is known to be on; the plain list
+  // below is what renders first, without JS, and with reduced motion
+  const dieOn = hydrated && motionEnabled;
 
   useMotionGSAP(
-    ({ reduced }) => {
+    () => {
       // each breakpoint tracks its own copy of the layers (the other is display: none)
       const mm = gsap.matchMedia();
       const track = (selector: string, line: string) => () => {
@@ -119,73 +133,6 @@ export function ApCapabilities() {
       };
       mm.add("(min-width: 1024px)", track("[data-layer]", "55%"));
       mm.add("(max-width: 1023px)", track("[data-layer-m]", "60%"));
-      // Phones: each layer is a shot. Its giant numeral drifts behind it, the
-      // title rises out of a mask, the tools snap in and the proof slides home,
-      // all tied to the scroll so the finger directs the cut.
-      if (!reduced) {
-        mm.add("(max-width: 1023px)", () => {
-          const shots = gsap.utils.toArray<HTMLElement>("[data-layer-m]", root.current);
-          const tweens = shots.flatMap((shot) => {
-            const q = gsap.utils.selector(shot);
-            const enter = gsap
-              .timeline({
-                defaults: { ease: "power2.out" },
-                scrollTrigger: { trigger: shot, start: "top 92%", end: "top 40%", scrub: 0.4 },
-              })
-              .from(q("[data-head]"), { yPercent: 110, duration: 0.5 }, 0)
-              .from(q("[data-kicker]"), { autoAlpha: 0, x: -16, duration: 0.4 }, 0)
-              .from(
-                q("[data-chip]"),
-                { autoAlpha: 0, y: 14, scale: 0.86, stagger: 0.03, duration: 0.35 },
-                0.15
-              )
-              .from(
-                q("[data-proof]"),
-                { autoAlpha: 0, x: -24, stagger: 0.08, duration: 0.4 },
-                0.35
-              );
-            const ghost = gsap.fromTo(
-              q("[data-ghost]"),
-              { yPercent: 40 },
-              {
-                yPercent: -40,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: shot,
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: true,
-                },
-              }
-            );
-            return [enter, ghost];
-          });
-          // a crimson signal runs down the left edge through every layer
-          const trace = root.current?.querySelector<HTMLElement>("[data-trace]");
-          const fill = gsap.fromTo(
-            trace?.querySelector("[data-trace-fill]") ?? [],
-            { scaleY: 0 },
-            {
-              scaleY: 1,
-              ease: "none",
-              scrollTrigger: {
-                trigger: trace,
-                start: "top 60%",
-                end: "bottom 60%",
-                scrub: true,
-              },
-            }
-          );
-          return () => {
-            tweens.forEach((t) => {
-              t.scrollTrigger?.kill();
-              t.kill();
-            });
-            fill.scrollTrigger?.kill();
-            fill.kill();
-          };
-        });
-      }
       return () => mm.revert();
     },
     { scope: root }
@@ -311,8 +258,13 @@ export function ApCapabilities() {
         </div>
       </div>
 
-      {/* phones and tablets: a sticky trace across the top lights up layer by layer */}
-      <div className="lg:hidden">
+      {/* phones and tablets: the die stack, or a sticky trace that lights up layer by layer */}
+      {dieOn ? (
+        <div className="lg:hidden">
+          <DieStack layers={DIE_LAYERS} />
+        </div>
+      ) : null}
+      <div className={cn("lg:hidden", dieOn && "hidden")}>
         <div className="sticky top-0 z-20 -mx-4 border-b border-hairline bg-obsidian px-4 pt-[92px] pb-3 sm:-mx-6 sm:px-6">
           <div className="relative px-1.5">
             <span aria-hidden className="absolute top-[7px] right-1.5 left-1.5 h-px bg-hairline" />

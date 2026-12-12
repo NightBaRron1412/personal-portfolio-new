@@ -10,6 +10,8 @@ import { PillLink } from "../ds/pill-link";
 import { useMotionGSAP } from "../ds/use-motion";
 import { Reveal } from "../reveal";
 import { ProjectSpecimen } from "./specimens";
+import { ArchiveTunnel } from "./archive-tunnel";
+import { useMotionPreference } from "../../motion-provider";
 
 /**
  * Projects: three case studies in a horizontal reel that pins while you scroll
@@ -20,7 +22,7 @@ export function ApProjects() {
   return (
     <div className="space-y-24 sm:space-y-32">
       <Reel />
-      <Archive />
+      <ArchiveSwitch />
     </div>
   );
 }
@@ -206,6 +208,20 @@ function Card({ study, index, active }: { study: CaseStudy; index: number; activ
       </div>
     </article>
   );
+}
+
+/** Phones with motion get the tunnel; large screens and reduced motion get the grid. */
+function ArchiveSwitch() {
+  const { hydrated, motionEnabled } = useMotionPreference();
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const mq = matchMedia("(max-width: 1023px)");
+    const on = () => setPhone(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return hydrated && motionEnabled && phone ? <ArchiveTunnel /> : <Archive />;
 }
 
 function Archive() {
