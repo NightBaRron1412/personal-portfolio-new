@@ -19,7 +19,7 @@ export const MARKS: Record<string, { src: string; ar: number }> = {
   },
   "/images/logos/QueensLogo_colour.png": {
     src: "/images/marks/queenslogo-colour.png",
-    ar: 1.458,
+    ar: 0.814,
   },
   "/images/logos/Tekomoro.png": {
     src: "/images/marks/tekomoro.png",
