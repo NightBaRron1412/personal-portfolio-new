@@ -9,6 +9,9 @@ export default defineConfig({
   testDir: "./e2e",
   timeout: 30000,
   retries: 0,
+  // CI runners have 2 cores and no GPU: parallel workers starve the WebGL
+  // pages and the suite times out at random. One worker keeps it stable.
+  workers: process.env.CI ? 1 : undefined,
   use: {
     baseURL,
     screenshot: "only-on-failure",
