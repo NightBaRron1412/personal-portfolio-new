@@ -13,7 +13,7 @@ import { ProjectSpecimen } from "./specimens";
 /**
  * Projects: three case studies in a horizontal reel that pins while you scroll
  * through it on large screens (a short glitch marks each new card), then the
- * archive, filterable by tag with Flip. Phones get the case studies stacked.
+ * archive, filterable by tag with Flip. Smaller screens get a sticky card stack.
  */
 export function ApProjects() {
   return (
@@ -59,6 +59,41 @@ function Reel() {
         return () => {
           tween.kill();
           delete el.dataset.reel;
+        };
+      });
+      // Phones and tablets: a card stack. Each case study sticks once you have
+      // read to its bottom, and the next one slides up over it while it sinks.
+      mm.add("(max-width: 1023px)", () => {
+        const cards = Array.from(tr.querySelectorAll<HTMLElement>(":scope > article"));
+        const place = () => {
+          for (const c of cards) {
+            c.style.position = "sticky";
+            c.style.top = `${Math.min(76, window.innerHeight - c.offsetHeight - 12)}px`;
+          }
+        };
+        place();
+        const tweens = cards.slice(0, -1).map((c, i) =>
+          gsap.to(c, {
+            scale: 0.9,
+            opacity: 0.35,
+            transformOrigin: "50% 0%",
+            ease: "none",
+            scrollTrigger: {
+              trigger: cards[i + 1],
+              start: "top bottom",
+              end: () => `top ${Math.max(76, window.innerHeight - cards[i + 1].offsetHeight - 12)}px`,
+              scrub: true,
+              invalidateOnRefresh: true,
+              onRefresh: place,
+            },
+          }),
+        );
+        return () => {
+          tweens.forEach((t) => t.kill());
+          for (const c of cards) {
+            c.style.position = "";
+            c.style.top = "";
+          }
         };
       });
       return () => mm.revert();
@@ -255,7 +290,7 @@ function Archive() {
         </div>
       </div>
 
-      <ul ref={grid} className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul ref={grid} className="mt-10 grid content-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {archive.map((p, i) => (
           <li
             key={p.title}

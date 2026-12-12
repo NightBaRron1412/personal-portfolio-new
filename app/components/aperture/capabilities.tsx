@@ -69,7 +69,10 @@ const LAYERS: Layer[] = [
     short: "Fleet",
     where: "across the fleet",
     proof: [
-      { at: "Huawei Cloud", what: "High-availability cloud systems and virtualized network functions" },
+      {
+        at: "Huawei Cloud",
+        what: "High-availability cloud systems and virtualized network functions",
+      },
       { at: "Valeo", what: "CI automation for automotive test tools" },
     ],
   },
@@ -98,24 +101,31 @@ export function ApCapabilities() {
 
   useMotionGSAP(
     () => {
-      const blocks = gsap.utils.toArray<HTMLElement>("[data-layer]", root.current);
-      const triggers = blocks.map((b, i) =>
-        ScrollTrigger.create({
-          trigger: b,
-          start: "top 55%",
-          end: "bottom 55%",
-          onToggle: (self) => {
-            if (self.isActive) setActive(i);
-          },
-        }),
-      );
-      return () => triggers.forEach((t) => t.kill());
+      // each breakpoint tracks its own copy of the layers (the other is display: none)
+      const mm = gsap.matchMedia();
+      const track = (selector: string, line: string) => () => {
+        const blocks = gsap.utils.toArray<HTMLElement>(selector, root.current);
+        const triggers = blocks.map((b, i) =>
+          ScrollTrigger.create({
+            trigger: b,
+            start: `top ${line}`,
+            end: `bottom ${line}`,
+            onToggle: (self) => {
+              if (self.isActive) setActive(i);
+            },
+          }),
+        );
+        return () => triggers.forEach((t) => t.kill());
+      };
+      mm.add("(min-width: 1024px)", track("[data-layer]", "55%"));
+      mm.add("(max-width: 1023px)", track("[data-layer-m]", "60%"));
+      return () => mm.revert();
     },
     { scope: root },
   );
 
-  const jump = (i: number) => {
-    const b = root.current?.querySelectorAll<HTMLElement>("[data-layer]")[i];
+  const jump = (i: number, selector = "[data-layer]") => {
+    const b = root.current?.querySelectorAll<HTMLElement>(selector)[i];
     if (!b) return;
     const y = b.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.3;
     window.scrollTo({ top: y, behavior: "smooth" });
@@ -129,54 +139,89 @@ export function ApCapabilities() {
         {/* the stack: model on top, metal at the bottom */}
         <div className="col-span-5">
           <div className="sticky top-28">
-            <div className="relative pl-8">
-              {/* the signal: a rail with a crimson fill climbing to the active layer */}
-              <span aria-hidden className="absolute top-0 bottom-0 left-2 w-px bg-hairline" />
+            <div className="relative">
+              {/* the signal: a trace with a crimson fill climbing to the active layer's pad */}
+              <span aria-hidden className="absolute top-0 bottom-0 left-[52px] w-px bg-hairline" />
               <span
                 aria-hidden
-                className="absolute bottom-0 left-2 w-px bg-ember shadow-[0_0_12px_rgba(240,40,60,0.8)] transition-[height] duration-700 ease-spring"
-                style={{ height: `${((active + 0.5) / n) * 100}%` }}
+                className="absolute bottom-0 left-[52px] w-px bg-ember shadow-[0_0_12px_rgba(240,40,60,0.8)] transition-[height] duration-700 ease-spring"
+                style={{ height: `calc(${active} * 4rem + 1.75rem)` }}
               />
               <ol className="flex flex-col-reverse gap-2">
-                {LAYERS.map((l, i) => (
-                  <li key={l.group}>
-                    <button
-                      type="button"
-                      onClick={() => jump(i)}
-                      aria-current={active === i ? "step" : undefined}
-                      className={cn(
-                        "group relative flex h-14 w-full items-center justify-between rounded-[10px] border px-5 text-left transition-[background-color,border-color,transform] duration-500 ease-spring",
-                        active === i
-                          ? "translate-x-2 border-ember bg-[linear-gradient(90deg,rgba(240,40,60,0.22),rgba(240,40,60,0.04))]"
-                          : i < active
-                            ? "border-ember-line bg-[#120608]"
-                            : "border-hairline bg-core hover:border-hairline-strong",
-                      )}
-                    >
+                {LAYERS.map((l, i) => {
+                  const on = active === i;
+                  const passed = i < active;
+                  return (
+                    <li key={l.group} className="relative pl-[76px]">
                       <span
                         aria-hidden
                         className={cn(
-                          "absolute top-1/2 -left-[1.69rem] size-2.5 -translate-y-1/2 rounded-full border transition-colors duration-500",
-                          i <= active ? "border-ember bg-ember" : "border-hairline-strong bg-obsidian",
-                        )}
-                      />
-                      <span
-                        className={cn(
-                          "font-headline text-[17px] font-semibold tracking-[-0.01em] transition-colors",
-                          active === i ? "text-ink" : "text-ink-muted group-hover:text-ink",
+                          "absolute top-1/2 left-0 -translate-y-1/2 font-mono text-[11px] tracking-[0.08em] transition-colors duration-500",
+                          on ? "text-ember-text" : passed ? "text-ink-muted" : "text-ink-faint"
                         )}
                       >
-                        {l.group}
+                        L{i + 1}
                       </span>
-                      <span className={cn("font-mono text-[12px] transition-colors", active === i ? "text-ember-text" : "text-ink-faint")}>
-                        {l.short}
-                      </span>
-                    </button>
-                  </li>
-                ))}
+                      {/* the trace from the rail into the layer */}
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "absolute top-1/2 left-[53px] h-px transition-[width,background-color] duration-500 ease-spring",
+                          on
+                            ? "w-[31px] bg-ember"
+                            : passed
+                              ? "w-[23px] bg-ember-line"
+                              : "w-[23px] bg-hairline"
+                        )}
+                      />
+                      {/* the via: a square pad sitting on the rail */}
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "absolute top-1/2 left-[52.5px] -translate-x-1/2 -translate-y-1/2 rounded-[2px] border transition-all duration-500 ease-spring",
+                          on
+                            ? "size-3.5 border-ember bg-ember shadow-[0_0_0_4px_rgba(240,40,60,0.18),0_0_14px_rgba(240,40,60,0.7)]"
+                            : passed
+                              ? "size-2.5 border-ember bg-ember/80"
+                              : "size-2.5 border-hairline-strong bg-obsidian"
+                        )}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => jump(i)}
+                        aria-current={on ? "step" : undefined}
+                        className={cn(
+                          "group relative flex h-14 w-full items-center justify-between rounded-[10px] border px-5 text-left transition-[background-color,border-color,transform] duration-500 ease-spring",
+                          on
+                            ? "translate-x-2 border-ember bg-[linear-gradient(90deg,rgba(240,40,60,0.22),rgba(240,40,60,0.04))]"
+                            : passed
+                              ? "border-ember-line bg-[#120608]"
+                              : "border-hairline bg-core hover:border-hairline-strong"
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "font-headline text-[17px] font-semibold tracking-[-0.01em] transition-colors",
+                            on ? "text-ink" : "text-ink-muted group-hover:text-ink"
+                          )}
+                        >
+                          {l.group}
+                        </span>
+                        <span
+                          className={cn(
+                            "font-mono text-[12px] transition-colors",
+                            on ? "text-ember-text" : "text-ink-faint"
+                          )}
+                        >
+                          {l.short}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
               </ol>
             </div>
-            <p className="mt-5 pl-8 font-mono text-[12px] text-ink-faint">
+            <p className="mt-5 pl-[76px] font-mono text-[12px] text-ink-faint">
               Layer {active + 1} of {n} · {LAYERS[active].where}
             </p>
           </div>
@@ -190,7 +235,7 @@ export function ApCapabilities() {
               data-layer
               className={cn(
                 "border-t border-hairline py-12 transition-opacity duration-500 first:border-t-0 first:pt-0",
-                active === i ? "opacity-100" : "opacity-40",
+                active === i ? "opacity-100" : "opacity-40"
               )}
             >
               <LayerBody layer={l} index={i} lit={active === i} />
@@ -199,41 +244,88 @@ export function ApCapabilities() {
         </div>
       </div>
 
-      {/* phones and tablets */}
-      <div className="divide-y divide-hairline border-y border-hairline lg:hidden">
+      {/* phones and tablets: a sticky trace across the top lights up layer by layer */}
+      <div className="lg:hidden">
+        <div className="sticky top-0 z-20 -mx-4 border-b border-hairline bg-obsidian px-4 pt-[92px] pb-3 sm:-mx-6 sm:px-6">
+          <div className="relative px-1.5">
+            <span aria-hidden className="absolute top-[7px] right-1.5 left-1.5 h-px bg-hairline" />
+            <span
+              aria-hidden
+              className="absolute top-[7px] left-1.5 h-px bg-ember shadow-[0_0_10px_rgba(240,40,60,0.8)] transition-[width] duration-700 ease-spring"
+              style={{ width: `calc((100% - 0.75rem) * ${active / (n - 1)})` }}
+            />
+            <ol className="relative flex justify-between">
+              {LAYERS.map((l, i) => (
+                <li key={l.group} className="flex w-0 flex-col items-center">
+                  <button
+                    type="button"
+                    onClick={() => jump(i, "[data-layer-m]")}
+                    aria-label={l.group}
+                    aria-current={active === i ? "step" : undefined}
+                    className="grid size-11 -translate-y-[15px] place-items-center"
+                  >
+                    <span
+                      className={cn(
+                        "rounded-[2px] border transition-all duration-500 ease-spring",
+                        active === i
+                          ? "size-3.5 border-ember bg-ember shadow-[0_0_0_4px_rgba(240,40,60,0.18),0_0_14px_rgba(240,40,60,0.7)]"
+                          : i < active
+                            ? "size-2.5 border-ember bg-ember/80"
+                            : "size-2.5 border-hairline-strong bg-obsidian",
+                      )}
+                    />
+                  </button>
+                  <span
+                    className={cn(
+                      "-mt-4 font-mono text-[10.5px] transition-colors",
+                      active === i ? "text-ember-text" : "text-ink-faint",
+                    )}
+                  >
+                    L{i + 1}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <p className="mt-1.5 truncate font-mono text-[11.5px] text-ink-muted">
+            <span className="text-ink">{LAYERS[active].group}</span> · {LAYERS[active].where}
+          </p>
+        </div>
         {LAYERS.map((l, i) => (
-          <details key={l.group} open={i === 0} className="group py-1">
-            <summary className="flex min-h-14 list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
-              <span>
-                <span className="block font-headline text-[20px] leading-tight font-semibold text-ink group-open:text-ember-text">
-                  {l.group}
-                </span>
-                <span className="mt-0.5 block font-mono text-[12px] text-ink-faint">{l.where}</span>
-              </span>
-              <span
-                aria-hidden
-                className="grid size-9 shrink-0 place-items-center rounded-full border border-hairline text-ink-muted transition-transform duration-300 group-open:rotate-45"
-              >
-                +
-              </span>
-            </summary>
-            <div className="pb-6">
-              <LayerBody layer={l} index={i} lit={false} compact />
-            </div>
-          </details>
+          <section
+            key={l.group}
+            data-layer-m
+            className={cn(
+              "border-t border-hairline py-10 transition-opacity duration-500 first:border-t-0",
+              active === i ? "opacity-100" : "opacity-45",
+            )}
+          >
+            <LayerBody layer={l} index={i} lit={active === i} />
+          </section>
         ))}
       </div>
     </div>
   );
 }
 
-function LayerBody({ layer, index, lit, compact }: { layer: Layer; index: number; lit: boolean; compact?: boolean }) {
+function LayerBody({
+  layer,
+  index,
+  lit,
+  compact,
+}: {
+  layer: Layer;
+  index: number;
+  lit: boolean;
+  compact?: boolean;
+}) {
   return (
     <div>
       {!compact ? (
         <>
           <p className="font-mono text-[12px] text-ink-faint">
-            <span className={lit ? "text-ember-text" : undefined}>Layer {index + 1}</span> · {layer.where}
+            <span className={lit ? "text-ember-text" : undefined}>Layer {index + 1}</span> ·{" "}
+            {layer.where}
           </p>
           <h3 className="mt-2 font-headline text-[clamp(1.6rem,2.4vw,2.2rem)] leading-tight font-bold tracking-[-0.02em] text-ink">
             {layer.group}
@@ -246,7 +338,9 @@ function LayerBody({ layer, index, lit, compact }: { layer: Layer; index: number
             key={s.name}
             className={cn(
               "rounded-md border px-2.5 py-1 font-mono text-[12.5px] transition-colors duration-500",
-              lit ? "border-ember-line bg-ember-soft text-ink" : "border-hairline bg-shell text-ink-muted",
+              lit
+                ? "border-ember-line bg-ember-soft text-ink"
+                : "border-hairline bg-shell text-ink-muted"
             )}
           >
             {s.name}
@@ -256,7 +350,10 @@ function LayerBody({ layer, index, lit, compact }: { layer: Layer; index: number
 
       <ul className="mt-6 space-y-2.5">
         {layer.proof.map((p) => (
-          <li key={p.at + p.what} className="grid grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)] gap-4 font-body text-[15px] leading-snug">
+          <li
+            key={p.at + p.what}
+            className="grid grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)] gap-4 font-body text-[15px] leading-snug"
+          >
             <span className="font-semibold text-ink">{p.at}</span>
             <span className="text-ink-muted">{p.what}</span>
           </li>

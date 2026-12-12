@@ -16,6 +16,9 @@
  */
 import { ASCII_FS, BLOOM_EXTRACT_FS, BLUR_FS, COMP_FS, QUAD_VS, SCENE_FS } from "./shaders";
 
+/** Radius of the clickable iris, as a share of the canvas's shorter side. */
+export const IRIS_HIT = 0.16;
+
 export const EYE_NAMES = [
   "1-Tomoe",
   "2-Tomoe",
@@ -741,6 +744,12 @@ export class FramekindEyeEngine {
     }
   }
 
+  /** Whether a viewport point falls on the iris (the eye is drawn centered in the canvas). */
+  onIris(x: number, y: number) {
+    const r = this.canvas.getBoundingClientRect();
+    return Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) < IRIS_HIT * Math.min(r.width, r.height);
+  }
+
   setClickEvolves(on: boolean) {
     this.opts.clickEvolves = on;
   }
@@ -1143,7 +1152,7 @@ export class FramekindEyeEngine {
     on(window, "pointerup", (e) => {
       const wasDown = this.isPointerDown;
       this.isPointerDown = false;
-      if (this.opts.clickEvolves && wasDown && e.target === canvas) {
+      if (this.opts.clickEvolves && wasDown && e.target === canvas && this.onIris(e.clientX, e.clientY)) {
         if (Math.hypot(e.clientX - this.downX, e.clientY - this.downY) < 10) {
           this.jumpToEye(this.stepInSequence(1), !this.isAuto);
         }

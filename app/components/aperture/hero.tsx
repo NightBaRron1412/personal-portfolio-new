@@ -26,6 +26,7 @@ export function ApertureHero() {
   const stage = useRef<HTMLDivElement>(null);
   const copy = useRef<HTMLDivElement>(null);
   const veil = useRef<HTMLDivElement>(null);
+  const rings = useRef<HTMLDivElement>(null);
   const cue = useRef<HTMLDivElement>(null);
   const crows = useRef<CrowsApi>(null);
   const engine = useRef<FramekindEyeEngine | null>(null);
@@ -67,7 +68,7 @@ export function ApertureHero() {
         scrollTrigger: {
           trigger: section.current,
           start: "top top",
-          end: () => `+=${Math.round(window.innerHeight * 1.1)}`,
+          end: () => `+=${Math.round(window.innerHeight * 0.85)}`,
           pin: true,
           scrub: 0.6,
           invalidateOnRefresh: true,
@@ -83,7 +84,15 @@ export function ApertureHero() {
       tl.to(cue.current, { autoAlpha: 0, duration: 0.08 }, 0)
         .to(copy.current, { autoAlpha: 0, y: -80, duration: 0.4 }, 0)
         .to(stage.current, { scale: 3.6, duration: 1, ease: "power2.in" }, 0)
-        .to(veil.current, { autoAlpha: 1, duration: 0.3 }, 0.7);
+        // genjutsu: the pupil opens onto the crimson sky the rest of the site lives in
+        .set(veil.current, { autoAlpha: 1 }, 0.5)
+        .fromTo(veil.current, { "--ap-open": "0%" }, { "--ap-open": "80%", duration: 0.42, ease: "power2.in" }, 0.5)
+        .fromTo(
+          rings.current?.children ?? [],
+          { scale: 0.05, autoAlpha: 0.9 },
+          { scale: 3.2, autoAlpha: 0, duration: 0.5, stagger: 0.09, ease: "power1.out" },
+          0.52,
+        );
       return () => {
         tl.scrollTrigger?.kill();
         tl.kill();
@@ -133,7 +142,7 @@ export function ApertureHero() {
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] bg-linear-to-t from-obsidian via-obsidian/70 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-linear-to-t from-obsidian via-obsidian/80 to-transparent"
       />
 
       <Crows ref={crows} className="absolute inset-0 z-20" />
@@ -142,15 +151,14 @@ export function ApertureHero() {
         ref={copy}
         className="pointer-events-none absolute inset-x-0 bottom-0 z-10 mx-auto max-w-6xl px-5 pb-10 sm:px-8 sm:pb-14 lg:pb-16"
       >
-        <p className="font-mono text-[11.5px] font-medium tracking-[0.14em] text-ink-muted uppercase">
-          Senior software engineer · AMD ROCm
-        </p>
-        <h1 className="mt-4 font-headline text-[clamp(50px,8.6vw,132px)] leading-[0.86] font-extrabold tracking-[-0.045em] [font-stretch:112%]">
+        <h1 className="font-headline text-[clamp(60px,10vw,168px)] leading-[0.86] font-extrabold tracking-[-0.05em] [font-stretch:112%] [text-shadow:0_4px_40px_rgba(0,0,0,0.65)]">
           Amir <span className="text-ember">Shetaia</span>
         </h1>
-        <p className="mt-5 max-w-xl text-[17px] leading-snug text-ink-muted sm:text-xl">
-          I build the layers most software never sees: <span className="text-ink">GPU drivers</span>, deterministic{" "}
-          <span className="text-ink">solvers</span>, and the systems underneath.
+        <p className="mt-5 font-headline text-[clamp(19px,2vw,28px)] leading-tight font-semibold tracking-[-0.01em] text-ink">
+          Senior Software Engineer <span className="text-ink-muted">at</span> AMD
+        </p>
+        <p className="mt-2 max-w-xl text-[16px] leading-snug text-ink-muted sm:text-[18px]">
+          GPU drivers for ROCm, deterministic solvers, and the systems underneath.
         </p>
         <div className="pointer-events-auto mt-7 flex flex-wrap items-center gap-3">
           <button
@@ -200,7 +208,14 @@ export function ApertureHero() {
         </button>
       </div>
 
-      <div ref={veil} aria-hidden className="pointer-events-none invisible absolute inset-0 z-30 bg-obsidian opacity-0" />
+      <div ref={veil} aria-hidden className="ap-genjutsu pointer-events-none invisible absolute inset-0 z-30 overflow-hidden">
+        <div className="ap-genjutsu-sky" />
+        <div ref={rings}>
+          <span className="ap-genjutsu-ring" />
+          <span className="ap-genjutsu-ring" />
+          <span className="ap-genjutsu-ring" />
+        </div>
+      </div>
     </section>
   );
 }

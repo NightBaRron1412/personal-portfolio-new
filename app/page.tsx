@@ -5,6 +5,7 @@ import { ApertureHero } from "./components/aperture/hero";
 import { Boot } from "./components/aperture/boot";
 import { GenjutsuTransition } from "./components/aperture/genjutsu";
 import { Hud } from "./components/aperture/hud";
+import { GenjutsuWorld } from "./components/aperture/genjutsu-world";
 import { SmoothScroll } from "./components/ds/smooth-scroll";
 import { WorkedAt } from "./components/worked-at";
 import { Section } from "./components/section";
@@ -31,6 +32,7 @@ export default function HomePage() {
       >
         Skip to content
       </a>
+      <GenjutsuWorld />
       <ScrollProgress />
       <Nav />
       <main id="content" className="relative z-10">

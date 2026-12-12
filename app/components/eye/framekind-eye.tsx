@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { cn } from "@/lib/utils";
 import { useReducedMotion } from "../ds/use-motion";
-import { FramekindEyeEngine } from "./framekind/engine";
+import { FramekindEyeEngine, IRIS_HIT } from "./framekind/engine";
 
 export { EYE_COUNT, EYE_NAMES } from "./framekind/engine";
 
@@ -45,6 +45,9 @@ export function FramekindEye({
   const engine = useRef<FramekindEyeEngine | null>(null);
   const reduced = useReducedMotion();
   const [mode, setMode] = useState<EyeMode>("starting");
+  // the hand cursor and the ring only appear over the iris, the part a click acts on
+  const [overIris, setOverIris] = useState(false);
+  const [irisSize, setIrisSize] = useState(0);
   const cbs = useRef({ onEyeChange, onMode });
   cbs.current = { onEyeChange, onMode };
   const pausedRef = useRef(paused);
@@ -127,13 +130,49 @@ export function FramekindEye({
     engine.current?.setClickEvolves(clickEvolves);
   }, [clickEvolves]);
 
+  useEffect(() => {
+    const cv = canvasRef.current;
+    if (!cv || !clickEvolves) return;
+    const fit = () => {
+      const r = cv.getBoundingClientRect();
+      setIrisSize(2 * IRIS_HIT * Math.min(r.width, r.height));
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(cv);
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const r = cv.getBoundingClientRect();
+      const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+      setOverIris(d < IRIS_HIT * Math.min(r.width, r.height));
+    };
+    const out = () => setOverIris(false);
+    cv.addEventListener("pointermove", move, { passive: true });
+    cv.addEventListener("pointerleave", out);
+    return () => {
+      ro.disconnect();
+      cv.removeEventListener("pointermove", move);
+      cv.removeEventListener("pointerleave", out);
+    };
+  }, [clickEvolves]);
+
   return (
     <div aria-hidden className={cn("relative overflow-hidden bg-[#030407]", className)} data-eye-mode={mode}>
       <canvas
         ref={canvasRef}
-        className={cn("block h-full w-full", clickEvolves && "cursor-pointer")}
+        className={cn("block h-full w-full", clickEvolves && overIris && "cursor-pointer")}
         style={{ touchAction: "pan-y" }}
       />
+      {clickEvolves && irisSize > 0 ? (
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[rgba(255,60,80,0.55)] shadow-[0_0_24px_rgba(240,24,46,0.35),inset_0_0_24px_rgba(240,24,46,0.25)] transition-[opacity,transform] duration-500 ease-out",
+            overIris ? "scale-100 opacity-100" : "scale-[1.08] opacity-0",
+          )}
+          style={{ width: irisSize, height: irisSize }}
+        />
+      ) : null}
     </div>
   );
 }

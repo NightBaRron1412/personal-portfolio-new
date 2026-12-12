@@ -1401,3 +1401,56 @@ a:focus-visible, button:focus-visible {
   [class*="ap-glitch-once"] { animation: none !important; }
 }
 html[data-force-motion="false"] [class*="ap-glitch-once"] { animation: none !important; }
+
+/* Genjutsu world: the shared sky behind everything below the hero */
+.ap-world {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.ap-world[data-on] {
+  opacity: 1;
+}
+.ap-world-sky,
+.ap-genjutsu-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 70% at 78% -8%, rgba(150, 10, 30, 0.34), transparent 60%),
+    radial-gradient(90% 60% at 10% 110%, rgba(90, 6, 20, 0.28), transparent 65%),
+    var(--color-obsidian, #070506);
+}
+.ap-world-moon {
+  position: absolute;
+  top: -14vmin;
+  right: -16vmin;
+  width: 46vmin;
+  height: 46vmin;
+  opacity: 0.2;
+}
+.ap-world-mist {
+  opacity: 0.32;
+}
+.ap-world-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(130% 100% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.55));
+}
+
+/* The dive's last beat: the pupil opens onto that sky, with genjutsu rings */
+.ap-genjutsu {
+  clip-path: circle(var(--ap-open, 0%) at 50% 48%);
+}
+.ap-genjutsu-ring {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 40vmax;
+  height: 40vmax;
+  margin: -20vmax 0 0 -20vmax;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 40, 64, 0.65);
+  box-shadow:
+    0 0 24px rgba(240, 24, 46, 0.55),
+    inset 0 0 24px rgba(240, 24, 46, 0.35);
+  opacity: 0;
+}
