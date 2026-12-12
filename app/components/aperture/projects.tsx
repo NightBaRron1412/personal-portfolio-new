@@ -52,7 +52,10 @@ function Reel() {
             scrub: 0.6,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
-              const i = Math.min(caseStudies.length - 1, Math.round(self.progress * (caseStudies.length - 1)));
+              const i = Math.min(
+                caseStudies.length - 1,
+                Math.round(self.progress * (caseStudies.length - 1))
+              );
               setCurrent((c) => (c === i ? c : i));
             },
           },
@@ -82,12 +85,13 @@ function Reel() {
             scrollTrigger: {
               trigger: cards[i + 1],
               start: "top bottom",
-              end: () => `top ${Math.max(76, window.innerHeight - cards[i + 1].offsetHeight - 12)}px`,
+              end: () =>
+                `top ${Math.max(76, window.innerHeight - cards[i + 1].offsetHeight - 12)}px`,
               scrub: true,
               invalidateOnRefresh: true,
               onRefresh: place,
             },
-          }),
+          })
         );
         return () => {
           tweens.forEach((t) => t.kill());
@@ -99,17 +103,26 @@ function Reel() {
       });
       return () => mm.revert();
     },
-    { scope: root },
+    { scope: root }
   );
 
   return (
-    <div ref={root} className="group/reel relative data-[reel=on]:mx-[calc(50%-50vw)] data-[reel=on]:flex data-[reel=on]:h-screen data-[reel=on]:w-screen data-[reel=on]:flex-col data-[reel=on]:justify-center data-[reel=on]:overflow-hidden">
-      <div ref={track} className="flex flex-col gap-6 group-data-[reel=on]/reel:w-max group-data-[reel=on]/reel:flex-row group-data-[reel=on]/reel:gap-10 group-data-[reel=on]/reel:px-[max(2rem,calc(50vw-36rem))]">
+    <div
+      ref={root}
+      className="group/reel relative data-[reel=on]:mx-[calc(50%-50vw)] data-[reel=on]:flex data-[reel=on]:h-screen data-[reel=on]:w-screen data-[reel=on]:flex-col data-[reel=on]:justify-center data-[reel=on]:overflow-hidden"
+    >
+      <div
+        ref={track}
+        className="flex flex-col gap-6 group-data-[reel=on]/reel:w-max group-data-[reel=on]/reel:flex-row group-data-[reel=on]/reel:gap-10 group-data-[reel=on]/reel:px-[max(2rem,calc(50vw-36rem))]"
+      >
         {caseStudies.map((c, i) => (
           <Card key={c.slug} study={c} index={i} active={current === i} />
         ))}
       </div>
-      <div aria-hidden className="mt-8 hidden items-center gap-4 px-[max(2rem,calc(50vw-36rem))] font-mono text-[12px] text-ink-faint group-data-[reel=on]/reel:flex">
+      <div
+        aria-hidden
+        className="mt-8 hidden items-center gap-4 px-[max(2rem,calc(50vw-36rem))] font-mono text-[12px] text-ink-faint group-data-[reel=on]/reel:flex"
+      >
         <span className="text-ember-text">{String(current + 1).padStart(2, "0")}</span>
         <span className="relative h-px w-40 bg-hairline">
           <span
@@ -130,7 +143,7 @@ function Card({ study, index, active }: { study: CaseStudy; index: number; activ
       className={cn(
         "rounded-bezel border border-hairline bg-shell p-1.5 group-data-[reel=on]/reel:w-[min(72rem,84vw)] group-data-[reel=on]/reel:shrink-0",
         "transition-[border-color] duration-500",
-        active && "group-data-[reel=on]/reel:border-ember-line",
+        active && "group-data-[reel=on]/reel:border-ember-line"
       )}
     >
       {/* Phones read it top-down: name first, then the figure, then the numbers.
@@ -144,7 +157,7 @@ function Card({ study, index, active }: { study: CaseStudy; index: number; activ
             key={active ? "on" : "off"}
             className={cn(
               "mt-3 font-headline text-[clamp(1.75rem,2.6vw,2.4rem)] leading-[1.05] font-bold tracking-[-0.025em] text-ink",
-              active && "group-data-[reel=on]/reel:ap-glitch-once",
+              active && "group-data-[reel=on]/reel:ap-glitch-once"
             )}
           >
             {study.title.split(":")[0]}
@@ -153,10 +166,15 @@ function Card({ study, index, active }: { study: CaseStudy; index: number; activ
             </span>
           </h3>
         </header>
-        <ProjectSpecimen kind={study.specimen} className="w-full lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:min-h-[26rem]" />
+        <ProjectSpecimen
+          kind={study.specimen}
+          className="w-full lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:min-h-[26rem]"
+        />
         <div className="flex min-w-0 flex-col lg:col-start-2 lg:row-start-2">
           {/* the full story lives in the case study; phones skip straight to the numbers */}
-          <p className="mt-4 hidden max-w-[52ch] font-body text-[16px] leading-relaxed text-ink-muted lg:block">{study.description}</p>
+          <p className="mt-4 hidden max-w-[52ch] font-body text-[16px] leading-relaxed text-ink-muted lg:block">
+            {study.description}
+          </p>
 
           <dl className="grid grid-cols-3 gap-3 border-t border-hairline pt-5 lg:mt-6">
             {study.metrics.map((m) => (
@@ -165,7 +183,9 @@ function Card({ study, index, active }: { study: CaseStudy; index: number; activ
                 <dd className="font-headline text-[clamp(0.9rem,1.35vw,1.3rem)] leading-tight font-bold tracking-[-0.02em] [overflow-wrap:anywhere] text-ember-text">
                   {m.value}
                 </dd>
-                <dd className="mt-1 font-body text-[13px] leading-snug text-ink-faint">{m.label}</dd>
+                <dd className="mt-1 font-body text-[13px] leading-snug text-ink-faint">
+                  {m.label}
+                </dd>
               </div>
             ))}
           </dl>
@@ -173,7 +193,13 @@ function Card({ study, index, active }: { study: CaseStudy; index: number; activ
           <div className="mt-auto flex flex-wrap gap-3 pt-7">
             <PillLink href={`/work/${study.slug}`} label="Read the case study" variant="primary" />
             {study.repo ? (
-              <PillLink href={study.repo} label="Code" meta="GitHub" variant="tertiary" icon={<Github className="size-4" />} />
+              <PillLink
+                href={study.repo}
+                label="Code"
+                meta="GitHub"
+                variant="tertiary"
+                icon={<Github className="size-4" />}
+              />
             ) : null}
           </div>
         </div>
@@ -184,7 +210,9 @@ function Card({ study, index, active }: { study: CaseStudy; index: number; activ
 
 function Archive() {
   const grid = useRef<HTMLUListElement>(null);
-  const pending = useRef<{ state: Flip.FlipState; height: number; leaving: HTMLElement[] } | null>(null);
+  const pending = useRef<{ state: Flip.FlipState; height: number; leaving: HTMLElement[] } | null>(
+    null
+  );
   const busy = useRef(false);
   // a click that lands mid-animation is kept and played as soon as it ends
   const queued = useRef<(typeof archiveTags)[number] | null>(null);
@@ -195,7 +223,8 @@ function Archive() {
   useEffect(() => setReady(true), []);
 
   const reduced = () =>
-    document.documentElement.dataset.forceMotion === "false" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.documentElement.dataset.forceMotion === "false" ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const choose = (t: (typeof archiveTags)[number]) => {
     const ul = grid.current;
@@ -209,7 +238,9 @@ function Archive() {
       return;
     }
     busy.current = true;
-    const cards = Array.from(ul.querySelectorAll<HTMLElement>("[data-card]")).filter((c) => c.offsetParent !== null);
+    const cards = Array.from(ul.querySelectorAll<HTMLElement>("[data-card]")).filter(
+      (c) => c.offsetParent !== null
+    );
     const leaving = cards.filter((c) => t !== "All" && c.dataset.tag !== t);
     const staying = cards.filter((c) => !leaving.includes(c));
     const commit = () => {
@@ -244,8 +275,14 @@ function Archive() {
     if (!ul || !p) return;
     pending.current = null;
     gsap.set(p.leaving, { clearProps: "opacity,transform" });
-    const visible = Array.from(ul.querySelectorAll<HTMLElement>("[data-card]")).filter((c) => c.offsetParent !== null);
-    gsap.fromTo(ul, { height: p.height }, { height: ul.offsetHeight, duration: 0.75, ease: "spring", clearProps: "height" });
+    const visible = Array.from(ul.querySelectorAll<HTMLElement>("[data-card]")).filter(
+      (c) => c.offsetParent !== null
+    );
+    gsap.fromTo(
+      ul,
+      { height: p.height },
+      { height: ul.offsetHeight, duration: 0.75, ease: "spring", clearProps: "height" }
+    );
     Flip.from(p.state, {
       targets: visible,
       duration: 0.75,
@@ -255,7 +292,7 @@ function Archive() {
         gsap.fromTo(
           els,
           { opacity: 0, y: 26, scale: 0.96 },
-          { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: "spring", stagger: 0.06, delay: 0.12 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: "spring", stagger: 0.06, delay: 0.12 }
         ),
       onComplete: release,
     });
@@ -282,7 +319,12 @@ function Archive() {
             Products, tools and experiments.
           </p>
         </div>
-        <div role="group" aria-label="Filter projects" data-ready={ready ? "true" : undefined} className="flex flex-wrap gap-2">
+        <div
+          role="group"
+          aria-label="Filter projects"
+          data-ready={ready ? "true" : undefined}
+          className="flex flex-wrap gap-2"
+        >
           {archiveTags.map((t) => (
             <button
               key={t}
@@ -293,7 +335,7 @@ function Archive() {
                 "min-h-11 rounded-pill border px-4 font-body text-[14px] font-semibold transition-colors duration-300",
                 tag === t
                   ? "border-ember bg-ember text-white"
-                  : "border-hairline text-ink-muted hover:border-hairline-strong hover:text-ink",
+                  : "border-hairline text-ink-muted hover:border-hairline-strong hover:text-ink"
               )}
             >
               {t}
@@ -305,36 +347,55 @@ function Archive() {
       {/* one reveal for the whole grid: per-card reveals left cards that were
           filtered out unrevealed, so they popped in late when shown again */}
       <Reveal className="mt-10">
-      <ul ref={grid} className="grid content-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {archive.map((p) => (
-          <li
-            key={p.title}
-            data-card
-            data-tag={p.tag}
-            data-flip-id={p.title}
-            className={cn(tag !== "All" && p.tag !== tag && "hidden")}
-          >
+        <ul ref={grid} className="grid content-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {archive.map((p) => (
+            <li
+              key={p.title}
+              data-card
+              data-tag={p.tag}
+              data-flip-id={p.title}
+              className={cn(tag !== "All" && p.tag !== tag && "hidden")}
+            >
               <article className="flex h-full flex-col rounded-core border border-hairline bg-core p-6 transition-colors duration-300 hover:border-hairline-strong">
                 <p className="font-mono text-[12px] text-ink-faint">{p.category}</p>
-                <h4 className="mt-2 font-headline text-[21px] leading-tight font-bold tracking-[-0.015em] text-ink">{p.title}</h4>
-                <p className="mt-3 line-clamp-3 font-body text-[15px] leading-relaxed text-ink-muted" title={p.description}>{p.description}</p>
-                <p className="mt-4 font-mono text-[12px] leading-relaxed text-ink-faint">{p.tech.join(" · ")}</p>
+                <h4 className="mt-2 font-headline text-[21px] leading-tight font-bold tracking-[-0.015em] text-ink">
+                  {p.title}
+                </h4>
+                <p
+                  className="mt-3 line-clamp-3 font-body text-[15px] leading-relaxed text-ink-muted"
+                  title={p.description}
+                >
+                  {p.description}
+                </p>
+                <p className="mt-4 font-mono text-[12px] leading-relaxed text-ink-faint">
+                  {p.tech.join(" · ")}
+                </p>
                 <div className="mt-auto flex gap-5 pt-5 font-body text-[14px] font-semibold">
                   {p.repo ? (
-                    <a href={p.repo} target="_blank" rel="noreferrer noopener" className="text-ink underline decoration-hairline-strong underline-offset-4 hover:text-ember-text hover:decoration-ember">
+                    <a
+                      href={p.repo}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="text-ink underline decoration-hairline-strong underline-offset-4 hover:text-ember-text hover:decoration-ember"
+                    >
                       Code
                     </a>
                   ) : null}
                   {p.demo ? (
-                    <a href={p.demo} target="_blank" rel="noreferrer noopener" className="text-ink underline decoration-hairline-strong underline-offset-4 hover:text-ember-text hover:decoration-ember">
+                    <a
+                      href={p.demo}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="text-ink underline decoration-hairline-strong underline-offset-4 hover:text-ember-text hover:decoration-ember"
+                    >
                       {p.demo.includes("github.com") ? "Download" : "Live"}
                     </a>
                   ) : null}
                 </div>
               </article>
-          </li>
-        ))}
-      </ul>
+            </li>
+          ))}
+        </ul>
       </Reveal>
     </div>
   );

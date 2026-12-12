@@ -100,7 +100,7 @@ export function ApCapabilities() {
   const [active, setActive] = useState(0);
 
   useMotionGSAP(
-    () => {
+    ({ reduced }) => {
       // each breakpoint tracks its own copy of the layers (the other is display: none)
       const mm = gsap.matchMedia();
       const track = (selector: string, line: string) => () => {
@@ -113,15 +113,82 @@ export function ApCapabilities() {
             onToggle: (self) => {
               if (self.isActive) setActive(i);
             },
-          }),
+          })
         );
         return () => triggers.forEach((t) => t.kill());
       };
       mm.add("(min-width: 1024px)", track("[data-layer]", "55%"));
       mm.add("(max-width: 1023px)", track("[data-layer-m]", "60%"));
+      // Phones: each layer is a shot. Its giant numeral drifts behind it, the
+      // title rises out of a mask, the tools snap in and the proof slides home,
+      // all tied to the scroll so the finger directs the cut.
+      if (!reduced) {
+        mm.add("(max-width: 1023px)", () => {
+          const shots = gsap.utils.toArray<HTMLElement>("[data-layer-m]", root.current);
+          const tweens = shots.flatMap((shot) => {
+            const q = gsap.utils.selector(shot);
+            const enter = gsap
+              .timeline({
+                defaults: { ease: "power2.out" },
+                scrollTrigger: { trigger: shot, start: "top 92%", end: "top 40%", scrub: 0.4 },
+              })
+              .from(q("[data-head]"), { yPercent: 110, duration: 0.5 }, 0)
+              .from(q("[data-kicker]"), { autoAlpha: 0, x: -16, duration: 0.4 }, 0)
+              .from(
+                q("[data-chip]"),
+                { autoAlpha: 0, y: 14, scale: 0.86, stagger: 0.03, duration: 0.35 },
+                0.15
+              )
+              .from(
+                q("[data-proof]"),
+                { autoAlpha: 0, x: -24, stagger: 0.08, duration: 0.4 },
+                0.35
+              );
+            const ghost = gsap.fromTo(
+              q("[data-ghost]"),
+              { yPercent: 40 },
+              {
+                yPercent: -40,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: shot,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: true,
+                },
+              }
+            );
+            return [enter, ghost];
+          });
+          // a crimson signal runs down the left edge through every layer
+          const trace = root.current?.querySelector<HTMLElement>("[data-trace]");
+          const fill = gsap.fromTo(
+            trace?.querySelector("[data-trace-fill]") ?? [],
+            { scaleY: 0 },
+            {
+              scaleY: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: trace,
+                start: "top 60%",
+                end: "bottom 60%",
+                scrub: true,
+              },
+            }
+          );
+          return () => {
+            tweens.forEach((t) => {
+              t.scrollTrigger?.kill();
+              t.kill();
+            });
+            fill.scrollTrigger?.kill();
+            fill.kill();
+          };
+        });
+      }
       return () => mm.revert();
     },
-    { scope: root },
+    { scope: root }
   );
 
   const jump = (i: number, selector = "[data-layer]") => {
@@ -271,14 +338,14 @@ export function ApCapabilities() {
                           ? "size-3.5 border-ember bg-ember shadow-[0_0_0_4px_rgba(240,40,60,0.18),0_0_14px_rgba(240,40,60,0.7)]"
                           : i < active
                             ? "size-2.5 border-ember bg-ember/80"
-                            : "size-2.5 border-hairline-strong bg-obsidian",
+                            : "size-2.5 border-hairline-strong bg-obsidian"
                       )}
                     />
                   </button>
                   <span
                     className={cn(
                       "-mt-4 font-mono text-[10.5px] transition-colors",
-                      active === i ? "text-ember-text" : "text-ink-faint",
+                      active === i ? "text-ember-text" : "text-ink-faint"
                     )}
                   >
                     L{i + 1}
@@ -291,18 +358,44 @@ export function ApCapabilities() {
             <span className="text-ink">{LAYERS[active].group}</span> · {LAYERS[active].where}
           </p>
         </div>
-        {LAYERS.map((l, i) => (
-          <section
-            key={l.group}
-            data-layer-m
-            className={cn(
-              "border-t border-hairline py-10 transition-opacity duration-500 first:border-t-0",
-              active === i ? "opacity-100" : "opacity-45",
-            )}
-          >
-            <LayerBody layer={l} index={i} lit={active === i} />
-          </section>
-        ))}
+        <div data-trace className="relative pl-5">
+          <span aria-hidden className="absolute top-0 bottom-0 left-0 w-px bg-hairline" />
+          <span
+            aria-hidden
+            data-trace-fill
+            className="absolute top-0 bottom-0 left-0 w-px origin-top bg-ember shadow-[0_0_10px_rgba(240,40,60,0.8)]"
+          />
+          {LAYERS.map((l, i) => (
+            <section
+              key={l.group}
+              data-layer-m
+              className={cn(
+                "relative overflow-hidden border-t border-hairline py-10 transition-opacity duration-500 first:border-t-0",
+                active === i ? "opacity-100" : "opacity-45"
+              )}
+            >
+              <span
+                aria-hidden
+                data-ghost
+                className="pointer-events-none absolute -top-2 right-0 font-headline text-[9rem] leading-none font-extrabold tracking-[-0.06em] text-transparent [-webkit-text-stroke:1px_rgba(240,40,60,0.28)]"
+              >
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span
+                aria-hidden
+                className={cn(
+                  "absolute top-11 -left-5 size-2 -translate-x-1/2 rounded-[1px] transition-colors duration-500",
+                  active >= i
+                    ? "bg-ember shadow-[0_0_10px_rgba(240,40,60,0.9)]"
+                    : "bg-hairline-strong"
+                )}
+              />
+              <div className="relative">
+                <LayerBody layer={l} index={i} lit={active === i} />
+              </div>
+            </section>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -323,12 +416,14 @@ function LayerBody({
     <div>
       {!compact ? (
         <>
-          <p className="font-mono text-[12px] text-ink-faint">
+          <p data-kicker className="font-mono text-[12px] text-ink-faint">
             <span className={lit ? "text-ember-text" : undefined}>Layer {index + 1}</span> ·{" "}
             {layer.where}
           </p>
-          <h3 className="mt-2 font-headline text-[clamp(1.6rem,2.4vw,2.2rem)] leading-tight font-bold tracking-[-0.02em] text-ink">
-            {layer.group}
+          <h3 className="mt-2 overflow-hidden font-headline text-[clamp(1.6rem,2.4vw,2.2rem)] leading-tight font-bold tracking-[-0.02em] text-ink">
+            <span data-head className="block">
+              {layer.group}
+            </span>
           </h3>
         </>
       ) : null}
@@ -336,6 +431,7 @@ function LayerBody({
         {profile.skills[layer.group].map((s) => (
           <li
             key={s.name}
+            data-chip
             className={cn(
               "rounded-md border px-2.5 py-1 font-mono text-[12.5px] transition-colors duration-500",
               lit
@@ -352,6 +448,7 @@ function LayerBody({
         {layer.proof.map((p) => (
           <li
             key={p.at + p.what}
+            data-proof
             className="grid grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)] gap-4 font-body text-[15px] leading-snug"
           >
             <span className="font-semibold text-ink">{p.at}</span>

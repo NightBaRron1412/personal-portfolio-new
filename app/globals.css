@@ -1437,6 +1437,12 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] { animation: none !imp
 }
 
 /* The dive's last beat: the pupil opens onto that sky, with genjutsu rings */
+.ap-genjutsu-core {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(42% 30% at 50% 48%, rgba(255, 40, 64, 0.55), rgba(140, 6, 24, 0.25) 55%, transparent 100%);
+  mix-blend-mode: screen;
+}
 .ap-genjutsu {
   clip-path: circle(var(--ap-open, 0%) at 50% 48%);
 }
