@@ -254,8 +254,14 @@ const Board = memo(function Board() {
           <div className="ap-cr-face ap-cr-fw" />
           <div className="ap-cr-lid">
             <u />
-            <b>{ROLES[k].sh}</b>
-            <i>{ROLES[k].since}</i>
+            <span className="ap-cr-logo">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={encodeURI(ROLES[k].logo)} alt="" loading="lazy" decoding="async" />
+            </span>
+            <span className="ap-cr-txt">
+              <b>{ROLES[k].sh}</b>
+              <i>{ROLES[k].since}</i>
+            </span>
             <s />
           </div>
         </div>
