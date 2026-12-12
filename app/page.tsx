@@ -13,8 +13,8 @@ import { Section } from "./components/section";
 import { ApAbout } from "./components/aperture/about";
 import { ApCapabilities } from "./components/aperture/capabilities";
 import { ApProjects } from "./components/aperture/projects";
-import { Experience } from "./components/experience";
-import { Education } from "./components/education";
+import { ExperienceSwitch } from "./components/aperture/experience-switch";
+import { EducationSwitch } from "./components/aperture/education-switch";
 import { Signals } from "./components/signals";
 import { Testimonials } from "./components/testimonials";
 import { Games } from "./components/games";
@@ -62,7 +62,7 @@ export default function HomePage() {
             meta="timeline"
             lead="The path here: robotics clubs and embedded benches, then cloud, HPC, and research — and now GPU drivers at AMD."
           >
-            <Experience />
+            <ExperienceSwitch />
           </Section>
 
           <Section
@@ -72,7 +72,7 @@ export default function HomePage() {
             meta="credentials"
             lead="Where the foundations were poured — and a few moments that told me I was on the right track."
           >
-            <Education />
+            <EducationSwitch />
           </Section>
 
           <Section
