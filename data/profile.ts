@@ -108,7 +108,7 @@ export const profile = {
       logo: "/images/logos/amd.svg",
       role: "Senior Software Engineer",
       type: "Permanent Full-time",
-      dates: "Jan 2026 — Present",
+      dates: "Jan 2026 – Present",
       location: "Toronto, Ontario, Canada · On-site",
       summary:
         "Developing GPU drivers for machine learning and data center workloads on the ROCm open-source platform.",
@@ -127,7 +127,7 @@ export const profile = {
       companyUrl: "https://www.huawei.com",
       logo: "/images/logos/Huawei_Standard_logo.svg.png",
       role: "R&D Software Engineer",
-      dates: "Dec 2024 — Jan 2026",
+      dates: "Dec 2024 – Jan 2026",
       location: "Vancouver, BC (Remote)",
       summary:
         "Developed deterministic sparse linear solvers in C++ for large-scale optimization problems with a focus on HPC and reproducibility.",
@@ -146,7 +146,7 @@ export const profile = {
       companyUrl: "https://critlab.smithengineering.queensu.ca/",
       logo: "/images/logos/critlab-logo.svg",
       role: "Laboratory Manager",
-      dates: "Sep 2025 — Dec 2025",
+      dates: "Sep 2025 – Dec 2025",
       location: "Kingston, ON",
       summary:
         "Managed equipment and physical environment of the Safety Critical Software Engineering research lab.",
@@ -164,7 +164,7 @@ export const profile = {
       companyUrl: "https://critlab.smithengineering.queensu.ca/",
       logo: "/images/logos/critlab-logo.svg",
       role: "Graduate Research Assistant",
-      dates: "Sep 2024 — Dec 2025",
+      dates: "Sep 2024 – Dec 2025",
       location: "Kingston, ON",
       summary:
         "Research on integrating Large Language Models (LLMs) and NLP techniques into formal verification and anomaly detection systems.",
@@ -181,7 +181,7 @@ export const profile = {
       companyUrl: "https://www.queensu.ca",
       logo: "/images/logos/QueensLogo_colour.png",
       role: "Graduate Teaching Assistant",
-      dates: "Sep 2024 — Dec 2025",
+      dates: "Sep 2024 – Dec 2025",
       location: "Kingston, ON",
       summary:
         "Teaching assistant for ELEC 471 (Safety Critical Software Engineering) and APSC 142 (Intro to Computer Programming).",
@@ -198,7 +198,7 @@ export const profile = {
       companyUrl: "https://www.packtpub.com",
       logo: "/images/logos/Packt-Logo.png",
       role: "Technical Reviewer & Editor",
-      dates: "Jan 2023 — Oct 2024",
+      dates: "Jan 2023 – Oct 2024",
       location: "London, UK (Remote)",
       summary:
         "Technical reviewer for published books, ensuring accuracy, clarity, and relevance of technical content.",
@@ -215,7 +215,7 @@ export const profile = {
       companyUrl: "https://www.huawei.com",
       logo: "/images/logos/Huawei_Standard_logo.svg.png",
       role: "Cloud Engineer",
-      dates: "Dec 2023 — Aug 2024",
+      dates: "Dec 2023 – Aug 2024",
       location: "Cairo, Egypt",
       summary:
         "Worked on cloud infrastructure and networking solutions within the Packet Switching team.",
@@ -232,7 +232,7 @@ export const profile = {
       companyUrl: "https://www.valeo.com",
       logo: "/images/logos/Valeo_Logo.svg.png",
       role: "Embedded Software Engineer",
-      dates: "Jul 2023 — Nov 2023",
+      dates: "Jul 2023 – Nov 2023",
       location: "Cairo, Egypt",
       summary:
         "Developed embedded software for automotive systems with focus on protocol integration, testing, and CI automation.",
@@ -250,7 +250,7 @@ export const profile = {
       companyUrl: "https://www.linkedin.com/company/tekomoro/",
       logo: "/images/logos/Tekomoro.png",
       role: "Software Engineer",
-      dates: "Sep 2022 — Nov 2023",
+      dates: "Sep 2022 – Nov 2023",
       location: "Cairo, Egypt",
       summary:
         "Developed autonomous driving software for Low-Speed Autonomous Vehicles using LiDARs, cameras, and IMUs.",
@@ -267,7 +267,7 @@ export const profile = {
       companyUrl: "https://www.linkedin.com/company/uccd-mansoura-engineering/",
       logo: "/images/logos/UCCD.png",
       role: "Embedded Systems Instructor",
-      dates: "Feb 2022 — Feb 2023",
+      dates: "Feb 2022 – Feb 2023",
       location: "El Mansoura, Egypt",
       summary:
         "Delivered hands-on training in embedded systems, covering microcontrollers, sensors, and real-time applications.",
@@ -284,7 +284,7 @@ export const profile = {
       companyUrl: "https://eda.sw.siemens.com",
       logo: "/images/logos/siemens-ag-logo.svg",
       role: "Embedded Software Engineer",
-      dates: "Jul 2022 — Nov 2022",
+      dates: "Jul 2022 – Nov 2022",
       location: "Cairo, Egypt",
       summary:
         "Gained hands-on experience with MCU fundamentals, RTOS, AUTOSAR, functional safety, and embedded Linux development.",
@@ -303,7 +303,7 @@ export const profile = {
       companyUrl: "https://www.mansourarobotics.org/",
       logo: "/images/logos/Mansoura Robotics.png",
       role: "Co-Founder",
-      dates: "Feb 2021 — Oct 2022",
+      dates: "Feb 2021 – Oct 2022",
       location: "El Mansoura, Egypt",
       summary:
         "Co-founded a student-run robotics club focused on innovation, hands-on learning, and community building.",
@@ -332,7 +332,7 @@ export const profile = {
       images: [],
       details: {
         problem:
-          "Parallel sparse Cholesky factorization produced run-to-run variation — non-associative floating-point reductions and non-deterministic OpenMP scheduling gave slightly different results each run, blocking reproducible benchmarking and root-cause debugging.",
+          "Parallel sparse Cholesky factorization produced run-to-run variation: non-associative floating-point reductions and non-deterministic OpenMP scheduling gave slightly different results each run, blocking reproducible benchmarking and root-cause debugging.",
         approach:
           "Traced the non-determinism to parallel reduction order and floating-point accumulation order; introduced deterministic reduction/scheduling strategies with controlled accumulation, then profiled the hot paths to recover the throughput the determinism constraints cost.",
         results:

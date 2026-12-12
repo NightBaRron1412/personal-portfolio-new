@@ -46,7 +46,7 @@ export function Contact() {
         return;
       }
       if (!res.ok) throw new Error("Failed");
-      setFeedback("Message sent — thank you. I’ll get back to you soon.");
+      setFeedback("Message sent, thank you. I’ll get back to you soon.");
       reset();
     } catch {
       setFeedback("Couldn’t send your message. Your draft is still here; try again or use the email link.");
@@ -80,7 +80,7 @@ export function Contact() {
             Have a hard systems problem?
           </p>
           <p className="mt-3 text-sm leading-relaxed text-text-secondary">
-            Drivers, performance, reproducibility, verification — or just want to
+            Drivers, performance, reproducibility, verification, or just want to
             compare notes. I read every message and reply within a day or two.
           </p>
 
