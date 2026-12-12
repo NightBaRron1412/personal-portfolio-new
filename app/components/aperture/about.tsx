@@ -6,7 +6,7 @@ import { profile } from "@/data/profile";
 import { SplitHeading } from "../ds/split-heading";
 import { Reveal } from "../reveal";
 import { CountUp } from "../count-up";
-import { InkPortrait } from "./ink-portrait";
+import { ScanPortrait } from "./scan-portrait";
 
 type Fact = { value: ReactNode; label: string; note: string };
 
@@ -20,7 +20,7 @@ const FACTS: Fact[] = [
 /**
  * About: "pupil to portrait". The hero's dive ends in the black pupil, so this
  * section opens on black: a large statement rising line by line, the story in
- * two paragraphs, and a portrait that burns through from crimson ASCII.
+ * two paragraphs, and a portrait that resolves out of a depth scan.
  */
 export function ApAbout() {
   return (
@@ -45,15 +45,16 @@ export function ApAbout() {
 
         <figure className="order-first lg:order-none lg:col-span-5">
           <div className="rounded-bezel border border-hairline bg-shell p-1.5">
-            <InkPortrait
-              src="/images/portrait-about.webp"
-              alt={`${profile.name} at Queen's University`}
-              className="aspect-[11/14] w-full rounded-core"
+            <ScanPortrait
+              src="/images/portrait-scan.webp"
+              depth="/images/portrait-depth.png"
+              alt={`Portrait of ${profile.name}`}
+              className="aspect-[3/4] w-full rounded-core"
             />
           </div>
           <figcaption className="mt-4 flex items-baseline justify-between gap-4 font-mono text-[12px] text-ink-faint">
-            <span>Queen&apos;s University, Kingston</span>
-            <span>Now in Toronto</span>
+            <span>Depth from one photo</span>
+            <span>Toronto</span>
           </figcaption>
         </figure>
       </div>

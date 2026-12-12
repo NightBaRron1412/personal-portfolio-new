@@ -61,3 +61,10 @@ NASA does not endorse this site.
 The AS letters in the logo, favicon and app icons are glyphs from
 [Kaushan Script](https://fonts.google.com/specimen/Kaushan+Script) by Impallari Type,
 converted to vector outlines. Licensed under the SIL Open Font License 1.1.
+
+## Portrait depth map
+
+`public/images/portrait-depth.png` was generated offline from the portrait photo with
+[Depth Anything V2 Small](https://github.com/DepthAnything/Depth-Anything-V2) (Apache-2.0),
+run through the [Depth-Anything-ONNX](https://github.com/fabio-sim/Depth-Anything-ONNX) export.
+Only the generated map ships with the site; the model does not.
