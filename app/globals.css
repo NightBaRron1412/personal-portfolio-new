@@ -2029,11 +2029,43 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
     inset 0 0 0 1px rgba(0, 0, 0, 0.5);
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 0 22px;
   overflow: hidden;
+}
+.ap-cr-logo {
+  position: relative;
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  background: #fff;
+  padding: 8px;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.6),
+    0 0 calc(var(--on, 0) * 26px) rgba(240, 40, 60, 0.55);
+}
+.ap-cr-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* unpowered chips keep their logo in shadow */
+.ap-cr-logo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background: #0e0809;
+  opacity: calc(0.82 - var(--on, 0) * 0.82);
+}
+.ap-cr-txt {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
 }
 .ap-cr-lid::before {
   content: "";
@@ -2055,8 +2087,9 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
 }
 .ap-cr-lid b {
   font:
-    700 30px var(--font-mono),
+    700 26px var(--font-mono),
     monospace;
+  white-space: nowrap;
   letter-spacing: 0.02em;
   color: color-mix(in srgb, #fff calc(var(--on, 0) * 100%), #6e5458);
   text-shadow: 0 0 calc(var(--on, 0) * 18px) #f0283c;
@@ -2194,10 +2227,25 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
   max-width: 560px;
   border: 1px solid #3a2629;
   border-radius: 14px;
-  background: #0c0809;
+  background: linear-gradient(170deg, #140c0e, #0c0809 40%);
+  box-shadow:
+    0 40px 90px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
   padding: 16px;
-  transform-origin: 50% 0;
+  transform-origin: 50% 100%;
   will-change: transform, opacity;
+}
+.ap-ds-scan {
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: 0;
+  height: 2px;
+  z-index: 2;
+  opacity: 0;
+  background: #ff5466;
+  box-shadow: 0 0 18px 4px rgba(240, 40, 60, 0.55);
+  pointer-events: none;
 }
 .ap-ds-h {
   margin: 8px 0 2px;
@@ -2247,6 +2295,22 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
   color: var(--color-ink-faint);
   width: 7.2em;
   padding-top: 8px;
+}
+/* the GPA, huge and hollow, behind the sheet */
+.ap-ds-ghost {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  font:
+    800 clamp(140px, 42vw, 460px) / 1 var(--font-mono),
+    monospace;
+  letter-spacing: -0.06em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(240, 40, 60, 0.32);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
 }
 .ap-ds-scrim {
   position: absolute;
@@ -2301,13 +2365,75 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
   font-size: 15px;
   margin-top: 6px;
 }
+/* laptops: a wide spec sheet, a big gauge on the left, the specs on the right */
 @media (min-width: 1024px) {
   .ap-ds {
-    top: 170px;
-    padding: 22px 24px;
+    top: 50%;
+    margin-top: -220px;
+    max-width: min(1080px, 84vw);
+    padding: 30px 36px 34px;
+  }
+  .ap-ds-body {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    grid-template-areas: "pn pn" "gg h" "gg t";
+    grid-template-rows: auto auto 1fr;
+    column-gap: 48px;
+  }
+  .ap-ds-pn {
+    grid-area: pn;
+    font-size: 13px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #2a1d20;
+    margin-bottom: 22px;
+  }
+  .ap-ds-h {
+    grid-area: h;
+    margin: 6px 0 10px;
+    font-size: clamp(40px, 3.6vw, 58px);
+  }
+  .ap-ds-gg {
+    grid-area: gg;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+  }
+  .ap-ds-gg svg {
+    width: 300px;
+    height: 300px;
+  }
+  .ap-ds-v {
+    font-size: 64px;
+  }
+  .ap-ds-v small {
+    font-size: 22px;
+  }
+  .ap-ds-t {
+    grid-area: t;
+    align-self: start;
+    font-size: 17px;
+  }
+  .ap-ds-t td {
+    padding: 12px 0;
+  }
+  .ap-ds-t td:first-child {
+    font-size: 12.5px;
+    padding-top: 15px;
+  }
+  .ap-ds-seal,
+  .ap-ds-splash {
+    width: 300px;
+    margin: -150px 0 0 -150px;
   }
   .ap-ds-cap {
     bottom: 9svh;
+  }
+  .ap-ds-cap b {
+    font-size: 64px;
+  }
+  .ap-ds-cap span {
+    font-size: 17px;
   }
 }
 

@@ -148,10 +148,15 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
       const finale = q("[data-final]")[0] as HTMLElement;
       let last = -2;
 
+      // the stack assembles while the section scrolls into view, so the stage
+      // is never an empty frame when it pins
+      let pre = 0;
+      let lastP = 0;
       const run = (p: number) => {
-        const intro = ss(0, 0.1, p);
+        lastP = p;
+        const intro = Math.max(ss(0, 1, pre), ss(0, 0.1, p));
         const outro = ss(0.93, 1, p);
-        const seg = cl((p - 0.1) / 0.83, 0, 0.9999) * n;
+        const seg = cl(p / 0.93, 0, 0.9999) * n;
         const k = Math.floor(seg);
         const t = seg - k;
         const px = plates[0]?.offsetWidth || 180;
@@ -168,7 +173,7 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
           // the dies above the one being read dim and part, easing in after the
           // stack has assembled (a hard switch here made the stack jump)
           if (i > k) {
-            const part = ss(0.1, 0.17, p) * (1 - outro);
+            const part = ss(0.55, 0.95, pre) * (1 - outro);
             op *= 1 - 0.86 * part;
             z += px * 0.12 * part;
           }
@@ -204,7 +209,8 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
           panel.style.visibility = live ? "visible" : "hidden";
           panel.setAttribute("aria-hidden", live ? "false" : "true");
           if (!live) return;
-          const local = intro >= 1 ? t : 0;
+          // L1 is already developed when the pin starts, so the stage opens full
+          const local = Math.max(intro >= 1 ? t : 0, k === 0 ? 0.62 * ss(0.4, 1, pre) : 0);
           panel.style.opacity = (1 - ss(0.9, 0.94, p)).toFixed(3);
           gsap.set(panel.querySelector("[data-head]"), {
             yPercent: 110 * (1 - ss(0.02, 0.16, local)),
@@ -231,6 +237,19 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
       };
 
       run(0);
+      const enter = ScrollTrigger.create({
+        trigger: el,
+        start: "top 85%",
+        end: "top top",
+        onUpdate: (self) => {
+          pre = self.progress;
+          run(lastP);
+        },
+        onRefresh: (self) => {
+          pre = self.progress;
+          run(lastP);
+        },
+      });
       const st = ScrollTrigger.create({
         trigger: el,
         start: "top top",
@@ -238,7 +257,10 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
         onUpdate: (self) => run(self.progress),
         onRefresh: (self) => run(self.progress),
       });
-      return () => st.kill();
+      return () => {
+        enter.kill();
+        st.kill();
+      };
     },
     { scope: root, dependencies: [n] }
   );
@@ -248,7 +270,7 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
     if (!el) return;
     // land a third of the way into the layer's stretch of the pin
     const span = el.offsetHeight - window.innerHeight;
-    const p = 0.1 + ((i + 0.35) / n) * 0.83;
+    const p = ((i + 0.35) / n) * 0.93;
     const top = el.getBoundingClientRect().top + window.scrollY + span * p;
     window.scrollTo({ top, behavior: "smooth" });
   };

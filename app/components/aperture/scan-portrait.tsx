@@ -316,7 +316,8 @@ export function ScanPortrait({
     // The scan is driven by the scroll, so it cannot be scrolled past: the
     // points gather as the frame comes in, then on phones the frame holds in
     // place while the scan line sweeps it, and lets go once the photo resolves.
-    // Wide screens have room to see it whole, so the sweep runs as it passes.
+    // Wide screens have room to see it whole, so the sweep runs as it rises
+    // into view and has resolved by the time the frame is centered.
     const frame = (el.closest("figure") as HTMLElement | null) ?? el;
     const GATHER = 0.16;
     const mm = gsap.matchMedia();
@@ -326,7 +327,7 @@ export function ScanPortrait({
           ? "center 52%"
           : pin
             ? "top 84px"
-            : "top 70%";
+            : "top 88%";
       const gather = gsap.fromTo(
         state,
         { prog: 0 },
@@ -353,7 +354,9 @@ export function ScanPortrait({
           scrollTrigger: {
             trigger: frame,
             start: holdAt,
-            end: () => (pin ? `+=${Math.round(window.innerHeight * 0.9)}` : "bottom 30%"),
+            // wide screens: finish while the frame is still in full view (it used to
+            // run until the frame was leaving, so it sat half scanned on screen)
+            end: () => (pin ? `+=${Math.round(window.innerHeight * 0.9)}` : "center 62%"),
             pin,
             scrub: 0.5,
             invalidateOnRefresh: true,
