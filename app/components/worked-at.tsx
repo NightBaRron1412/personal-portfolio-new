@@ -2,7 +2,7 @@
 
 import { profile } from "@/data/profile";
 import { Marquee } from "@/components/ui/marquee";
-import { Logo } from "./logo";
+import { MARKS } from "./aperture/marks";
 import { Reveal } from "./reveal";
 
 // unique orgs (experience + schools), preserving order
@@ -24,27 +24,45 @@ const ORGS = (() => {
   return list;
 })();
 
+/**
+ * A quiet credit roll: each organisation's mark, keyed out of its white tile and
+ * etched in the same ink as the chip lids. No boxes, no labels; hover lights a mark.
+ */
 export function WorkedAt() {
   return (
     <Reveal>
       <div className="py-8">
-        <p className="eyebrow mb-5 text-center">worked at · studied at</p>
-        <div className="relative overflow-hidden">
-          <Marquee pauseOnHover className="[--duration:34s] py-0">
-            {ORGS.map((o) => (
-              <div
-                key={o.name}
-                className="mx-2 flex items-center gap-2.5 rounded-lg border border-border-subtle bg-surface px-3 py-2"
-              >
-                <Logo src={o.logo} name={o.name} className="h-8 w-8 shrink-0" />
-                <span className="mono whitespace-nowrap text-xs text-text-secondary">{o.name}</span>
-              </div>
-            ))}
+        <p className="eyebrow mb-6 text-center">worked at · studied at</p>
+        <div className="ap-credits relative overflow-hidden">
+          <Marquee pauseOnHover className="[--duration:40s] [--gap:3.5rem] py-1">
+            {ORGS.map((o) => {
+              const m = o.logo ? MARKS[o.logo] : undefined;
+              if (!m) {
+                return (
+                  <span key={o.name} className="ap-credit-txt">
+                    {o.name}
+                  </span>
+                );
+              }
+              // wordmarks sit lower so their optical weight matches the crests
+              const h = m.ar > 2.2 ? 26 : 42;
+              return (
+                <span
+                  key={o.name}
+                  role="img"
+                  aria-label={o.name}
+                  title={o.name}
+                  className="ap-credit"
+                  style={{
+                    width: `${Math.min(m.ar * h, 150)}px`,
+                    height: `${h}px`,
+                    WebkitMaskImage: `url(${m.src})`,
+                    maskImage: `url(${m.src})`,
+                  }}
+                />
+              );
+            })}
           </Marquee>
-          {/* Slide-under edges — softened (quick ramp to transparent) so they
-              aren't a harsh solid black/white block. */}
-          <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-linear-to-r from-bg-main via-bg-main/50 to-transparent" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-linear-to-l from-bg-main via-bg-main/50 to-transparent" />
         </div>
       </div>
     </Reveal>

@@ -2469,3 +2469,33 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
     animation: none;
   }
 }
+
+/* ── Worked at · studied at: etched credit roll (worked-at.tsx) ───────── */
+.ap-credits {
+  /* edges dissolve into the sky instead of sliding under a painted block */
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+.ap-credits > div > div {
+  align-items: center;
+}
+.ap-credit {
+  display: block;
+  flex: none;
+  -webkit-mask: no-repeat center / contain;
+  mask: no-repeat center / contain;
+  background: rgba(255, 236, 239, 0.4);
+  transition:
+    background-color 0.35s ease,
+    filter 0.35s ease;
+}
+.ap-credit:hover {
+  background: #fff3f4;
+  filter: drop-shadow(0 0 10px rgba(240, 40, 60, 0.75));
+}
+.ap-credit-txt {
+  font:
+    500 13px var(--font-mono),
+    monospace;
+  color: rgba(255, 236, 239, 0.4);
+  white-space: nowrap;
+}
