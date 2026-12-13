@@ -30,19 +30,55 @@ export function Arrival() {
         .map((el) => SplitText.create(el, { type: "words", wordsClass: "inline-block" }));
       const tl = gsap.timeline({
         defaults: { ease: "none" },
-        scrollTrigger: { trigger: root.current, start: "top 85%", end: "bottom 75%", scrub: 0.6 },
+        // the statement is fully written by the time it reaches the middle of the moon
+        scrollTrigger: {
+          trigger: root.current,
+          start: "top 85%",
+          endTrigger: line.current,
+          end: "center 52%",
+          scrub: 0.6,
+        },
       });
-      // the moon arrives from the hero's dive (fixed, placed by the hero); here
-      // it only drifts up and sinks into the dark as the statement takes over
+      // the moon arrives from the hero's dive (fixed, placed by the hero). As the
+      // statement takes over it recedes into the shared sky: it flies to exactly
+      // where the sky's far moon sits, shrinks to its size, dims to its opacity,
+      // then hands over to it, so there is only ever one moon on screen.
+      const docEl = document.documentElement;
+      const far = () => {
+        const vmin = Math.min(window.innerWidth, window.innerHeight) / 100;
+        const box = moon.current?.parentElement?.getBoundingClientRect();
+        const d = 46 * vmin;
+        const cx = window.innerWidth + 16 * vmin - d / 2;
+        const cy = -14 * vmin + d / 2;
+        if (!box || !box.width) return { x: 0, y: 0, s: 0.4 };
+        return {
+          x: cx - (box.left + box.width / 2),
+          y: cy - (box.top + box.height / 2),
+          s: d / box.width,
+        };
+      };
+      docEl.style.setProperty("--ap-wm", "0");
       const drift = gsap.fromTo(
         moon.current,
-        { yPercent: 0, scale: 1, autoAlpha: 1 },
+        { x: 0, y: 0, scale: 1, autoAlpha: 1 },
         {
-          yPercent: -38,
-          scale: 0.82,
-          autoAlpha: 0,
-          ease: "none",
-          scrollTrigger: { trigger: root.current, start: "top 20%", end: "bottom top", scrub: 0.4 },
+          x: () => far().x,
+          y: () => far().y,
+          scale: () => far().s,
+          autoAlpha: 0.2,
+          ease: "power1.inOut",
+          scrollTrigger: {
+            trigger: root.current,
+            start: "top 10%",
+            end: "bottom top",
+            scrub: 0.4,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const done = self.progress > 0.995;
+              docEl.style.setProperty("--ap-wm", done ? "1" : "0");
+              if (moon.current) moon.current.style.visibility = done ? "hidden" : "";
+            },
+          },
         }
       );
       tl.fromTo(
@@ -73,6 +109,7 @@ export function Arrival() {
       return () => {
         drift.scrollTrigger?.kill();
         drift.kill();
+        docEl.style.removeProperty("--ap-wm");
         tl.scrollTrigger?.kill();
         tl.kill();
         words.forEach((w) => w.revert());
@@ -198,13 +235,15 @@ export function Arrival() {
           ref={line}
           className="font-headline text-[clamp(2.5rem,7.5vw,5.75rem)] leading-[0.98] font-extrabold tracking-[-0.04em] text-ink [font-stretch:112%] [text-shadow:0_6px_50px_rgba(0,0,0,0.8)]"
         >
-          Correctness, speed and <span className="text-ember">hardware.</span>
+          Fast is a claim.
+          <br />
+          Correct is a <span className="text-ember">proof.</span>
         </p>
         <p
           ref={sub}
           className="mx-auto mt-6 max-w-[34ch] font-headline text-[clamp(1.15rem,2.2vw,1.6rem)] leading-snug font-semibold tracking-[-0.01em] text-ink-muted [text-shadow:0_4px_30px_rgba(0,0,0,0.9)]"
         >
-          I like problems where the answer has to be measured, not guessed.
+          I build systems where the answer is measured, not guessed.
         </p>
         <p ref={sign} className="mt-8 font-mono text-[12px] text-ink-faint">
           Amir Shetaia · Toronto

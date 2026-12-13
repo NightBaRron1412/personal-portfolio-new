@@ -34,6 +34,8 @@ uniform vec2 uLook;
 uniform vec2 uRes;
 uniform vec2 uMouse;
 uniform vec2 uCover;
+uniform float uMode;
+uniform float uModeK;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float depthAt(vec2 uv) { return texture2D(uDepth, uv).r; }
@@ -73,11 +75,21 @@ void main() {
   vec3 bw = mix(vec3(pow(lum, 1.08)) * vec3(1.0, 0.98, 0.98), vec3(0.86, 0.07, 0.1) * (0.3 + tex.r * 1.1), redness);
   vec3 photo = mix(mono, bw, smoothstep(0.9, 1.0, uProg));
 
-  // the mesh: depth contours, plus scan rows that bend over the face
-  float contour = iso(d * 34.0, 1.1) * body;
-  float rows = iso((tuv.y - d * 0.12) * 70.0, 0.9) * body;
-  float cols = iso(tuv.x * 48.0, 0.8) * body * 0.45;
-  float mesh = max(contour, max(rows * 0.6, cols)) * shade;
+  // the mesh: a triangulated wireframe draped over the depth, like a photogrammetry
+  // solve. Grid rows bulge over the face, columns swing with the surface slope,
+  // diagonals split each quad into triangles, and the vertices glow.
+  vec2 g = tuv * vec2(38.0, 50.0);
+  g.y -= d * 7.5;
+  g.x += N.x * 0.9;
+  float gx = iso(g.x, 0.9);
+  float gy = iso(g.y, 0.9);
+  float gd = iso(g.x + g.y, 0.8) * 0.65;
+  vec2 gf = abs(fract(g + 0.5) - 0.5) / max(fwidth(g), vec2(1e-4));
+  float node = 1.0 - smoothstep(1.2, 2.6, length(gf));
+  float contour = iso(d * 30.0, 1.0) * 0.35;
+  float edge = clamp(length(vec2(dFdx(body), dFdy(body))) * 3.0, 0.0, 1.0);
+  float wire = max(max(gx, gy), gd);
+  float mesh = (max(wire * 0.8, contour) + node * 1.1) * body * shade + edge * 0.9;
 
   // the point cloud: one dot per cell, sized and lit by its depth
   float cellPx = 7.0 * (uRes.x / 700.0 + 0.4);
@@ -118,6 +130,21 @@ void main() {
   col += white * beam * 0.9 + crimson * glow * 0.35 * (0.4 + body);
   float vig = smoothstep(1.1, 0.35, length((uv - vec2(0.5, 0.45)) * vec2(1.0, 0.85)));
   col *= mix(0.6, 1.0, vig);
+  // hidden modes, only once the scan has locked: 1 Z-buffer, 2 thermal, 3 wireframe
+  vec3 alt = col;
+  if (uMode < 1.5) {
+    float z = smoothstep(0.3, 0.95, d);
+    alt = mix(vec3(0.02, 0.0, 0.006), vec3(1.0, 0.88, 0.88), z * z) * body;
+    alt += crimson * iso(d * 30.0, 1.0) * body * 0.45;
+  } else if (uMode < 2.5) {
+    float t = clamp((smoothstep(0.3, 0.95, d) * 0.75 + lum * 0.35) * body + sin(uTime * 2.0 + uv.y * 9.0) * 0.03, 0.0, 1.0);
+    alt = mix(vec3(0.02, 0.0, 0.03), vec3(0.55, 0.02, 0.08), smoothstep(0.1, 0.45, t));
+    alt = mix(alt, vec3(1.0, 0.25, 0.08), smoothstep(0.45, 0.75, t));
+    alt = mix(alt, vec3(1.0, 0.92, 0.65), smoothstep(0.75, 1.0, t));
+  } else {
+    alt = vec3(0.012, 0.006, 0.008) + crimson * (wire * 0.85 * body * shade + edge) + white * node * body * 0.9;
+  }
+  col = mix(col, alt, uModeK);
   col += (hash(uv * uRes + fract(uTime) * 91.0) - 0.5) * 0.028;
   gl_FragColor = vec4(col, 1.0);
 }`;
@@ -190,11 +217,18 @@ export function ScanPortrait({
       res: u("uRes"),
       mouse: u("uMouse"),
       cover: u("uCover"),
+      mode: u("uMode"),
+      modeK: u("uModeK"),
     };
     gl.uniform1i(u("uImg"), 0);
     gl.uniform1i(u("uDepth"), 1);
 
-    const state = { prog: 0, lens: 0, lx: 0, ly: 0, tx: 0, ty: 0, mx: 0.5, my: 0.4 };
+    const state = { prog: 0, lens: 0, lx: 0, ly: 0, tx: 0, ty: 0, mx: 0.5, my: 0.4, modeK: 0 };
+    // easter eggs (once LOCKED): hold Shift over the photo for the raw Z-buffer,
+    // triple-click it for a GPU thermal map, type "rocm" for the bare wireframe
+    let mode = 0;
+    let shown = 1;
+    const MODES = ["", "Z-BUFFER", "THERMAL · HIP", "WIREFRAME"];
     const fine = matchMedia("(pointer: fine)").matches;
     let imgW = 3;
     let imgH = 4;
@@ -220,9 +254,11 @@ export function ScanPortrait({
           ? "STANDBY"
           : p < 1
             ? `SCANNING ${String(Math.round(p * 100)).padStart(3, "0")}%`
-            : over
-              ? "X-RAY"
-              : "LOCKED";
+            : mode
+              ? MODES[mode]
+              : over
+                ? "X-RAY"
+                : "LOCKED";
       points.current.textContent = Math.round(p * POINTS).toLocaleString("en-US");
       if (depthPx && (over || now - lastMove < 1500)) {
         const ix = Math.min(89, Math.max(0, Math.round(state.mx * 89)));
@@ -241,7 +277,9 @@ export function ScanPortrait({
       }
       state.lx += (state.tx - state.lx) * 0.06;
       state.ly += (state.ty - state.ly) * 0.06;
-      state.lens += ((over && state.prog >= 1 ? 1 : 0) - state.lens) * 0.1;
+      state.lens += ((over && state.prog >= 1 && !mode ? 1 : 0) - state.lens) * 0.1;
+      if (mode) shown = mode;
+      state.modeK += ((mode && state.prog >= 1 ? 1 : 0) - state.modeK) * 0.12;
       gl.viewport(0, 0, cv.width, cv.height);
       gl.uniform1f(U.prog, state.prog);
       gl.uniform1f(U.time, s);
@@ -250,6 +288,8 @@ export function ScanPortrait({
       gl.uniform2f(U.look, state.lx, state.ly);
       gl.uniform2f(U.res, cv.width, cv.height);
       gl.uniform2f(U.mouse, state.mx, state.my);
+      gl.uniform1f(U.mode, shown);
+      gl.uniform1f(U.modeK, state.modeK);
       const [cx, cy] = cover();
       gl.uniform2f(U.cover, cx, cy);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -301,6 +341,11 @@ export function ScanPortrait({
         }
         ready = true;
         size();
+        console.info(
+          "%c[depth scan]%c three hidden modes once it locks: hold Shift over the photo, triple-click it, or type rocm.",
+          "color:#ff4658;font-weight:700",
+          "color:inherit"
+        );
       })
       .catch(hide);
 
@@ -394,6 +439,33 @@ export function ScanPortrait({
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerleave", leave);
 
+    const locked = () => state.prog >= 1;
+    const setMode = (m: number) => {
+      mode = locked() ? m : 0;
+    };
+    let typed = "";
+    const keydown = (e: KeyboardEvent) => {
+      if (e.key === "Shift" && over && !mode) setMode(1);
+      if (e.key === "Escape" && mode) setMode(0);
+      if (e.key.length === 1) {
+        typed = (typed + e.key.toLowerCase()).slice(-4);
+        if (typed === "rocm") setMode(mode === 3 ? 0 : 3);
+      }
+    };
+    const keyup = (e: KeyboardEvent) => {
+      if (e.key === "Shift" && mode === 1) setMode(0);
+    };
+    const triple = (e: MouseEvent) => {
+      if (e.detail === 3) setMode(mode === 2 ? 0 : 2);
+    };
+    const leaveMode = () => {
+      if (mode === 1) setMode(0);
+    };
+    window.addEventListener("keydown", keydown);
+    window.addEventListener("keyup", keyup);
+    el.addEventListener("click", triple);
+    el.addEventListener("pointerleave", leaveMode);
+
     return () => {
       cancelled = true;
       cancelAnimationFrame(raf);
@@ -402,6 +474,10 @@ export function ScanPortrait({
       mm.revert();
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerleave", leave);
+      window.removeEventListener("keydown", keydown);
+      window.removeEventListener("keyup", keyup);
+      el.removeEventListener("click", triple);
+      el.removeEventListener("pointerleave", leaveMode);
     };
   }, [hydrated, motionEnabled, src, depth]);
 
