@@ -2470,27 +2470,57 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
   }
 }
 
-/* ── Worked at · studied at: etched credit roll (worked-at.tsx) ───────── */
-.ap-credits {
+/* ── Worked at · studied at: scan-beam credit rail (worked-at.tsx) ───── */
+.ap-scan-lane {
+  position: relative;
+  overflow: hidden;
+  padding: 18px 0 4px;
   /* edges dissolve into the sky instead of sliding under a painted block */
-  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
 }
-.ap-credits > div > div {
+.ap-scan-track,
+.ap-scan-set {
+  display: flex;
   align-items: center;
+  column-gap: 64px;
+  width: max-content;
+}
+.ap-scan-track {
+  will-change: transform;
+  padding-bottom: 22px;
+  /* the rail the marks ride on: a hairline with a tick every 16px, moving with them */
+  background:
+    linear-gradient(rgba(255, 236, 239, 0.12), rgba(255, 236, 239, 0.12)) 0 calc(100% - 6px) / 100%
+      1px no-repeat,
+    repeating-linear-gradient(90deg, rgba(255, 236, 239, 0.16) 0 1px, transparent 1px 16px) 0 100% /
+      100% 6px no-repeat;
+}
+/* still (no JS / reduced motion): a centered, evenly lit row, no duplicate */
+.ap-scan:not([data-live]) .ap-scan-track {
+  width: auto;
+  justify-content: center;
+}
+.ap-scan:not([data-live]) .ap-scan-set {
+  flex-wrap: wrap;
+  justify-content: center;
+  width: auto;
+  row-gap: 28px;
+}
+.ap-scan:not([data-live]) .ap-scan-dup,
+.ap-scan:not([data-live]) .ap-scan-beam,
+.ap-scan:not([data-live]) .ap-scan-ro {
+  display: none;
+}
+.ap-scan:not([data-live]) .ap-credit {
+  --lit: 0.35;
 }
 .ap-credit {
   display: block;
   flex: none;
   -webkit-mask: no-repeat center / contain;
   mask: no-repeat center / contain;
-  background: rgba(255, 236, 239, 0.4);
-  transition:
-    background-color 0.35s ease,
-    filter 0.35s ease;
-}
-.ap-credit:hover {
-  background: #fff3f4;
-  filter: drop-shadow(0 0 10px rgba(240, 40, 60, 0.75));
+  background: color-mix(in srgb, #fff3f4 calc(var(--lit, 0) * 100%), rgba(255, 236, 239, 0.3));
+  filter: drop-shadow(0 0 calc(var(--lit, 0) * 12px) rgba(240, 40, 60, calc(var(--lit, 0) * 0.9)));
 }
 .ap-credit-txt {
   font:
@@ -2498,4 +2528,53 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
     monospace;
   color: rgba(255, 236, 239, 0.4);
   white-space: nowrap;
+}
+/* the read head: a thin crimson beam with bracket marks top and bottom */
+.ap-scan-beam {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  bottom: 4px;
+  width: 1px;
+  background: linear-gradient(transparent, #ff4658 22%, #ff4658 78%, transparent);
+  box-shadow:
+    0 0 12px 1px rgba(240, 40, 60, 0.7),
+    0 0 44px 8px rgba(240, 40, 60, 0.16);
+  pointer-events: none;
+}
+.ap-scan-beam::before,
+.ap-scan-beam::after {
+  content: "";
+  position: absolute;
+  left: -7px;
+  width: 15px;
+  height: 1px;
+  background: #ff4658;
+}
+.ap-scan-beam::before {
+  top: 0;
+}
+.ap-scan-beam::after {
+  bottom: 0;
+}
+.ap-scan-ro {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 10px;
+  font:
+    500 11.5px var(--font-mono),
+    monospace;
+  letter-spacing: 0.06em;
+  color: rgba(255, 236, 239, 0.38);
+}
+.ap-scan-ro b {
+  font-weight: 500;
+  color: #fff3f4;
+  letter-spacing: 0.02em;
+}
+.ap-scan-ro [data-ro-k] {
+  color: #ff6b7a;
+  text-transform: uppercase;
 }
