@@ -2662,3 +2662,7 @@ html[data-force-motion="false"] .ap-secret-toast {
     opacity: 1;
   }
 }
+/* the shell's prompt line shows focus with its caret; a box around it reads as a form field */
+.ap-term-input:focus-visible {
+  outline: none;
+}
