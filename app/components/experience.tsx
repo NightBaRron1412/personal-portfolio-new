@@ -33,7 +33,7 @@ export function Experience() {
       <Reveal>
         <div className="flex flex-col gap-4">
           <p className="max-w-2xl leading-relaxed text-text-secondary">
-            Nine roles, three countries, one throughline — moving steadily toward the
+            Nine roles, three countries, one throughline, moving steadily toward the
             layers underneath: from robotics benches in Cairo to data-center GPUs in Toronto.
           </p>
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2">

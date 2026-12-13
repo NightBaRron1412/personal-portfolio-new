@@ -13,8 +13,8 @@ import { Section } from "./components/section";
 import { ApAbout } from "./components/aperture/about";
 import { ApCapabilities } from "./components/aperture/capabilities";
 import { ApProjects } from "./components/aperture/projects";
-import { Experience } from "./components/experience";
-import { Education } from "./components/education";
+import { ExperienceSwitch } from "./components/aperture/experience-switch";
+import { EducationSwitch } from "./components/aperture/education-switch";
 import { Signals } from "./components/signals";
 import { Testimonials } from "./components/testimonials";
 import { Games } from "./components/games";
@@ -60,9 +60,9 @@ export default function HomePage() {
             index="04"
             title="Experience"
             meta="timeline"
-            lead="The path here: robotics clubs and embedded benches, then cloud, HPC, and research — and now GPU drivers at AMD."
+            lead="Robotics clubs and embedded benches, then cloud, HPC and research. Now GPU drivers at AMD."
           >
-            <Experience />
+            <ExperienceSwitch />
           </Section>
 
           <Section
@@ -70,9 +70,9 @@ export default function HomePage() {
             index="05"
             title="Education & Awards"
             meta="credentials"
-            lead="Where the foundations were poured — and a few moments that told me I was on the right track."
+            lead="Where the foundations were poured, and the moments that said I was on the right track."
           >
-            <Education />
+            <EducationSwitch />
           </Section>
 
           <Section
@@ -80,7 +80,7 @@ export default function HomePage() {
             index="06"
             title="Live Signals"
             meta="realtime"
-            lead="Not a static résumé — live proof that I'm still building, right now."
+            lead="Not a static résumé. Live proof I'm still building."
           >
             <Signals />
           </Section>
@@ -100,7 +100,7 @@ export default function HomePage() {
             index="08"
             title="Off the Clock"
             meta="games"
-            lead="When I'm not in the kernel, these are the worlds I get lost in — story-first, cinematic, the kind that stick with you."
+            lead="When I'm not in the kernel, these are the worlds I get lost in: story-first and cinematic."
           >
             <Games />
           </Section>
@@ -110,7 +110,7 @@ export default function HomePage() {
             index="09"
             title="Contact"
             meta="say hi"
-            lead="If any of this resonates — a hard problem, a role, or just comparing notes — let's talk."
+            lead="A hard problem, a role, or just comparing notes? Let's talk."
           >
             <Contact />
           </Section>
