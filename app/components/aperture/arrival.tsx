@@ -48,7 +48,7 @@ export function Arrival() {
         scrollTrigger: {
           trigger: line.current,
           start: "top 96%",
-          end: () => `center ${Math.round(moonY() + window.innerHeight * 0.05)}px`,
+          end: () => `center ${Math.round(moonY() + window.innerHeight * 0.06)}px`,
           scrub: 0.3,
           invalidateOnRefresh: true,
         },
@@ -60,20 +60,22 @@ export function Arrival() {
           autoAlpha: 1,
           yPercent: 0,
           filter: "blur(0px)",
-          duration: 0.22,
-          stagger: 0.035,
+          duration: 0.2,
+          stagger: 0.03,
           ease: "power2.out",
         },
         0
       )
-        .fromTo(cite.current, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.1 }, 0.5)
+        .fromTo(cite.current, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.08 }, 0.42)
         .fromTo(
           words[1]?.words ?? [],
           { autoAlpha: 0.08, filter: "blur(6px)" },
-          { autoAlpha: 1, filter: "blur(0px)", duration: 0.16, stagger: 0.018 },
-          0.58
+          { autoAlpha: 1, filter: "blur(0px)", duration: 0.12, stagger: 0.012 },
+          0.48
         )
-        .fromTo(sign.current, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.1 }, 0.9);
+        .fromTo(sign.current, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.08 }, 0.72)
+        // a beat of stillness: everything is whole a little before the end
+        .set({}, {}, 1);
 
       // the morph: once the quote is whole, the moon sails up into the far moon
       // of the sky layer (GenjutsuWorld) and hands over to it, so there is only
@@ -97,7 +99,7 @@ export function Arrival() {
         defaults: { ease: "none" },
         scrollTrigger: {
           trigger: line.current,
-          start: () => `center ${Math.round(moonY() + window.innerHeight * 0.05)}px`,
+          start: () => `center ${Math.round(moonY() + window.innerHeight * 0.06)}px`,
           endTrigger: root.current,
           end: "bottom 35%",
           scrub: 0.5,
