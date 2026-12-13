@@ -37,11 +37,11 @@ function careerLog(): Line[] {
       const m = /([A-Za-z]{3})\w*\s+(\d{4})/.exec(e.dates);
       const month = m ? MONTHS.indexOf(m[1].toLowerCase()) + 1 : 1;
       const year = m ? Number(m[2]) : 0;
+      // one short word per employer, like a kernel module name
       const drv = e.company
+        .split(/[\s']/)[0]
         .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "_")
-        .replace(/^_|_$/g, "")
-        .slice(0, 14);
+        .replace(/[^a-z0-9]+/g, "");
       return {
         key: year * 100 + month,
         t: `[${year}.${String(month).padStart(2, "0")}] ${drv}: ${e.role} probed`,
@@ -52,7 +52,7 @@ function careerLog(): Line[] {
     const y = Number(/\d{4}/.exec(d.year)?.[0] ?? 0);
     return {
       key: y * 100 + 9,
-      t: `[${y}.09] ${d.school.toLowerCase().replace(/[^a-z]+/g, "_")}: ${d.degree} loaded (GPA ${d.gpa})`,
+      t: `[${y}.09] ${d.school.split(/[\s']/)[0].toLowerCase()}: ${d.degree} loaded (GPA ${d.gpa})`,
     };
   });
   const all = [...rows, ...edu].sort((a, b) => a.key - b.key);
@@ -77,7 +77,7 @@ function webglRenderer() {
   }
 }
 
-const stamp = () => `[${(performance.now() / 1000).toFixed(6).padStart(13, " ")}]`;
+const stamp = (dt = 0) => `[${(performance.now() / 1000 + dt).toFixed(6).padStart(13, " ")}]`;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const PANIC = [
@@ -178,7 +178,7 @@ export default function TerminalPanel({ open, onClose }: { open: boolean; onClos
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       print({
-        t: `bench: ${msg === "no-adapter" ? "the browser didn't hand over a GPU adapter" : "the run failed: " + msg}`,
+        t: `bench: ${msg === "no-adapter" ? "this browser has WebGPU but won't hand over a GPU (hardware acceleration may be off)" : "the run failed: " + msg}`,
         c: "err",
       });
     }
@@ -193,10 +193,10 @@ export default function TerminalPanel({ open, onClose }: { open: boolean; onClos
         c: "err",
       },
       {
-        t: `${stamp()} [drm:amdgpu_job_timedout [amdgpu]] *ERROR* Process information: process browser pid 4242 thread browser:cs0 pid 4247`,
+        t: `${stamp(0.000031)} [drm:amdgpu_job_timedout [amdgpu]] *ERROR* Process information: process browser pid 4242 thread browser:cs0 pid 4247`,
         c: "err",
       },
-      { t: `${stamp()} amdgpu 0000:c3:00.0: amdgpu: GPU reset begin!`, c: "warn" }
+      { t: `${stamp(0.000412)} amdgpu 0000:c3:00.0: amdgpu: GPU reset begin!`, c: "warn" }
     );
     setOverlay("hang");
     await wait(1900);
@@ -204,9 +204,9 @@ export default function TerminalPanel({ open, onClose }: { open: boolean; onClos
     setOverlay(null);
     print(
       `${stamp()} amdgpu 0000:c3:00.0: amdgpu: MODE1 reset`,
-      `${stamp()} amdgpu 0000:c3:00.0: amdgpu: GPU reset succeeded, trying to resume`,
-      { t: `${stamp()} [drm] VRAM is lost due to GPU reset!`, c: "warn" },
-      { t: `${stamp()} amdgpu 0000:c3:00.0: amdgpu: GPU reset(1) succeeded!`, c: "ok" },
+      `${stamp(0.18)} amdgpu 0000:c3:00.0: amdgpu: GPU reset succeeded, trying to resume`,
+      { t: `${stamp(0.24)} [drm] VRAM is lost due to GPU reset!`, c: "warn" },
+      { t: `${stamp(0.61)} amdgpu 0000:c3:00.0: amdgpu: GPU reset(1) succeeded!`, c: "ok" },
       { t: "Recovered in two seconds. Finding out why it hung is the actual job.", c: "dim" }
     );
     findSecret("hang");
@@ -511,7 +511,7 @@ export default function TerminalPanel({ open, onClose }: { open: boolean; onClos
               autoCorrect="off"
               spellCheck={false}
               enterKeyHint="send"
-              className="min-w-0 flex-1 bg-transparent text-ink caret-ember outline-none"
+              className="ap-term-input min-w-0 flex-1 bg-transparent text-ink caret-ember"
             />
           </label>
         </div>
