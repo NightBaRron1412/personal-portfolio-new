@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { NAV_LINKS } from "../nav-data";
+import { SECRETS, foundSecrets } from "@/lib/secrets";
 
 const SECTIONS = [{ id: "home", label: "Intro" }, ...NAV_LINKS];
 
@@ -10,6 +11,18 @@ export function Hud() {
   const [time, setTime] = useState("");
   const [section, setSection] = useState(0);
   const [depth, setDepth] = useState(0);
+  const [secrets, setSecrets] = useState(0);
+
+  useEffect(() => {
+    const sync = () => setSecrets(foundSecrets().length);
+    sync();
+    window.addEventListener("secret:found", sync);
+    window.addEventListener("secrets:reset", sync);
+    return () => {
+      window.removeEventListener("secret:found", sync);
+      window.removeEventListener("secrets:reset", sync);
+    };
+  }, []);
 
   useEffect(() => {
     const fmt = new Intl.DateTimeFormat("en-CA", {
@@ -57,6 +70,11 @@ export function Hud() {
       aria-hidden
       className="pointer-events-none fixed right-24 bottom-7 z-40 hidden items-center gap-4 font-mono text-[10.5px] tracking-[0.16em] text-ink-faint uppercase tabular-nums lg:flex"
     >
+      {secrets > 0 && (
+        <span>
+          Secrets {secrets}/{SECRETS.length}
+        </span>
+      )}
       <span>TOR {time}</span>
       <span className="text-ember-text">
         {String(section).padStart(2, "0")} / {String(SECTIONS.length - 1).padStart(2, "0")} ·{" "}

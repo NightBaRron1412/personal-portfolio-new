@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { ScrollTrigger, gsap } from "@/lib/gsap";
 import { useMotionPreference } from "../../motion-provider";
 import { cn } from "@/lib/utils";
+import { findSecret, type SecretId } from "@/lib/secrets";
 
 const VERT = `
 attribute vec2 aPos;
@@ -16,15 +17,18 @@ void main() {
 /*
  * Depth scan. A depth map of the photo turns it into a 2.5D surface: the
  * picture parallaxes toward the pointer, and the reveal runs in three beats:
- * a point cloud lit by depth, a scan line that leaves a wireframe skeleton
- * draped over the face, and the photo resolving behind it. Afterwards the
- * pointer is an X-ray lens that shows the skeleton underneath.
+ * a point cloud lit by depth, a scan line that drapes a wireframe over the
+ * face, and the photo resolving behind it. Once the photo shows, the pointer
+ * is an X-ray lens: underneath is an anatomical skull, spine and upper chest
+ * fitted to the pose (public/images/portrait-xray.webp, drawn by
+ * scripts/gen-xray.py), with a GPU package on the forehead and copper traces
+ * running over the bone, data pulsing out along them.
  *
- * Easter eggs, once the scan has locked:
+ * Easter eggs (each one counts toward the site's secrets):
  * - the lens over either eye wakes a spinning three-tomoe Sharingan;
- * - a double click (or double tap) strips the whole portrait to its wireframe;
- * - the Konami code (up up down down left right left right B A) switches the
- *   photo to a thermal camera.
+ * - holding the lens still on an eye (or a long press on a phone) turns it
+ *   to the Mangekyō and drops the portrait into Tsukuyomi for a second;
+ * - a double click (or double tap) X-rays the whole portrait.
  */
 const FRAG = `
 #extension GL_OES_standard_derivatives : enable
@@ -32,13 +36,16 @@ precision highp float;
 varying vec2 vUv;
 uniform sampler2D uImg;
 uniform sampler2D uDepth;
+uniform sampler2D uXray;
 uniform float uProg;
 uniform float uTime;
 uniform float uAspect;
 uniform float uLens;
-uniform float uWire;
-uniform float uHeat;
+uniform float uFull;
+uniform float uHasX;
 uniform float uEye;
+uniform float uMange;
+uniform float uTsu;
 uniform vec2 uLook;
 uniform vec2 uRes;
 uniform vec2 uMouse;
@@ -48,7 +55,10 @@ uniform vec2 uCover;
 const vec2 EYE_L = vec2(0.3667, 0.4646);
 const vec2 EYE_R = vec2(0.5278, 0.4521);
 const float IRIS = 0.0158;
+// the GPU package on the forehead of the X-ray plate, where the data pulses start
+const vec2 PKG = vec2(0.4274, 0.3353);
 const float TAU = 6.2831853;
+const float LENS = 0.14;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float depthAt(vec2 uv) { return texture2D(uDepth, uv).r; }
@@ -79,21 +89,53 @@ float tomoe(vec2 p, float a) {
   float tail = step(dphi, 0.0) * step(-0.95, dphi) * (1.0 - smoothstep(w - 0.03, w + 0.01, abs(rr)));
   return max(head, tail);
 }
-vec4 sharingan(vec2 tuv, vec2 eye, float spin) {
+// Itachi's Mangekyo: a black core with three curved blades out to the rim
+float mangekyo(vec2 p, float a) {
+  float r = length(p);
+  float k = (atan(p.y, p.x) - a) * 3.0 / TAU - r * 0.62;
+  float arm = abs(fract(k) - 0.5);
+  float w = 0.08 + 0.2 * sin(clamp(r / 0.94, 0.0, 1.0) * 3.14159);
+  float blade = (1.0 - smoothstep(w - 0.025, w + 0.01, arm)) * (1.0 - smoothstep(0.9, 0.95, r));
+  float core = 1.0 - smoothstep(0.26, 0.3, r);
+  return max(blade, core);
+}
+vec4 eyeArt(vec2 tuv, vec2 eye, float spin) {
   vec2 p = (tuv - eye) * vec2(1.0, 1.3333) / (IRIS * 1.35);
   float r = length(p);
   if (r > 1.6) return vec4(0.0);
   vec3 iris = mix(vec3(0.95, 0.06, 0.1), vec3(0.45, 0.0, 0.03), smoothstep(0.2, 1.0, r));
   float a = spin;
-  float marks = max(tomoe(p, a), max(tomoe(p, a + TAU / 3.0), tomoe(p, a + 2.0 * TAU / 3.0)));
+  float tom = max(tomoe(p, a), max(tomoe(p, a + TAU / 3.0), tomoe(p, a + 2.0 * TAU / 3.0)));
   float ring = 1.0 - smoothstep(0.03, 0.06, abs(r - 0.52));
   float pupil = 1.0 - smoothstep(0.16, 0.2, r);
+  float marks = max(max(tom, pupil), ring * 0.7);
+  marks = mix(marks, mangekyo(p, -a * 0.6), uMange);
   float rim = 1.0 - smoothstep(0.05, 0.1, abs(r - 0.96));
-  vec3 c = iris;
-  c = mix(c, vec3(0.06, 0.0, 0.01), max(max(marks, pupil), max(ring * 0.7, rim)));
+  vec3 c = mix(iris, vec3(0.06, 0.0, 0.01), max(marks, rim));
+  // the Mangekyo keeps a red pinpoint in its core
+  c = mix(c, vec3(1.0, 0.12, 0.14), (1.0 - smoothstep(0.06, 0.09, r)) * uMange);
   float inside = 1.0 - smoothstep(0.98, 1.04, r);
-  float glow = exp(-max(r - 1.0, 0.0) * 4.0) * 0.6;
+  float glow = exp(-max(r - 1.0, 0.0) * 4.0) * (0.6 + uMange * 0.5);
   return vec4(c * inside + vec3(1.0, 0.1, 0.12) * glow * (1.0 - inside), max(inside, glow * 0.8));
+}
+
+// the X-ray plate: R bone density, G line art, B copper
+vec3 xray(vec2 tuv, float body, float lum) {
+  vec3 x = texture2D(uXray, tuv).rgb;
+  // trabecular grain, only inside bone
+  float grain = hash(floor(tuv * vec2(1350.0, 1800.0))) - 0.5;
+  float den = clamp(x.r + grain * 0.08 * smoothstep(0.05, 0.3, x.r), 0.0, 1.0);
+  // soft tissue: a faint red veil where the body is, air stays black
+  vec3 c = vec3(0.012, 0.004, 0.006) + vec3(0.5, 0.08, 0.1) * body * (0.05 + 0.06 * lum);
+  vec3 ramp = mix(vec3(0.55, 0.03, 0.07), vec3(1.0, 0.34, 0.3), smoothstep(0.08, 0.42, den));
+  ramp = mix(ramp, vec3(1.0, 0.95, 0.91), smoothstep(0.42, 0.85, den));
+  c += ramp * den * 1.15;
+  c += vec3(1.0, 0.9, 0.88) * x.g * 0.4;
+  // copper, with data pulsing out from the package
+  float dist = length((tuv - PKG) * vec2(0.75, 1.0));
+  float pulse = pow(0.5 + 0.5 * sin(dist * 70.0 - uTime * 5.0), 10.0);
+  c += x.b * (vec3(1.0, 0.48, 0.15) * 0.5 + vec3(1.0, 0.86, 0.6) * pulse * 0.95);
+  return c;
 }
 
 void main() {
@@ -121,27 +163,17 @@ void main() {
   float redness = smoothstep(0.55, 0.85, (tex.r - max(tex.g, tex.b)) / max(tex.r, 0.02)) * smoothstep(0.08, 0.25, tex.r);
   vec3 bw = mix(vec3(pow(lum, 1.08)) * vec3(1.0, 0.98, 0.98), vec3(0.86, 0.07, 0.1) * (0.3 + tex.r * 1.1), redness);
   vec3 photo = mix(mono, bw, smoothstep(0.9, 1.0, uProg));
-  // thermal: the depth and the light read as heat, black to crimson to white-hot
-  float heat = clamp(lum * 0.95 + (d - 0.5) * 0.7 + 0.06, 0.0, 1.0) * body + (1.0 - body) * 0.03;
-  vec3 hot = mix(vec3(0.02, 0.0, 0.03), vec3(0.55, 0.0, 0.12), smoothstep(0.0, 0.35, heat));
-  hot = mix(hot, vec3(1.0, 0.2, 0.08), smoothstep(0.3, 0.6, heat));
-  hot = mix(hot, vec3(1.0, 0.78, 0.25), smoothstep(0.58, 0.8, heat));
-  hot = mix(hot, vec3(1.0, 0.98, 0.9), smoothstep(0.8, 0.98, heat));
-  photo = mix(photo, hot, uHeat);
 
-  // the skeleton: a triangulated wireframe draped over the depth. Rows bend over
-  // the face and columns bow out with it, square cells, one diagonal per cell,
-  // and a lit node at every vertex
+  // the scan's wireframe: rows bend over the face and columns bow out with
+  // it, a lit node at every vertex, depth contours between
   float bend = d - 0.55;
   vec2 g = vec2((tuv.x - 0.5) * (1.0 - bend * 0.8), tuv.y - bend * 0.3);
   vec2 gq = g * vec2(32.0, 42.67);
   float lines = max(iso(gq.x, 1.0), iso(gq.y, 1.0));
-    vec2 fq = abs(fract(gq + 0.5) - 0.5) / max(fwidth(gq), vec2(1e-4));
+  vec2 fq = abs(fract(gq + 0.5) - 0.5) / max(fwidth(gq), vec2(1e-4));
   float node = 1.0 - smoothstep(1.4, 2.8, length(fq));
-  // depth contours, every twelfth of the range bold, the thirds between them faint
   float major = iso(d * 12.0, 1.2);
   float minor = iso(d * 30.0, 0.7) * 0.12 * smoothstep(0.55, 0.7, d);
-  // the outline where the body meets the background
   float rim = clamp(fwidth(body) * 3.0, 0.0, 1.0);
   float wire = (lines * 0.8 * shade * steep + node * 1.25 * steep) * body;
   float contour = max(major * 0.9, minor) * body * steep;
@@ -165,36 +197,49 @@ void main() {
   float ahead = smoothstep(sweep - 0.004, sweep + 0.004, uv.y);
   float band = smoothstep(sweep - 0.16, sweep - 0.01, uv.y) * (1.0 - ahead);
   float behind = 1.0 - smoothstep(sweep - 0.2, sweep - 0.1, uv.y);
+  // a short afterglow of mesh just behind the band, not over the whole face
+  float trail = behind * smoothstep(sweep - 0.36, sweep - 0.16, uv.y) * live;
   float pointsIn = smoothstep(0.0, 0.06, uProg - (1.0 - cd) * 0.16);
   float beam = exp(-pow((uv.y - sweep) * 90.0, 2.0)) * live;
   float glow = exp(-abs(uv.y - sweep) * 18.0) * live;
 
-  // the X-ray lens once the scan is done, and the full wireframe view
+  // the X-ray lens follows the pointer wherever the photo has resolved
   float ml = length((uv - uMouse) * vec2(uAspect, 1.0));
-  float lensIn = max((1.0 - smoothstep(0.15, 0.17, ml)) * uLens, uWire);
-  float ring = exp(-pow((ml - 0.165) * 160.0, 2.0)) * uLens * (1.0 - uWire);
-  // tick marks around the lens, like a reticle
+  float lensIn = max((1.0 - smoothstep(LENS - 0.006, LENS + 0.002, ml)) * uLens, uFull) * behind;
+  float ring = exp(-pow((ml - LENS) * 170.0, 2.0)) * uLens * (1.0 - uFull) * behind;
   float ang = atan(uv.y - uMouse.y, (uv.x - uMouse.x) * uAspect);
   float ticks = (1.0 - smoothstep(0.0, 0.02, abs(fract(ang / TAU * 48.0 + 0.5) - 0.5) - 0.05))
-    * step(0.172, ml) * step(ml, 0.186) * uLens * (1.0 - uWire);
+    * step(LENS + 0.006, ml) * step(ml, LENS + 0.02) * uLens * (1.0 - uFull) * behind;
 
   vec3 crimson = vec3(1.0, 0.16, 0.14);
   vec3 white = vec3(0.95, 0.9, 0.88);
   vec3 col = vec3(0.018, 0.01, 0.012);
   col += crimson * dots * twinkle * pointsIn * ahead * (0.35 + 0.65 * cd);
   col += mix(crimson, white, 0.25) * mesh * band * 1.1;
-  col = mix(col, photo, behind * (1.0 - lensIn * 0.86));
-  col += crimson * mesh * behind * (1.0 - smoothstep(0.85, 1.0, uProg)) * 0.35;
+  col = mix(col, photo, behind);
+  col += crimson * mesh * trail * 0.3;
+
+  // inside the lens: the plate once it has loaded, the wireframe until then
   vec3 bone = mix(crimson, white, node * 0.55 + major * 0.2);
-  col += bone * (mesh * 1.05 + dots * 0.1) * lensIn;
+  vec3 under = uHasX > 0.5 ? xray(tuv, body, lum) : vec3(0.02, 0.008, 0.01) + bone * mesh;
+  // a faint raster inside the glass
+  under *= 0.94 + 0.06 * sin(uv.y * uRes.y * 1.3);
+  col = mix(col, under, lensIn);
   col += crimson * (ring * 0.75 + ticks * 0.6);
   col += white * beam * 0.9 + crimson * glow * 0.35 * (0.4 + body);
 
-  // the eyes wake up when the lens finds them (or the whole face is in wireframe)
+  // Tsukuyomi: for a second the world inverts into a red sky
+  if (uTsu > 0.001) {
+    float l = dot(col, vec3(0.3, 0.59, 0.11));
+    vec3 neg = vec3(0.9, 0.04, 0.07) * (1.0 - smoothstep(0.02, 0.55, l)) + vec3(0.03, 0.0, 0.005);
+    col = mix(col, neg, uTsu);
+  }
+
+  // the eyes wake up when the lens finds them
   if (uEye > 0.001) {
-    float spin = uTime * 2.2;
-    vec4 sl = sharingan(tuv, EYE_L, spin);
-    vec4 sr = sharingan(tuv, EYE_R, spin + 1.0);
+    float spin = uTime * (2.2 + uMange * 1.6);
+    vec4 sl = eyeArt(tuv, EYE_L, spin);
+    vec4 sr = eyeArt(tuv, EYE_R, spin + 1.0);
     vec4 s = sl.a > sr.a ? sl : sr;
     col = mix(col, s.rgb, s.a * uEye);
   }
@@ -206,24 +251,17 @@ void main() {
 }`;
 
 const POINTS = 48912;
+const XRAY = "/images/portrait-xray.webp";
 
 /** The irises in the photo, in texture coordinates; matches EYE_L and EYE_R in the shader. */
 const EYES: [number, number][] = [
   [0.3667, 0.4646],
   [0.5278, 0.4521],
 ];
-const KONAMI = [
-  "ArrowUp",
-  "ArrowUp",
-  "ArrowDown",
-  "ArrowDown",
-  "ArrowLeft",
-  "ArrowRight",
-  "ArrowLeft",
-  "ArrowRight",
-  "b",
-  "a",
-];
+/** Holding the lens still on an eye this long (ms) opens Tsukuyomi; a long press, the shorter one. */
+const STARE_MS = 2400;
+const PRESS_MS = 1200;
+const TSU_MS = 1300;
 
 /**
  * The About portrait as a depth scan (WebGL). The plain <img> underneath is
@@ -287,9 +325,11 @@ export function ScanPortrait({
       time: u("uTime"),
       aspect: u("uAspect"),
       lens: u("uLens"),
-      wire: u("uWire"),
-      heat: u("uHeat"),
+      full: u("uFull"),
+      hasX: u("uHasX"),
       eye: u("uEye"),
+      mange: u("uMange"),
+      tsu: u("uTsu"),
       look: u("uLook"),
       res: u("uRes"),
       mouse: u("uMouse"),
@@ -297,13 +337,15 @@ export function ScanPortrait({
     };
     gl.uniform1i(u("uImg"), 0);
     gl.uniform1i(u("uDepth"), 1);
+    gl.uniform1i(u("uXray"), 2);
 
     const state = {
       prog: 0,
       lens: 0,
-      wire: 0,
-      heat: 0,
+      full: 0,
       eye: 0,
+      mange: 0,
+      tsu: 0,
       lx: 0,
       ly: 0,
       tx: 0,
@@ -311,17 +353,25 @@ export function ScanPortrait({
       mx: 0.5,
       my: 0.4,
     };
-    // the easter eggs, toggled by a double click and the Konami code
-    const egg = { wire: false, heat: false };
+    const egg = { full: false };
     const fine = matchMedia("(pointer: fine)").matches;
     let imgW = 3;
     let imgH = 4;
     let ready = false;
+    let hasX = 0;
     let visible = false;
     let raf = 0;
     let lastMove = -1e9;
     let over = false;
     let depthPx: Uint8ClampedArray | null = null;
+    // the stare: where the lens settled on an eye, and since when
+    let stareAt = -1;
+    let stareX = 0;
+    let stareY = 0;
+    // a long press on an eye (touch): when it started
+    let pressAt = -1;
+    let pressEye = false;
+    let tsuAt = -1e9;
     const t0 = performance.now();
 
     const cover = () => {
@@ -330,14 +380,14 @@ export function ScanPortrait({
       return ca > ia ? [1, ia / ca] : [ca / ia, 1];
     };
 
-    // is the X-ray lens over either eye? (pointer and eyes compared on screen)
-    const lensOnEye = () => {
+    // is this point (canvas uv) over either eye? (compared on screen)
+    const onEye = (x: number, y: number, radius = 0.13) => {
       const [cx, cy] = cover();
       const aspect = cv.width / cv.height;
       return EYES.some(([ex, ey]) => {
         const ux = (ex - 0.5) / (cx * 0.9) + 0.5;
         const uy = (ey - 0.5) / (cy * 0.9) + 0.5;
-        return Math.hypot((ux - state.mx) * aspect, uy - state.my) < 0.13;
+        return Math.hypot((ux - x) * aspect, uy - y) < radius;
       });
     };
 
@@ -345,17 +395,17 @@ export function ScanPortrait({
       if (!status.current || !points.current || !zread.current) return;
       const p = state.prog;
       status.current.textContent =
-        p <= 0
-          ? "STANDBY"
-          : p < 1
-            ? `SCANNING ${String(Math.round(p * 100)).padStart(3, "0")}%`
-            : egg.wire
-              ? "WIREFRAME"
-              : over && state.eye > 0.5
-                ? "SHARINGAN"
-                : egg.heat
-                  ? "THERMAL"
-                  : over
+        now - tsuAt < TSU_MS
+          ? "TSUKUYOMI · 72 HRS"
+          : p <= 0
+            ? "STANDBY"
+            : p < 1
+              ? `SCANNING ${String(Math.round(p * 100)).padStart(3, "0")}%`
+              : egg.full
+                ? "FULL BODY X-RAY"
+                : state.eye > 0.5
+                  ? "SHARINGAN"
+                  : over && state.lens > 0.5
                     ? "X-RAY"
                     : "LOCKED";
       points.current.textContent = Math.round(p * POINTS).toLocaleString("en-US");
@@ -364,6 +414,19 @@ export function ScanPortrait({
         const iy = Math.min(119, Math.max(0, Math.round(state.my * 119)));
         zread.current.textContent = (depthPx[(iy * 90 + ix) * 4] / 255).toFixed(3);
       }
+    };
+
+    // each secret is reported once per visit (findSecret reads storage)
+    const told = new Set<SecretId>();
+    const tell = (id: SecretId) => {
+      if (told.has(id)) return;
+      told.add(id);
+      findSecret(id);
+    };
+    const tsukuyomi = (now: number) => {
+      if (now - tsuAt < TSU_MS + 400) return;
+      tsuAt = now;
+      tell("tsukuyomi");
     };
 
     const draw = (now: number) => {
@@ -376,20 +439,47 @@ export function ScanPortrait({
       }
       state.lx += (state.tx - state.lx) * 0.06;
       state.ly += (state.ty - state.ly) * 0.06;
+      const shown = state.prog >= 0.3;
       const locked = state.prog >= 1;
-      state.lens += ((over && locked ? 1 : 0) - state.lens) * 0.1;
-      state.wire += ((egg.wire && locked ? 1 : 0) - state.wire) * 0.08;
-      state.heat += ((egg.heat && locked ? 1 : 0) - state.heat) * 0.08;
-      const eyeOn = locked && ((over && lensOnEye()) || egg.wire);
+      state.lens += ((over && shown && !egg.full ? 1 : 0) - state.lens) * 0.14;
+      state.full += ((egg.full && locked ? 1 : 0) - state.full) * 0.08;
+
+      // the eyes: the lens on an eye (or a press held on one) wakes the Sharingan
+      const lensEye = over && shown && !egg.full && onEye(state.mx, state.my);
+      const pressing = pressAt > 0 && pressEye && now - pressAt > 450;
+      const eyeOn = locked && (lensEye || pressing || now - tsuAt < TSU_MS);
       state.eye += ((eyeOn ? 1 : 0) - state.eye) * 0.12;
+      if (state.eye > 0.6) tell("sharingan");
+      // hold the gaze: a still lens on an eye, or a long press, opens Tsukuyomi
+      if (lensEye && locked) {
+        if (stareAt < 0 || Math.hypot(state.mx - stareX, state.my - stareY) > 0.03) {
+          stareAt = now;
+          stareX = state.mx;
+          stareY = state.my;
+        } else if (now - stareAt > STARE_MS) {
+          tsukuyomi(now);
+          stareAt = now + 4000;
+        }
+      } else stareAt = -1;
+      if (pressing && locked && now - pressAt > PRESS_MS) {
+        tsukuyomi(now);
+        pressAt = -1;
+      }
+      const since = now - tsuAt;
+      const tsuOn = since < TSU_MS ? Math.min(1, since / 140) * Math.min(1, (TSU_MS - since) / 420) : 0;
+      state.tsu += (tsuOn - state.tsu) * 0.35;
+      state.mange += ((since < TSU_MS + 900 ? 1 : 0) - state.mange) * 0.12;
+
       gl.viewport(0, 0, cv.width, cv.height);
       gl.uniform1f(U.prog, state.prog);
       gl.uniform1f(U.time, s);
       gl.uniform1f(U.aspect, cv.width / cv.height);
       gl.uniform1f(U.lens, state.lens);
-      gl.uniform1f(U.wire, state.wire);
-      gl.uniform1f(U.heat, state.heat);
+      gl.uniform1f(U.full, state.full);
+      gl.uniform1f(U.hasX, hasX);
       gl.uniform1f(U.eye, state.eye);
+      gl.uniform1f(U.mange, state.mange);
+      gl.uniform1f(U.tsu, state.tsu);
       gl.uniform2f(U.look, state.lx, state.ly);
       gl.uniform2f(U.res, cv.width, cv.height);
       gl.uniform2f(U.mouse, state.mx, state.my);
@@ -444,6 +534,12 @@ export function ScanPortrait({
         }
         ready = true;
         size();
+        // the X-ray plate comes second: the scan doesn't wait for it
+        return load(XRAY).then((xr) => {
+          if (cancelled) return;
+          upload(2, xr);
+          hasX = 1;
+        }, () => undefined);
       })
       .catch(hide);
 
@@ -519,47 +615,54 @@ export function ScanPortrait({
     mm.add("(min-width: 1024px)", () => scrubs(false));
     ScrollTrigger.refresh();
 
-    const move = (e: PointerEvent) => {
+    const local = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width;
-      const y = (e.clientY - r.top) / r.height;
+      return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height] as const;
+    };
+    const move = (e: PointerEvent) => {
+      const [x, y] = local(e);
       state.tx = Math.max(-0.8, Math.min(0.8, (x - 0.5) * 2));
       state.ty = Math.max(-0.6, Math.min(0.6, (y - 0.45) * 2));
       state.mx = x;
       state.my = y;
       lastMove = performance.now();
       over = fine || e.pointerType === "mouse";
+      // a press that wanders off is a scroll, not a stare
+      if (pressAt > 0 && !onEye(x, y, 0.16)) pressAt = -1;
     };
     const leave = () => {
       lastMove = -1e9;
       over = false;
+      pressAt = -1;
     };
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerleave", leave);
-
-    // double click, or two taps close together, strips the portrait to its wireframe
+    // a long press on an eye (phones have no hover to aim the lens with)
+    const down = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") return;
+      const [x, y] = local(e);
+      pressEye = onEye(x, y, 0.12);
+      pressAt = pressEye ? performance.now() : -1;
+    };
+    // double click, or two taps close together, X-rays the whole portrait
     let lastTap = -1e9;
-    const tap = (e: PointerEvent) => {
+    const up = (e: PointerEvent) => {
+      pressAt = -1;
       if (state.prog < 1 || (e.pointerType === "mouse" && e.button !== 0)) return;
       const now = performance.now();
       if (now - lastTap < 320) {
-        egg.wire = !egg.wire;
+        egg.full = !egg.full;
+        if (egg.full) tell("fullbody");
         lastTap = -1e9;
       } else lastTap = now;
     };
-    el.addEventListener("pointerup", tap);
-    // the Konami code, while the portrait is on screen, turns on the thermal camera
-    let seq = 0;
-    const key = (e: KeyboardEvent) => {
-      if (!visible || e.metaKey || e.ctrlKey || e.altKey) return;
-      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-      seq = k === KONAMI[seq] ? seq + 1 : k === KONAMI[0] ? 1 : 0;
-      if (seq === KONAMI.length) {
-        seq = 0;
-        if (state.prog >= 1) egg.heat = !egg.heat;
-      }
+    const menu = (e: Event) => {
+      if (pressEye) e.preventDefault();
     };
-    window.addEventListener("keydown", key);
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerleave", leave);
+    el.addEventListener("pointercancel", leave);
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("contextmenu", menu);
 
     return () => {
       cancelled = true;
@@ -569,13 +672,15 @@ export function ScanPortrait({
       mm.revert();
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerleave", leave);
-      el.removeEventListener("pointerup", tap);
-      window.removeEventListener("keydown", key);
+      el.removeEventListener("pointercancel", leave);
+      el.removeEventListener("pointerdown", down);
+      el.removeEventListener("pointerup", up);
+      el.removeEventListener("contextmenu", menu);
     };
   }, [hydrated, motionEnabled, src, depth]);
 
   return (
-    <div ref={wrap} className={cn("relative touch-pan-y overflow-hidden bg-obsidian select-none", className)}>
+    <div ref={wrap} className={cn("relative touch-pan-y overflow-hidden bg-obsidian select-none [-webkit-touch-callout:none]", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={poster ?? src}

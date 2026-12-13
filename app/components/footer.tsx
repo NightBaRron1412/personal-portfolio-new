@@ -11,10 +11,21 @@ export function Footer() {
     <footer className="border-t border-border-subtle pt-12">
       <div className="flex flex-col gap-10 pb-10 md:flex-row md:justify-between">
         <div className="max-w-sm">
-          <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("terminal:open"))}
+            aria-label="Open a terminal"
+            className="group flex items-center gap-2.5"
+          >
             <span className="h-2 w-2 rounded-full bg-accent" />
-            <span className="mono text-sm font-medium text-text-primary">amir.shetaia</span>
-          </div>
+            <span className="mono text-sm font-medium text-text-primary">
+              amir.shetaia<span className="text-text-secondary group-hover:text-accent">:~$</span>
+              <span
+                aria-hidden
+                className="ml-1 inline-block h-[1.05em] w-[0.55em] translate-y-[0.18em] animate-pulse bg-accent/80"
+              />
+            </span>
+          </button>
           <p className="mt-3 text-sm leading-relaxed text-text-secondary">
             {profile.title}. Building reliable, fast, well-measured systems.
           </p>

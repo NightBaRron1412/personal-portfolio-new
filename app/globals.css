@@ -2588,3 +2588,77 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
   color: #ff6b7a;
   text-transform: uppercase;
 }
+
+/* ---------------------------------------------------------------------------
+   Easter eggs: the GPU hang (a frozen, torn frame) and the secret toast.
+   ------------------------------------------------------------------------ */
+.ap-gpu-hang {
+  backdrop-filter: grayscale(1) contrast(1.5) brightness(0.55);
+  -webkit-backdrop-filter: grayscale(1) contrast(1.5) brightness(0.55);
+  background: repeating-linear-gradient(0deg, rgba(240, 24, 46, 0.07) 0 2px, transparent 2px 4px);
+  animation: ap-hang-tear 1.9s steps(1, end) both;
+}
+@keyframes ap-hang-tear {
+  0% {
+    clip-path: inset(0 0 0 0);
+    transform: translateX(0);
+  }
+  18% {
+    clip-path: inset(0 0 58% 0);
+    transform: translateX(-6px);
+  }
+  22% {
+    clip-path: inset(0 0 0 0);
+    transform: translateX(0);
+  }
+  61% {
+    clip-path: inset(34% 0 0 0);
+    transform: translateX(9px);
+  }
+  66% {
+    clip-path: inset(0 0 0 0);
+    transform: translateX(0);
+  }
+}
+.ap-secret-toast {
+  animation: ap-secret-in 3.4s var(--ease-spring, cubic-bezier(0.2, 0.9, 0.2, 1)) both;
+}
+@keyframes ap-secret-in {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  10%,
+  86% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-force-motion="true"]) .ap-gpu-hang {
+    animation: none;
+  }
+  html:not([data-force-motion="true"]) .ap-secret-toast {
+    animation-name: ap-secret-fade;
+  }
+}
+html[data-force-motion="false"] .ap-gpu-hang {
+  animation: none;
+}
+html[data-force-motion="false"] .ap-secret-toast {
+  animation-name: ap-secret-fade;
+}
+@keyframes ap-secret-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  88% {
+    opacity: 1;
+  }
+}
