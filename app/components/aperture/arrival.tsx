@@ -76,7 +76,10 @@ export function Arrival() {
             onUpdate: (self) => {
               const done = self.progress > 0.995;
               docEl.style.setProperty("--ap-wm", done ? "1" : "0");
-              if (moon.current) moon.current.style.visibility = done ? "hidden" : "";
+              // hide the fixed wrapper, not the moon itself: the scrubbed tween keeps
+              // writing the moon's own visibility through autoAlpha after this runs
+              const wrap = moon.current?.parentElement;
+              if (wrap) wrap.style.visibility = done ? "hidden" : "";
             },
           },
         }
@@ -110,6 +113,8 @@ export function Arrival() {
         drift.scrollTrigger?.kill();
         drift.kill();
         docEl.style.removeProperty("--ap-wm");
+        const wrap = moon.current?.parentElement;
+        if (wrap) wrap.style.visibility = "";
         tl.scrollTrigger?.kill();
         tl.kill();
         words.forEach((w) => w.revert());
