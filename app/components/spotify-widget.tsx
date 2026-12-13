@@ -29,6 +29,7 @@ export function SpotifyWidget() {
   // title overflow → marquee
   const titleRef = useRef<HTMLParagraphElement>(null);
   const [shift, setShift] = useState(0);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -37,7 +38,7 @@ export function SpotifyWidget() {
       if (document.hidden || pending) return;
       pending = true;
       return fetch("/api/spotify", { cache: "no-store", signal: AbortSignal.timeout(25000) })
-        .then((r) => r.ok ? r.json() : Promise.reject(new Error("Spotify unavailable")))
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error("Spotify unavailable"))))
         .then((json: SpotifyData) => {
           if (!alive) return;
           if (json?.notConfigured) {
@@ -47,7 +48,7 @@ export function SpotifyWidget() {
           }
           if (!json?.title && !json?.albumArt) {
             setUnavailable(true);
-            setData(previous => previous ? { ...previous, isPlaying: false } : null);
+            setData((previous) => (previous ? { ...previous, isPlaying: false } : null));
             return;
           }
           setUnavailable(false);
@@ -59,9 +60,11 @@ export function SpotifyWidget() {
         .catch(() => {
           if (!alive) return;
           setUnavailable(true);
-          setData(previous => previous ? { ...previous, isPlaying: false } : null);
+          setData((previous) => (previous ? { ...previous, isPlaying: false } : null));
         })
-        .finally(() => { pending = false; });
+        .finally(() => {
+          pending = false;
+        });
     };
     document.addEventListener("visibilitychange", load);
     load();
@@ -92,12 +95,19 @@ export function SpotifyWidget() {
     return () => cancelAnimationFrame(raf);
   }, [data?.title]);
 
-  if (!data) return unavailable ? (
-    <aside aria-label="Spotify status" className="spotify-widget fixed bottom-4 left-4 z-40 hidden w-[230px] sm:flex items-center gap-2.5 rounded-xl border border-border-subtle bg-bg-secondary p-3 shadow-soft">
-      <Music className="h-5 w-5 shrink-0 text-accent" aria-hidden />
-      <div><p className="text-xs font-medium text-text-primary">Spotify</p><p className="mt-0.5 text-[11px] text-text-secondary">Listening activity unavailable</p></div>
-    </aside>
-  ) : null;
+  if (!data)
+    return unavailable ? (
+      <aside
+        aria-label="Spotify status"
+        className="spotify-widget fixed bottom-4 left-4 z-40 hidden w-[230px] sm:flex items-center gap-2.5 rounded-xl border border-border-subtle bg-bg-secondary p-3 shadow-soft"
+      >
+        <Music className="h-5 w-5 shrink-0 text-accent" aria-hidden />
+        <div>
+          <p className="text-xs font-medium text-text-primary">Spotify</p>
+          <p className="mt-0.5 text-[11px] text-text-secondary">Listening activity unavailable</p>
+        </div>
+      </aside>
+    ) : null;
   const pct = duration ? Math.min(100, (progress / duration) * 100) : 0;
 
   return (
@@ -107,17 +117,94 @@ export function SpotifyWidget() {
       className="spotify-widget fixed bottom-4 left-4 z-40 w-auto sm:w-[230px]"
       style={{ transform: ready ? "translateY(0)" : "translateY(160%)", opacity: ready ? 1 : 0 }}
     >
+      {/* phones: a spinning cover with a progress ring; tap to see the track */}
+      <div className="flex items-center gap-2 sm:hidden">
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          aria-label={`${data.isPlaying ? "Playing" : "Last played"}: ${data.title} by ${data.artist}`}
+          className="spotify-disc relative h-14 w-14 shrink-0 rounded-full border border-border-subtle bg-bg-secondary p-1 shadow-soft"
+        >
+          <svg
+            viewBox="0 0 56 56"
+            className="absolute inset-0 h-full w-full -rotate-90"
+            aria-hidden
+          >
+            <circle
+              cx="28"
+              cy="28"
+              r="26.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              className="text-border-subtle"
+            />
+            <circle
+              cx="28"
+              cy="28"
+              r="26.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              pathLength={100}
+              strokeDasharray={`${data.isPlaying ? pct : 100} 100`}
+              className="text-accent transition-[stroke-dasharray] duration-1000 ease-linear"
+            />
+          </svg>
+          <span
+            className={cn(
+              "spotify-vinyl block h-full w-full overflow-hidden rounded-full",
+              data.isPlaying && "is-playing"
+            )}
+          >
+            {data.albumArt ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={data.albumArt} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <span className="flex h-full w-full items-center justify-center bg-bg-elevated">
+                <Music className="h-5 w-5 text-text-faint" />
+              </span>
+            )}
+            <span
+              aria-hidden
+              className="absolute left-1/2 top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-border-subtle bg-bg-main"
+            />
+          </span>
+        </button>
+        {open ? (
+          <a
+            href={data.songUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-w-0 max-w-[62vw] rounded-xl border border-border-subtle bg-bg-secondary px-3 py-2 shadow-soft"
+          >
+            <span className="mono block text-[11px] text-accent">
+              {data.isPlaying ? "Playing" : "Last played"}
+            </span>
+            <span className="block truncate text-sm font-semibold text-text-primary">
+              {data.title}
+            </span>
+            <span className="block truncate text-xs text-text-secondary">{data.artist}</span>
+          </a>
+        ) : null}
+      </div>
+
       <a
         href={data.songUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="group flex items-center gap-2.5 rounded-xl border border-border-subtle bg-bg-secondary p-1.5 shadow-soft transition-colors hover:border-accent/40 sm:p-2 sm:pr-3"
+        className="group hidden items-center gap-2.5 rounded-xl border border-border-subtle bg-bg-secondary p-2 pr-3 shadow-soft transition-colors hover:border-accent/40 sm:flex"
       >
         {/* album art */}
         <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-border-subtle">
           {data.albumArt ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={data.albumArt} alt={data.album ?? ""} className="h-full w-full object-cover" />
+            <img
+              src={data.albumArt}
+              alt={data.album ?? ""}
+              className="h-full w-full object-cover"
+            />
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-bg-elevated">
               <Music className="h-4 w-4 text-text-faint" />
@@ -125,8 +212,7 @@ export function SpotifyWidget() {
           )}
         </div>
 
-        {/* info: phones keep just the cover, so the card never sits over the text */}
-        <div className="min-w-0 flex-1 max-sm:sr-only">
+        <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             {data.isPlaying ? (
               <span className="eq" aria-hidden>
@@ -148,7 +234,9 @@ export function SpotifyWidget() {
                 "whitespace-nowrap text-xs font-semibold text-text-primary transition-colors group-hover:text-accent",
                 shift < 0 && "spotify-title-scroll"
               )}
-              style={shift < 0 ? ({ "--mq-shift": `${shift}px` } as React.CSSProperties) : undefined}
+              style={
+                shift < 0 ? ({ "--mq-shift": `${shift}px` } as React.CSSProperties) : undefined
+              }
             >
               {data.title}
             </p>

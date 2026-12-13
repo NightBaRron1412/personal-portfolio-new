@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { archive, archiveTags } from "@/lib/work";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
+import { useLenis } from "../ds/smooth-scroll";
 import { useMotionGSAP } from "../ds/use-motion";
 
 type Tag = (typeof archiveTags)[number];
@@ -37,6 +38,18 @@ export function ArchiveTunnel() {
   const n = list.length;
 
   const rewind = useRef(false);
+  // Lenis owns the scroll position on desktop: a native scrollTo gets overridden by its
+  // stale target, which left the page wherever the shorter tunnel clamped it (Experience)
+  const lenis = useLenis();
+  const lenisRef = useRef(lenis);
+  useEffect(() => {
+    lenisRef.current = lenis;
+  }, [lenis]);
+  const goTo = (top: number, smooth: boolean) => {
+    const l = lenisRef.current;
+    if (l) l.scrollTo(top, smooth ? { duration: 1.1 } : { immediate: true, force: true });
+    else window.scrollTo({ top, behavior: smooth ? "smooth" : "instant" });
+  };
   const jumpTo = useRef<(i: number) => void>(() => {});
 
   useMotionGSAP(
@@ -51,10 +64,7 @@ export function ArchiveTunnel() {
           { autoAlpha: 1, scaleX: 0.2 },
           { autoAlpha: 0, scaleX: 1.6, duration: 0.55, ease: "power2.out" }
         );
-        window.scrollTo({
-          top: el.getBoundingClientRect().top + window.scrollY,
-          behavior: "instant",
-        });
+        goTo(el.getBoundingClientRect().top + window.scrollY, false);
       }
       const q = gsap.utils.selector(el);
       const rings = q("[data-ring]") as HTMLElement[];
@@ -127,7 +137,7 @@ export function ArchiveTunnel() {
       });
       jumpTo.current = (i: number) => {
         const p = Math.min(1, i / span);
-        window.scrollTo({ top: st.start + (st.end - st.start) * p, behavior: "smooth" });
+        goTo(st.start + (st.end - st.start) * p, true);
       };
       // the pin's height follows the number of cards: re-measure what is below
       ScrollTrigger.refresh();
@@ -155,7 +165,7 @@ export function ArchiveTunnel() {
         className="relative -mx-4 mt-4 sm:-mx-6 lg:mx-[calc(50%-50vw)]"
         style={{ height: `${(n + 1) * 75}svh` }}
       >
-        <div className="sticky top-0 h-svh overflow-hidden">
+        <div className="sticky top-0 h-svh overflow-hidden ap-stage-fade">
           <div aria-hidden className="ap-die-sky" />
           <div className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6 lg:inset-x-[max(2.5rem,calc(50vw-36rem))] lg:top-[120px] lg:text-[12.5px]">
             <span data-thud className="text-ember-text">
