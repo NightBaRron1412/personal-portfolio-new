@@ -21,6 +21,8 @@ import { Games } from "./components/games";
 import { Contact } from "./components/contact";
 import { Footer } from "./components/footer";
 import { SpotifyWidget } from "./components/spotify-widget";
+import { Terminal } from "./components/aperture/terminal";
+import { Secrets } from "./components/aperture/secrets";
 
 export default function HomePage() {
   return (
@@ -121,6 +123,8 @@ export default function HomePage() {
       <SpotifyWidget />
       <BackToTop />
       <Hud />
+      <Terminal />
+      <Secrets />
       <GenjutsuTransition />
     </SmoothScroll>
   );
