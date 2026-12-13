@@ -1598,7 +1598,8 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
   right: -16vmin;
   width: 46vmin;
   height: 46vmin;
-  opacity: 0.2;
+  /* hidden while the Arrival's moon is up: that moon morphs into this one (--ap-world-moon) */
+  opacity: calc(0.2 * var(--ap-world-moon, 1));
 }
 .ap-world-mist {
   opacity: 0.32;
@@ -2435,6 +2436,15 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
   .ap-ds-t td:first-child {
     font-size: 12.5px;
     padding-top: 15px;
+  }
+  /* the sheet is wide enough here to hide the whole number behind it, so the
+     neon GPA rides in front: a hollow outline, screen-blended so the specs read through */
+  .ap-ds-ghost {
+    z-index: 1;
+    top: 50%;
+    mix-blend-mode: screen;
+    -webkit-text-stroke: 2px rgba(255, 64, 84, 0.5);
+    filter: drop-shadow(0 0 10px rgba(240, 40, 60, 0.55)) drop-shadow(0 0 32px rgba(240, 40, 60, 0.25));
   }
   .ap-ds-seal,
   .ap-ds-splash {
