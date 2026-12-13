@@ -1598,7 +1598,8 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
   right: -16vmin;
   width: 46vmin;
   height: 46vmin;
-  opacity: 0.2;
+  /* hidden while the arrival moon is flying here, so only one moon is ever on screen */
+  opacity: calc(0.2 * var(--ap-wm, 1));
 }
 .ap-world-mist {
   opacity: 0.32;
@@ -2326,6 +2327,18 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
   opacity: 0;
   pointer-events: none;
   user-select: none;
+}
+/* on wide screens the sheet covers the middle, so the hollow numeral floats in
+   front of it as a holographic overlay: stroke only, screened, never blocks text */
+@media (min-width: 1024px) {
+  .ap-ds-ghost {
+    z-index: 6;
+    top: 50%;
+    font-size: clamp(300px, 30vw, 520px);
+    -webkit-text-stroke: 1.5px rgba(255, 70, 88, 0.42);
+    mix-blend-mode: screen;
+    filter: drop-shadow(0 0 18px rgba(240, 40, 60, 0.35));
+  }
 }
 .ap-ds-scrim {
   position: absolute;
