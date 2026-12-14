@@ -2742,3 +2742,21 @@ html[data-force-motion="false"] .ap-still-eye-spin {
   -webkit-text-stroke: 1px color-mix(in oklab, var(--ap-ember) 22%, transparent);
   opacity: 0.85;
 }
+
+/* route change fade (app/template.tsx) */
+.ap-route-in {
+  animation: ap-route-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes ap-route-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-force-motion="true"]) .ap-route-in {
+    animation: none;
+  }
+}
+html[data-force-motion="false"] .ap-route-in {
+  animation: none;
+}
