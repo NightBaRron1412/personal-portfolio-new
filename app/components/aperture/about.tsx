@@ -1,9 +1,11 @@
 "use client";
 
-import { useRef } from "react";
+import Link from "next/link";
+import { Fragment, useRef } from "react";
 
 import { profile } from "@/data/profile";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { ScrollTrigger } from "@/lib/gsap";
+import { scrollToId } from "@/lib/utils";
 import { useMotionGSAP } from "../ds/use-motion";
 import { ScanPortrait } from "./scan-portrait";
 
@@ -13,60 +15,86 @@ const ss = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-/** The intro line as words. `tag` words are mono eyebrows, `hot` words light up in ember. */
-type Word = { t: string; tag?: boolean; hot?: boolean };
-const W = (s: string, hot: string[] = []): Word[] =>
-  s.split(" ").map((t) => ({ t, hot: hot.includes(t) }));
-const INTRO: Word[] = [
-  { t: "Today", tag: true },
-  ...W("Linux GPU drivers for ROCm at AMD.", ["ROCm", "AMD."]),
-  { t: "Before", tag: true },
-  ...W(
-    "deterministic solvers at Huawei, LLM research at Queen's, and years of embedded work in cars and robots.",
-    ["Huawei,", "Queen's,", "cars", "robots."]
-  ),
-];
-const INTRO_TEXT =
-  "Today: Linux GPU drivers for ROCm at AMD. Before: deterministic solvers at Huawei, LLM research at Queen's, and years of embedded work in cars and robots.";
-
-type Fact = {
-  id: string;
-  value: number;
-  decimals?: number;
-  suffix?: string;
+/** The footnotes: each one is the proof behind a marked word in the story. */
+type Note = {
+  n: number;
+  value: string;
   label: string;
   note: string;
+  proof: { label: string; href?: "/work/deepparse"; section?: string };
 };
-
-const FACTS: Fact[] = [
+const NOTES: Note[] = [
   {
-    id: "01",
-    value: 1,
-    suffix: "st",
+    n: 1,
+    value: "1st",
     label: "Huawei ICT Competition",
     note: "Global final, Cloud Track · Shenzhen 2024",
+    proof: { label: "See the award", section: "education" },
   },
-  { id: "02", value: 4.3, decimals: 1, label: "MASc GPA, out of 4.3", note: "Queen's University" },
-  { id: "03", value: 4000, suffix: "+", label: "People reached", note: "Talks, workshops and communities" },
   {
-    id: "04",
-    value: profile.experience.length,
-    label: "Roles",
-    note: "Systems, HPC, ML and embedded",
+    n: 2,
+    value: "97.6%",
+    label: "DeepParse parsing accuracy",
+    note: "Across 16 systems · paper accepted at EASE 2026",
+    proof: { label: "Read the case study", href: "/work/deepparse" },
+  },
+  {
+    n: 3,
+    value: "4.3",
+    label: "MASc GPA, out of 4.3",
+    note: "Queen's University",
+    proof: { label: "See education", section: "education" },
+  },
+  {
+    n: 4,
+    value: "4,000+",
+    label: "People reached",
+    note: "Talks, workshops and communities",
+    proof: { label: "See community", section: "education" },
   },
 ];
 
-const fmt = (f: Fact, x: number) =>
-  `${(f.decimals ? x.toFixed(f.decimals) : Math.round(x).toLocaleString("en-US"))}${f.suffix ?? ""}`;
+/** The story, word by word. `hot` words burn ember when lit; `fn` puts that footnote's marker after the word. */
+type Word = { t: string; hot?: boolean; fn?: number };
+const STORY: Word[] = [
+  { t: "Linux" },
+  { t: "GPU" },
+  { t: "drivers" },
+  { t: "for" },
+  { t: "ROCm", hot: true },
+  { t: "at" },
+  { t: "AMD.", hot: true },
+  { t: "Before" },
+  { t: "that," },
+  { t: "deterministic" },
+  { t: "solvers" },
+  { t: "at" },
+  { t: "Huawei,", hot: true, fn: 1 },
+  { t: "LLM", hot: true },
+  { t: "research", hot: true, fn: 2 },
+  { t: "at" },
+  { t: "Queen's,", hot: true, fn: 3 },
+  { t: "and" },
+  { t: "years" },
+  { t: "of" },
+  { t: "embedded" },
+  { t: "work" },
+  { t: "in" },
+  { t: "cars", hot: true },
+  { t: "and" },
+  { t: "robots.", hot: true, fn: 4 },
+];
+
+const GAP = 18; // px between stacked side notes
 
 /**
- * About, as a short scene. The intro line lights up word by word as it scrolls
- * through (the places and the stack burn ember), the portrait resolves out of
- * its depth scan, then on wide screens the facts pin under a scan beam that
- * sweeps the readout left to right: each cell's ruler fills, its number runs up
- * as the beam crosses it, and its label prints. Phones get the same reveal per
- * cell without the pin. The server renders the final values, so no-JS, reduced
- * motion and screen readers get the plain facts.
+ * About, as one scene: the story and its proof. The story lights word by word as
+ * it scrolls through the reading zone. Four marked words carry a footnote; when a
+ * marked word lights, its note switches on: on wide screens the notes sit in a
+ * margin rail beside the line their marker is on, and a hairline draws across the
+ * gutter from that line to the note. Phones list the notes under the story.
+ * The server renders every note switched on, so no-JS, reduced motion and screen
+ * readers get the plain facts; markers are real links to their notes.
  */
 export function ApAbout() {
   const root = useRef<HTMLDivElement>(null);
@@ -74,155 +102,121 @@ export function ApAbout() {
   useMotionGSAP(
     ({ reduced }) => {
       const el = root.current;
-      if (!el || reduced) return;
+      if (!el) return;
 
-      // 1. The intro line: dim words light up as the line scrolls through the reading zone.
-      const line = el.querySelector<HTMLElement>("[data-intro]")!;
-      const words = [...line.querySelectorAll<HTMLElement>("[data-w]")];
-      const n = words.length;
-      const lightWords = (p: number) => {
+      const scene = el.querySelector<HTMLElement>("[data-scene]")!;
+      const story = el.querySelector<HTMLElement>("[data-story]")!;
+      const rail = el.querySelector<HTMLElement>("[data-rail]")!;
+      const svg = el.querySelector<SVGSVGElement>("[data-wires]")!;
+      const marks = NOTES.map((n) => el.querySelector<HTMLElement>(`[data-mark="${n.n}"]`)!);
+      const notes = NOTES.map((n) => el.querySelector<HTMLElement>(`[data-note="${n.n}"]`)!);
+      const wires = NOTES.map((n) => svg.querySelector<SVGPathElement>(`[data-wire="${n.n}"]`)!);
+      const wide = window.matchMedia("(min-width: 1024px)");
+
+      // Side notes: on wide screens each note sits level with its marker's line,
+      // pushed down only when it would overlap the note above. Then the wires.
+      const layout = () => {
+        if (!wide.matches) {
+          rail.style.height = "";
+          notes.forEach((n) => (n.style.top = ""));
+          wires.forEach((w) => w.removeAttribute("d"));
+          return;
+        }
+        const box = scene.getBoundingClientRect();
+        const railBox = rail.getBoundingClientRect();
+        const storyRight = story.getBoundingClientRect().right - box.left;
+        let floor = 0;
+        notes.forEach((note, i) => {
+          const m = marks[i]!.getBoundingClientRect();
+          const markY = m.top + m.height / 2 - railBox.top;
+          const anchor = note.querySelector<HTMLElement>("[data-anchor]")!;
+          const anchorOff = anchor.offsetTop + anchor.offsetHeight / 2;
+          const top = Math.max(markY - anchorOff, floor);
+          note.style.top = `${top}px`;
+          floor = top + note.offsetHeight + GAP;
+
+          const y1 = m.top + m.height / 2 - box.top;
+          const y2 = railBox.top - box.top + top + anchorOff;
+          const x1 = storyRight + 14;
+          const x2 = railBox.left - box.left - 12;
+          const dx = (x2 - x1) * 0.55;
+          const w = wires[i]!;
+          w.setAttribute("d", `M${x1} ${y1} C${x1 + dx} ${y1} ${x2 - dx} ${y2} ${x2} ${y2}`);
+          const len = w.getTotalLength();
+          w.style.strokeDasharray = `${len}`;
+          w.style.setProperty("--len", `${len}`);
+        });
+        rail.style.height = `${Math.max(0, floor - GAP)}px`;
+        svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+      };
+
+      const ro = new ResizeObserver(() => layout());
+      ro.observe(scene);
+      ro.observe(story);
+      layout();
+      document.fonts?.ready.then(layout).catch(() => {});
+      wide.addEventListener("change", layout);
+
+      const cleanupLayout = () => {
+        ro.disconnect();
+        wide.removeEventListener("change", layout);
+      };
+      if (reduced) return cleanupLayout;
+
+      // The story lights word by word; a marked word that lights switches its note on.
+      const words = [...story.querySelectorAll<HTMLElement>("[data-w]")];
+      const count = words.length;
+      const owner = NOTES.map((n) => words.findIndex((w) => w.dataset.fn === String(n.n)));
+      const light = (p: number) => {
         words.forEach((w, i) => {
-          const k = ss(i / n - 0.04, i / n + 0.1, p * 1.12);
+          const k = ss(i / count - 0.04, i / count + 0.1, p * 1.12);
           w.style.opacity = String(0.16 + 0.84 * k);
           w.style.filter = k < 0.98 ? `blur(${((1 - k) * 3).toFixed(2)}px)` : "";
           w.toggleAttribute("data-lit", k > 0.65);
         });
+        NOTES.forEach((_, i) => {
+          const on = words[owner[i]!]?.hasAttribute("data-lit") ?? true;
+          notes[i]!.toggleAttribute("data-on", on);
+          marks[i]!.toggleAttribute("data-on", on);
+          wires[i]!.toggleAttribute("data-on", on);
+        });
       };
-      line.setAttribute("data-armed", "");
-      lightWords(0);
-      const introST = ScrollTrigger.create({
-        trigger: line,
-        start: "top 95%",
-        end: "bottom 72%",
+      scene.setAttribute("data-armed", "");
+      light(0);
+      const st = ScrollTrigger.create({
+        trigger: story,
+        start: "top 88%",
+        end: "bottom 52%",
         scrub: true,
-        onUpdate: (st) => lightWords(st.progress),
-        onRefresh: (st) => lightWords(st.progress),
-      });
-
-      // 2. The readout.
-      const scene = el.querySelector<HTMLElement>("[data-scene]")!;
-      const beam = el.querySelector<HTMLElement>("[data-beam]")!;
-      const cells = [...el.querySelectorAll<HTMLElement>("[data-fact]")].map((c, i) => ({
-        f: FACTS[i]!,
-        num: c.querySelector<HTMLElement>("[data-num]")!,
-        ghost: c.querySelector<HTMLElement>("[data-ghost]")!,
-        rule: c.querySelector<HTMLElement>("[data-rule]")!,
-        print: c.querySelector<HTMLElement>("[data-print]")!,
-        tick: c.querySelector<HTMLElement>("[data-tick]")!,
-      }));
-
-      const paint = (k: number[], beamX: number | null) => {
-        cells.forEach((c, i) => {
-          const t = k[i]!;
-          const eased = 1 - Math.pow(1 - t, 3);
-          c.num.textContent = fmt(c.f, c.f.value * eased);
-          c.num.style.opacity = String(0.25 + 0.75 * ss(0, 0.25, t));
-          c.num.style.textShadow =
-            t > 0.02 && t < 0.98 ? "0 0 28px var(--ap-ember)" : "";
-          c.ghost.style.transform = `translate3d(${(1 - t) * 6}%, ${(0.5 - t) * 18}%, 0)`;
-          c.ghost.style.opacity = String(0.85 * ss(0.1, 0.9, t));
-          c.rule.style.transform = `scaleX(${t})`;
-          c.print.style.clipPath = t >= 1 ? "" : `inset(0 ${((1 - ss(0.35, 1, t)) * 100).toFixed(1)}% 0 0)`;
-          c.tick.style.opacity = t > 0.98 ? "1" : "0.25";
-        });
-        if (beamX === null) {
-          beam.style.opacity = "0";
-        } else {
-          beam.style.left = `${(beamX * 100).toFixed(2)}%`;
-          beam.style.opacity = String(ss(0, 0.04, beamX) * (1 - ss(0.96, 1, beamX)));
-        }
-      };
-
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 1024px)", () => {
-        // wide: the readout pins (sticky stage inside a taller track) and the beam is scrubbed across it
-        const run = (p: number) => {
-          const x = ss(0.06, 0.88, p);
-          paint(
-            cells.map((_, i) => ss(i / 4 - 0.02, (i + 1) / 4 - 0.04, x)),
-            x
-          );
-        };
-        run(0);
-        const st = ScrollTrigger.create({
-          trigger: scene,
-          start: "top top",
-          end: "bottom bottom",
-          scrub: true,
-          onUpdate: (s) => run(s.progress),
-          onRefresh: (s) => run(s.progress),
-        });
-        return () => st.kill();
-      });
-      mm.add("(max-width: 1023px)", () => {
-        // narrow: no pin; each cell runs as the grid scrolls through the screen
-        const run = (p: number) =>
-          paint(
-            cells.map((_, i) => ss(0.08 + i * 0.12, 0.5 + i * 0.12, p)),
-            null
-          );
-        run(0);
-        const st = ScrollTrigger.create({
-          trigger: scene,
-          start: "top 92%",
-          end: "bottom 40%",
-          scrub: true,
-          onUpdate: (s) => run(s.progress),
-          onRefresh: (s) => run(s.progress),
-        });
-        return () => st.kill();
+        onUpdate: (s) => light(s.progress),
+        onRefresh: (s) => {
+          layout();
+          light(s.progress);
+        },
       });
 
       return () => {
-        introST.kill();
-        line.removeAttribute("data-armed");
-        mm.revert();
+        st.kill();
+        cleanupLayout();
+        scene.removeAttribute("data-armed");
         words.forEach((w) => {
           w.style.opacity = "";
           w.style.filter = "";
           w.removeAttribute("data-lit");
         });
-        paint(cells.map(() => 1), null);
-        cells.forEach((c) => {
-          c.num.style.textShadow = "";
-          c.ghost.style.transform = "";
-          c.print.style.clipPath = "";
-        });
+        [...notes, ...marks, ...wires].forEach((x) => x.removeAttribute("data-on"));
       };
     },
     { scope: root }
   );
 
   return (
-    <div ref={root} className="space-y-16 sm:space-y-24 lg:space-y-10">
-      <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-        <div className="lg:col-span-7 lg:self-center">
-          <p
-            data-intro
-            aria-label={INTRO_TEXT}
-            className="ap-about-intro max-w-[30ch] font-headline text-[clamp(1.55rem,2.7vw,2.55rem)] leading-[1.22] font-semibold tracking-[-0.02em] text-ink"
-          >
-            {INTRO.map((w, i) => (
-              <span key={i} aria-hidden>
-                {i > 0 ? " " : null}
-                {w.tag ? (
-                  <span
-                    data-w
-                    className="mr-1 inline-block -translate-y-[0.35em] align-baseline font-mono text-[0.38em] font-normal tracking-[0.18em] text-ember-text uppercase"
-                  >
-                    {w.t}
-                  </span>
-                ) : (
-                  <span data-w data-hot={w.hot || undefined} className="ap-about-word">
-                    {w.t}
-                  </span>
-                )}
-              </span>
-            ))}
-          </p>
-        </div>
-
-        <figure className="order-first lg:order-none lg:col-span-5">
+    <div ref={root}>
+      <div
+        data-scene
+        className="ap-fn relative grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-x-10"
+      >
+        <figure className="lg:col-span-4">
           <div className="rounded-bezel border border-hairline bg-shell p-1.5">
             <ScanPortrait
               src="/images/portrait-scan.webp"
@@ -239,79 +233,93 @@ export function ApAbout() {
             </span>
           </figcaption>
         </figure>
-      </div>
 
-      {/* the readout: a tall track on wide screens so the stage can hold while the beam sweeps */}
-      <div data-scene className="relative lg:h-[175vh]">
-        <div className="lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col lg:justify-center">
-          <div className="mb-5 flex items-center gap-3 font-mono text-[11px] tracking-[0.18em] text-ink-faint uppercase">
-            <span className="size-1.5 rounded-full bg-ember shadow-[0_0_10px_var(--ap-ember)]" />
-            <span>Readout</span>
-            <span className="h-px flex-1 bg-hairline" />
-            <span className="hidden sm:inline">four numbers, one career</span>
-          </div>
-
-          <div className="relative overflow-hidden rounded-bezel border border-hairline bg-shell/60">
-            {/* scan beam (wide screens) */}
-            <div
-              data-beam
-              aria-hidden
-              className="pointer-events-none absolute inset-y-0 z-10 hidden w-px bg-ember opacity-0 shadow-[0_0_24px_4px_var(--ap-ember)] lg:block"
-            >
-              <span className="absolute inset-y-0 -left-24 w-24 bg-linear-to-r from-transparent to-[color-mix(in_oklab,var(--ap-ember)_14%,transparent)]" />
-            </div>
-
-            <div className="grid grid-cols-2 lg:grid-cols-4">
-              {FACTS.map((f) => (
-                <div
-                  key={f.id}
-                  data-fact
-                  className="relative min-h-[190px] overflow-hidden border-hairline p-5 odd:border-r [&:nth-child(-n+2)]:border-b sm:min-h-[230px] sm:p-7 lg:min-h-[300px] lg:border-r lg:border-b-0 lg:last:border-r-0"
-                >
-                  {/* ruler: ticks across the top, an ember fill that runs with the beam */}
-                  <div aria-hidden className="absolute inset-x-0 top-0 h-3">
-                    <div className="ap-about-ticks absolute inset-0 opacity-50" />
-                    <div
-                      data-rule
-                      className="absolute inset-x-0 top-0 h-[2px] origin-left bg-ember shadow-[0_0_12px_var(--ap-ember)]"
-                    />
-                  </div>
-                  {/* ghost numeral: a giant outline of the value behind the cell */}
-                  <span
-                    data-ghost
-                    aria-hidden
-                    className="ap-about-ghost pointer-events-none absolute -right-3 -bottom-6 font-headline text-[clamp(6rem,13vw,11rem)] leading-none font-bold tracking-[-0.05em] select-none"
+        <p
+          data-story
+          className="ap-fn-story font-headline text-[clamp(1.6rem,2.35vw,2.3rem)] leading-[1.32] font-semibold tracking-[-0.02em] text-ink lg:col-span-5 lg:pt-6"
+        >
+          {STORY.map((w, i) => (
+            <Fragment key={i}>
+              {i > 0 ? " " : null}
+              <span
+                data-w
+                data-fn={w.fn}
+                data-hot={w.hot || undefined}
+                className="ap-about-word"
+              >
+                {w.t}
+              </span>
+              {w.fn ? (
+                <sup className="ap-fn-sup">
+                  <a
+                    data-mark={w.fn}
+                    id={`about-ref-${w.fn}`}
+                    href={`#about-note-${w.fn}`}
+                    aria-label={`Note ${w.fn}`}
+                    className="ap-fn-mark"
                   >
-                    {fmt(f, f.value)}
-                  </span>
+                    {w.fn}
+                  </a>
+                </sup>
+              ) : null}
+            </Fragment>
+          ))}
+        </p>
 
-                  <div className="relative flex h-full flex-col justify-between gap-6">
-                    <span className="flex items-center justify-between font-mono text-[10.5px] tracking-[0.18em] text-ink-faint uppercase">
-                      <span>R-{f.id}</span>
-                      <span data-tick className="size-1.5 rounded-full bg-ember-text" />
-                    </span>
-                    <div>
-                      <p className="sr-only">{fmt(f, f.value)}</p>
-                      <p
-                        data-num
-                        aria-hidden
-                        className="font-headline text-[clamp(2.3rem,4.1vw,3.7rem)] leading-none font-bold tracking-[-0.03em] text-ember-text tabular-nums"
-                      >
-                        {fmt(f, f.value)}
-                      </p>
-                      <div data-print>
-                        <p className="mt-3 font-body text-[15px] font-semibold text-ink">{f.label}</p>
-                        <p className="mt-1 font-body text-[13px] leading-snug text-ink-faint">
-                          {f.note}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        {/* margin rail on wide screens, footnotes under the story on phones */}
+        <ol
+          data-rail
+          aria-label="Notes"
+          className="relative grid gap-x-6 gap-y-8 border-t border-hairline pt-8 sm:grid-cols-2 lg:col-span-3 lg:block lg:border-t-0 lg:pt-0"
+        >
+          {NOTES.map((n) => (
+            <li
+              key={n.n}
+              id={`about-note-${n.n}`}
+              data-note={n.n}
+              className="ap-fn-note grid grid-cols-[1.75rem_1fr] gap-x-3 lg:absolute lg:inset-x-0"
+            >
+              <span className="ap-fn-tag mt-[0.55rem] font-mono">{n.n}</span>
+              <div>
+                <p
+                  data-anchor
+                  className="ap-fn-value font-headline text-[clamp(2rem,2.6vw,2.6rem)] leading-none font-bold tracking-[-0.03em] tabular-nums"
+                >
+                  {n.value}
+                </p>
+                <p className="mt-2 font-body text-[14.5px] font-semibold text-ink">{n.label}</p>
+                <p className="mt-0.5 font-body text-[13px] leading-snug text-ink-faint">{n.note}</p>
+                {n.proof.href ? (
+                  <Link href={n.proof.href} className="ap-fn-proof">
+                    {n.proof.label} <span aria-hidden>↗</span>
+                  </Link>
+                ) : (
+                  <a
+                    href={`#${n.proof.section}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      scrollToId(n.proof.section!);
+                    }}
+                    className="ap-fn-proof"
+                  >
+                    {n.proof.label} <span aria-hidden>↓</span>
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        {/* hairlines from each marked line, across the gutter, to its note (wide screens) */}
+        <svg
+          data-wires
+          aria-hidden
+          className="pointer-events-none absolute inset-0 hidden size-full overflow-visible lg:block"
+        >
+          {NOTES.map((n) => (
+            <path key={n.n} data-wire={n.n} className="ap-fn-wire" fill="none" />
+          ))}
+        </svg>
       </div>
     </div>
   );

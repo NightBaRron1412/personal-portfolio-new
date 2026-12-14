@@ -70,6 +70,18 @@ test.describe("Portfolio", () => {
     }
   });
 
+  test("About footnotes tie each marked word to its proof", async ({ page }) => {
+    const notes = page.getByRole("list", { name: "Notes" });
+    await notes.scrollIntoViewIfNeeded();
+    for (const v of ["1st", "97.6%", "4.3", "4,000+"]) {
+      await expect(notes.getByText(v, { exact: true })).toBeAttached();
+    }
+    for (const n of [1, 2, 3, 4]) {
+      await expect(page.getByRole("link", { name: `Note ${n}` })).toHaveAttribute("href", `#about-note-${n}`);
+    }
+    await expect(notes.getByRole("link", { name: /Read the case study/ })).toHaveAttribute("href", "/work/deepparse");
+  });
+
   test("featured and additional projects are listed", async ({ page }) => {
     await expect(page.getByRole("heading", { name: /DeepParse/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: /VehiPlus/ })).toBeVisible();
