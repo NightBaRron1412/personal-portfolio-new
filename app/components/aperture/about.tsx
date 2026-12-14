@@ -313,7 +313,7 @@ export function ApAbout() {
       const mm = gsap.matchMedia();
       // wide and tall enough: the scene holds still (a sticky stage in a taller track) for the whole shot
       mm.add("(min-width: 1024px) and (min-height: 700px)", () => {
-        track.style.height = "260vh";
+        track.style.height = "320vh";
         stage.style.height = "100svh";
         stage.setAttribute("data-pinned", "");
         render(0, 0);
