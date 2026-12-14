@@ -120,21 +120,43 @@ vec4 eyeArt(vec2 tuv, vec2 eye, float spin) {
 }
 
 // the X-ray plate: R bone density, G line art, B copper
+float bonePx(vec2 tuv) {
+  return texture2D(uXray, tuv).r;
+}
 vec3 xray(vec2 tuv, float body, float lum) {
   vec3 x = texture2D(uXray, tuv).rgb;
+  // a radiograph's bone is brightest at its edges (the beam crosses the cortex
+  // tangentially, through more bone) and soft inside: compare the density with
+  // its neighbourhood, lift where it stands above it, dim the plateau
+  vec2 px = vec2(1.0 / 1350.0, 1.0 / 1800.0);
+  vec2 r1 = px * 3.0;
+  vec2 r2 = px * 7.0;
+  float e1 = bonePx(tuv + vec2(r1.x, 0.0));
+  float w1 = bonePx(tuv - vec2(r1.x, 0.0));
+  float n1 = bonePx(tuv + vec2(0.0, r1.y));
+  float s1 = bonePx(tuv - vec2(0.0, r1.y));
+  float nearD = (e1 + w1 + n1 + s1) * 0.25;
+  float farD = (bonePx(tuv + r2) + bonePx(tuv - r2)
+    + bonePx(tuv + vec2(r2.x, -r2.y)) + bonePx(tuv + vec2(-r2.x, r2.y))
+    + bonePx(tuv + vec2(r2.x * 1.4, 0.0)) + bonePx(tuv - vec2(r2.x * 1.4, 0.0))
+    + bonePx(tuv + vec2(0.0, r2.y * 1.4)) + bonePx(tuv - vec2(0.0, r2.y * 1.4))) * 0.125;
+  float rim = clamp(max(x.r - farD, 0.0) * 1.7 + length(vec2(e1 - w1, n1 - s1)) * 0.9 + max(nearD - farD, 0.0) * 0.8, 0.0, 1.0);
   // trabecular grain, only inside bone
   float grain = hash(floor(tuv * vec2(1350.0, 1800.0))) - 0.5;
-  float den = clamp(x.r + grain * 0.08 * smoothstep(0.05, 0.3, x.r), 0.0, 1.0);
+  float inside = smoothstep(0.05, 0.3, x.r);
+  float den = clamp(x.r * 0.62 + rim * 0.5 * inside + grain * 0.07 * inside, 0.0, 1.0);
   // soft tissue: a faint red veil where the body is, air stays black
   vec3 c = vec3(0.012, 0.004, 0.006) + vec3(0.5, 0.08, 0.1) * body * (0.05 + 0.06 * lum);
-  vec3 ramp = mix(vec3(0.55, 0.03, 0.07), vec3(1.0, 0.34, 0.3), smoothstep(0.08, 0.42, den));
-  ramp = mix(ramp, vec3(1.0, 0.95, 0.91), smoothstep(0.42, 0.85, den));
-  c += ramp * den * 1.15;
-  c += vec3(1.0, 0.9, 0.88) * x.g * 0.4;
-  // copper, with data pulsing out from the package
+  // film response: dim crimson for thin bone, warm white only at dense cortex
+  vec3 ramp = mix(vec3(0.5, 0.05, 0.08), vec3(0.95, 0.42, 0.38), smoothstep(0.1, 0.45, den));
+  ramp = mix(ramp, vec3(1.0, 0.95, 0.92), smoothstep(0.5, 0.9, den));
+  c += ramp * den * 1.1;
+  // line art: a hairline under the bone, not ink drawn over it
+  c += vec3(1.0, 0.86, 0.84) * x.g * 0.17;
+  // copper, with data pulsing out from the package (calm: a slow, faint pulse)
   float dist = length((tuv - PKG) * vec2(0.75, 1.0));
-  float pulse = pow(0.5 + 0.5 * sin(dist * 70.0 - uTime * 5.0), 10.0);
-  c += x.b * (vec3(1.0, 0.48, 0.15) * 0.5 + vec3(1.0, 0.86, 0.6) * pulse * 0.95);
+  float pulse = pow(0.5 + 0.5 * sin(dist * 70.0 - uTime * 2.6), 14.0);
+  c += x.b * (vec3(1.0, 0.48, 0.15) * 0.36 + vec3(1.0, 0.86, 0.6) * pulse * 0.45);
   return c;
 }
 
@@ -288,6 +310,7 @@ export function ScanPortrait({
   const status = useRef<HTMLSpanElement>(null);
   const points = useRef<HTMLSpanElement>(null);
   const zread = useRef<HTMLSpanElement>(null);
+  const tapHint = useRef<HTMLParagraphElement>(null);
   const { hydrated, motionEnabled } = useMotionPreference();
 
   useEffect(() => {
@@ -409,6 +432,7 @@ export function ScanPortrait({
                     ? "X-RAY"
                     : "LOCKED";
       points.current.textContent = Math.round(p * POINTS).toLocaleString("en-US");
+      if (tapHint.current) tapHint.current.style.opacity = p >= 1 && !egg.full ? "1" : "0";
       if (depthPx && (over || now - lastMove < 1500)) {
         const ix = Math.min(89, Math.max(0, Math.round(state.mx * 89)));
         const iy = Math.min(119, Math.max(0, Math.round(state.my * 119)));
@@ -710,6 +734,14 @@ export function ScanPortrait({
           <span ref={zread} className="text-ember-text">
             0.000
           </span>
+        </p>
+        {/* phones have no hover lens: tell them the double tap is there */}
+        <p
+          ref={tapHint}
+          className="absolute bottom-5 left-5 hidden opacity-0 transition-opacity duration-700 pointer-coarse:block"
+        >
+          <span className="mr-1.5 inline-block size-1.5 animate-pulse rounded-full bg-ember align-middle" />
+          DOUBLE-TAP · X-RAY
         </p>
       </div>
     </div>
