@@ -16,10 +16,8 @@ import { ApCapabilities } from "./components/aperture/capabilities";
 import { ApProjects } from "./components/aperture/projects";
 import { ExperienceSwitch } from "./components/aperture/experience-switch";
 import { EducationSwitch } from "./components/aperture/education-switch";
-import { Signals } from "./components/signals";
-import { Testimonials } from "./components/testimonials";
 import { Games } from "./components/games";
-import { Contact } from "./components/contact";
+import { LazyContact, LazySignals, LazyTestimonials } from "./components/lazy-sections";
 import { Footer } from "./components/footer";
 import { SpotifyWidget } from "./components/spotify-widget";
 import { Terminal } from "./components/aperture/terminal";
@@ -85,7 +83,7 @@ export default function HomePage() {
             meta="realtime"
             lead="Not a static résumé. Live proof I'm still building."
           >
-            <Signals />
+            <LazySignals />
           </Section>
 
           <Section
@@ -95,7 +93,7 @@ export default function HomePage() {
             meta="people"
             lead="What the people I've built and shipped with have to say."
           >
-            <Testimonials />
+            <LazyTestimonials />
           </Section>
 
           <Section
@@ -115,7 +113,7 @@ export default function HomePage() {
             meta="say hi"
             lead="A hard problem, a role, or just comparing notes? Let's talk."
           >
-            <Contact />
+            <LazyContact />
           </Section>
 
           <Footer />

@@ -1,28 +1,20 @@
 "use client";
 
-import { ReactNode } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { ReactNode, useState } from "react";
 import { usePathname } from "next/navigation";
-import { useMotionPreference } from "./motion-provider";
 
+/**
+ * Route change fade, in CSS (no animation library on the first load). The page
+ * the visitor arrived on doesn't fade; pages reached by navigating do. Reduced
+ * motion is handled in globals.css.
+ */
 export default function Template({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { hydrated, motionEnabled } = useMotionPreference();
-  const enableMotion = hydrated && motionEnabled;
+  const [landing] = useState(pathname);
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        // Key on pathname ONLY — including the motion flag caused a full page
-        // remount the moment hydration flipped it (the "double refresh").
-        key={pathname}
-        initial={enableMotion ? { opacity: 0 } : false}
-        animate={enableMotion ? { opacity: 1 } : {}}
-        exit={enableMotion ? { opacity: 0 } : {}}
-        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
+    <div key={pathname} className={pathname !== landing ? "ap-route-in" : undefined}>
+      {children}
+    </div>
   );
 }
