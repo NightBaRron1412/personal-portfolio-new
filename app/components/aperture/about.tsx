@@ -187,15 +187,6 @@ export function ApAbout() {
       const words = [...story.querySelectorAll<HTMLElement>("[data-w]")];
       const count = words.length;
       const owner = NOTES.map((n) => words.findIndex((w) => w.dataset.fn === String(n.n)));
-      // each marked word drags its hot neighbours into focus with it ("LLM research")
-      const focusSet = owner.map((o) => {
-        const set = new Set([o]);
-        for (let j = o - 1; j >= 0 && words[j]!.dataset.hot !== undefined && o - j < 2; j--)
-          set.add(j);
-        return set;
-      });
-      // the scroll position (0..1 of the light sweep) at which each marked word lights
-      const lightAt = owner.map((o) => Math.min(1, (o / count + 0.045) / 1.12));
       const on = NOTES.map(() => false);
       const tweens: gsap.core.Animation[][] = NOTES.map(() => []);
 
@@ -271,23 +262,11 @@ export function ApAbout() {
       let push = 0.06;
       // one frame of the scene: p is the light sweep (0..1), pin is the pinned-shot progress or null
       const render = (p: number, pin: number | null) => {
-        // the camera's attention: around the moment a marked word lights, it takes the light
-        let focus = 0;
-        let fi = -1;
-        lightAt.forEach((at, i) => {
-          const f = ss(at - 0.035, at, p) * (1 - ss(at + 0.07, at + 0.13, p));
-          if (f > focus) {
-            focus = f;
-            fi = i;
-          }
-        });
+        // no focus pulls: the story simply lights as it is read, and stays lit
         words.forEach((w, i) => {
           const k = ss(i / count - 0.04, i / count + 0.1, p * 1.12);
-          const inFocus = fi >= 0 && focusSet[fi]!.has(i);
-          // no blur and no dimming of what was read: unread words wait in shadow, read words stay lit
-          w.style.opacity = String(0.22 + 0.78 * k);
+          w.style.opacity = String(0.3 + 0.7 * k);
           w.toggleAttribute("data-lit", k > 0.65);
-          w.toggleAttribute("data-focus", inFocus && focus > 0.2);
         });
         NOTES.forEach((_, i) => {
           const isOn = words[owner[i]!]?.hasAttribute("data-lit") ?? true;
@@ -299,8 +278,6 @@ export function ApAbout() {
           notes[i]!.toggleAttribute("data-on", isOn);
           marks[i]!.toggleAttribute("data-on", isOn);
           wires[i]!.toggleAttribute("data-on", isOn);
-          notes[i]!.style.opacity =
-            push < 0.1 && isOn && fi >= 0 && fi !== i ? String(1 - 0.3 * focus) : "";
           ticks[i]?.toggleAttribute("data-on", isOn);
         });
         // phones show one note at a time: the newest one that has arrived
@@ -309,7 +286,7 @@ export function ApAbout() {
           n.toggleAttribute("data-cur", i === cur);
           n.toggleAttribute("data-gone", i < cur);
         });
-        vignette.style.opacity = String(0.3 + 0.35 * focus);
+        vignette.style.opacity = "0.3";
         if (pin === null) return;
         // letterbox in on the way into the shot, out on the way out; a slow push on the portrait
         const box = ss(0, 0.06, pin) * (1 - ss(0.94, 1, pin));
@@ -397,7 +374,6 @@ export function ApAbout() {
         words.forEach((w) => {
           w.style.opacity = "";
           w.removeAttribute("data-lit");
-          w.removeAttribute("data-focus");
         });
         [...notes, ...marks, ...wires, ...ticks].forEach((x) => x.removeAttribute("data-on"));
         notes.forEach((n) => {
@@ -416,7 +392,7 @@ export function ApAbout() {
       {/* the track gives the pinned shot its scroll length (set from JS, so reduced motion has none) */}
       <div data-track className="relative">
         <div data-stage className="relative lg:sticky lg:top-0 lg:flex lg:items-center">
-          {/* letterbox bars and a vignette that deepens when the camera pulls focus */}
+          {/* letterbox bars and a soft vignette */}
           <div aria-hidden className="pointer-events-none absolute inset-0 z-20">
             <span data-bar className="ap-fn-bar top-0 origin-top" />
             <span data-bar className="ap-fn-bar bottom-0 origin-bottom" />
