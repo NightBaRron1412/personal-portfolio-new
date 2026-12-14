@@ -29,8 +29,8 @@ export function Section({ id, index, title, meta, lead, children, className }: S
         aria-hidden
         className="mb-8 h-px w-full bg-linear-to-r from-transparent via-border-strong/60 to-transparent sm:mb-16"
       />
-      {/* jumps land here (see anchorFor): the title sits just under the fixed nav */}
-      <div data-section-head className="scroll-mt-24">
+      {/* jumps land here (see anchorFor): html scroll-padding clears the fixed nav, scroll-mt adds a little air */}
+      <div data-section-head className="scroll-mt-4">
         <Reveal>
           <div className="mb-6 flex items-center gap-4">
             <span className="flex shrink-0 items-center gap-2">

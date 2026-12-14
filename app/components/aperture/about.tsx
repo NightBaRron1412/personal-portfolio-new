@@ -92,8 +92,8 @@ export function ApAbout() {
       lightWords(0);
       const introST = ScrollTrigger.create({
         trigger: line,
-        start: "top 88%",
-        end: "bottom 42%",
+        start: "top 95%",
+        end: "bottom 72%",
         scrub: true,
         onUpdate: (st) => lightWords(st.progress),
         onRefresh: (st) => lightWords(st.progress),
@@ -291,8 +291,10 @@ export function ApAbout() {
                       <span data-tick className="size-1.5 rounded-full bg-ember-text" />
                     </span>
                     <div>
+                      <p className="sr-only">{fmt(f, f.value)}</p>
                       <p
                         data-num
+                        aria-hidden
                         className="font-headline text-[clamp(2.6rem,5.4vw,4.6rem)] leading-none font-bold tracking-[-0.03em] text-ember-text tabular-nums"
                       >
                         {fmt(f, f.value)}
