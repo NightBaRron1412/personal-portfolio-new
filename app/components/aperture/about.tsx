@@ -124,7 +124,10 @@ export function ApAbout() {
         }
         const box = scene.getBoundingClientRect();
         const railBox = rail.getBoundingClientRect();
-        const storyRight = story.getBoundingClientRect().right - box.left;
+        const storyRight =
+          story.getBoundingClientRect().right -
+          box.left -
+          parseFloat(getComputedStyle(story).paddingRight || "0");
         let floor = 0;
         notes.forEach((note, i) => {
           const m = marks[i]!.getBoundingClientRect();
