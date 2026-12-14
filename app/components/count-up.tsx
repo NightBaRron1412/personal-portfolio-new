@@ -42,7 +42,8 @@ export function CountUp({
       started.current = true;
       const start = performance.now();
       const tick = (now: number) => {
-        const t = Math.min(1, (now - start) / duration);
+        // rAF can hand us a frame time from before start; clamp or the first frame goes negative.
+        const t = Math.min(1, Math.max(0, (now - start) / duration));
         const eased = 1 - Math.pow(1 - t, 3);
         setDisplay(value * eased);
         if (t < 1) requestAnimationFrame(tick);

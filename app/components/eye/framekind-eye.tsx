@@ -28,7 +28,7 @@ export type FramekindEyeProps = {
 /**
  * The Framekind ASCII eye (MIT, Framekind Labs), mounted as a React component.
  * Fills its parent. Decorative, so it is hidden from assistive tech.
- * Reduced motion draws one still frame of the held eye; no WebGL2 shows a dark plate.
+ * Reduced motion draws one still frame of the held eye; no WebGL2 draws a still Sharingan.
  */
 export function FramekindEye({
   className,
@@ -157,7 +157,13 @@ export function FramekindEye({
   }, [clickEvolves]);
 
   return (
-    <div aria-hidden className={cn("relative overflow-hidden bg-[#030407]", className)} data-eye-mode={mode}>
+    <div
+      aria-hidden
+      className={cn("relative overflow-hidden bg-[#030407]", className)}
+      style={{ containerType: "size" }}
+      data-eye-mode={mode}
+    >
+      {mode === "unsupported" ? <StillEye /> : null}
       <canvas
         ref={canvasRef}
         className={cn("block h-full w-full", clickEvolves && overIris && "cursor-pointer")}
@@ -173,6 +179,48 @@ export function FramekindEye({
           style={{ width: irisSize, height: irisSize }}
         />
       ) : null}
+    </div>
+  );
+}
+
+/**
+ * The eye without WebGL2: a still Sharingan drawn in SVG at the size and place
+ * the live iris takes, so the hero never opens on an empty plate.
+ */
+function StillEye() {
+  return (
+    <div
+      className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+      style={{ width: `${IRIS_HIT * 200 * 1.15}cqmin`, height: `${IRIS_HIT * 200 * 1.15}cqmin` }}
+    >
+      <svg viewBox="-60 -60 120 120" className="size-full" focusable="false">
+        <defs>
+          <radialGradient id="still-eye-glow">
+            <stop offset="0.42" stopColor="#f0182e" stopOpacity="0.38" />
+            <stop offset="1" stopColor="#f0182e" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="still-eye-iris" cx="0.46" cy="0.42" r="0.6">
+            <stop offset="0" stopColor="#ff4a5c" />
+            <stop offset="0.55" stopColor="#c8102a" />
+            <stop offset="0.9" stopColor="#5a0410" />
+            <stop offset="1" stopColor="#1a0105" />
+          </radialGradient>
+        </defs>
+        <circle r="60" fill="url(#still-eye-glow)" />
+        <circle r="45" fill="url(#still-eye-iris)" />
+        <circle r="45" fill="none" stroke="#090102" strokeWidth="2.5" />
+        <circle r="27" fill="none" stroke="#0b0103" strokeWidth="1.6" opacity="0.7" />
+        <g className="ap-still-eye-spin" fill="#0b0103">
+          <circle r="8.5" />
+          {[0, 120, 240].map((a) => (
+            <g key={a} transform={`rotate(${a})`}>
+              <circle cy="-27" r="6" />
+              <path d="M0 -33 A6 6 0 0 1 0 -21 A12 12 0 0 0 -13 -14 A17 17 0 0 1 0 -33 Z" />
+            </g>
+          ))}
+        </g>
+        <ellipse cx="-14" cy="-18" rx="7" ry="4" fill="#fff" opacity="0.18" transform="rotate(-30 -14 -18)" />
+      </svg>
     </div>
   );
 }

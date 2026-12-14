@@ -35,6 +35,8 @@ export function ApertureHero() {
   const reduced = useReducedMotion();
   const [eye, setEye] = useState(0);
   const [ready, setReady] = useState(false);
+  // "unsupported" = no WebGL2: the eye is a still drawing, so it can't be clicked or counted.
+  const [stillEye, setStillEye] = useState(false);
 
   // Every secret found: the eye turns to the Rinnegan, the one eye the line skips.
   useEffect(() => {
@@ -229,7 +231,10 @@ export function ApertureHero() {
               eye={reduced ? 3 : 0}
               sequence={SHARINGAN_LINE}
               onEyeChange={(e) => setEye(e)}
-              onMode={(m) => setReady(m === "webgl")}
+              onMode={(m) => {
+                setReady(m === "webgl");
+                setStillEye(m === "unsupported");
+              }}
             />
           </div>
 
@@ -306,13 +311,17 @@ export function ApertureHero() {
           ref={cue}
           className="absolute right-5 bottom-10 z-10 hidden flex-col items-end gap-3 font-mono text-[11px] tracking-[0.14em] text-ink-faint uppercase sm:right-8 sm:bottom-14 md:flex lg:bottom-16"
         >
-          <span className="text-ember-text" data-testid="hero-eye">
-            {SHARINGAN_LINE.includes(eye)
-              ? String(SHARINGAN_LINE.indexOf(eye) + 1).padStart(2, "0")
-              : "??"}{" "}
-            / {String(SHARINGAN_LINE.length).padStart(2, "0")} · {EYE_NAMES[eye]}
-          </span>
-          <span>Click the eye to evolve</span>
+          {stillEye ? null : (
+            <>
+              <span className="text-ember-text" data-testid="hero-eye">
+                {SHARINGAN_LINE.includes(eye)
+                  ? String(SHARINGAN_LINE.indexOf(eye) + 1).padStart(2, "0")
+                  : "??"}{" "}
+                / {String(SHARINGAN_LINE.length).padStart(2, "0")} · {EYE_NAMES[eye]}
+              </span>
+              <span>Click the eye to evolve</span>
+            </>
+          )}
           <button
             type="button"
             onClick={() => scrollToId("about")}
