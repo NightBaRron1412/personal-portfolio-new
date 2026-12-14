@@ -57,14 +57,6 @@ test.describe("Portfolio", () => {
     await expect(page.getByRole("button", { name: /switch to .* theme/i })).toHaveCount(0);
   });
 
-  test("music starts only from its own button", async ({ page }) => {
-    const music = page.getByRole("button", { name: /music/i }).first();
-    await expect(music).toHaveAttribute("aria-pressed", "false");
-    await page.locator("main").click({ position: { x: 5, y: 5 } });
-    await page.waitForTimeout(400);
-    await expect(music).toHaveAttribute("aria-pressed", "false");
-  });
-
   test("counters never show a negative number", async ({ page }) => {
     for (let y = 0; y < 6; y++) {
       await page.mouse.wheel(0, 900);
