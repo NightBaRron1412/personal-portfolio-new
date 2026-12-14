@@ -266,7 +266,8 @@ export function ApAbout() {
         values[i]!.textContent = NOTES[i]!.value;
       };
 
-      // how far the portrait pushes in over the shot (more on phones, where it is the backdrop)
+      // how far the portrait pushes in over the shot (more on phones, where it is the backdrop
+      // and the notes take turns in one slot, so they are not dimmed against each other)
       let push = 0.06;
       // one frame of the scene: p is the light sweep (0..1), pin is the pinned-shot progress or null
       const render = (p: number, pin: number | null) => {
@@ -298,7 +299,8 @@ export function ApAbout() {
           notes[i]!.toggleAttribute("data-on", isOn);
           marks[i]!.toggleAttribute("data-on", isOn);
           wires[i]!.toggleAttribute("data-on", isOn);
-          notes[i]!.style.opacity = isOn && fi >= 0 && fi !== i ? String(1 - 0.3 * focus) : "";
+          notes[i]!.style.opacity =
+            push < 0.1 && isOn && fi >= 0 && fi !== i ? String(1 - 0.3 * focus) : "";
           ticks[i]?.toggleAttribute("data-on", isOn);
         });
         // phones show one note at a time: the newest one that has arrived

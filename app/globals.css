@@ -2815,7 +2815,6 @@ html[data-force-motion="false"] .ap-still-eye-spin {
 .ap-fn[data-armed] .ap-fn-note:not([data-on]) .ap-fn-value {
   color: var(--ap-ink-faint, #7c8592);
   clip-path: inset(0 0 0 0);
-  filter: blur(1.5px);
 }
 .ap-fn[data-armed] .ap-fn-note[data-on] .ap-fn-value {
   text-shadow: 0 0 26px color-mix(in oklab, var(--ap-ember) 50%, transparent);
@@ -2892,7 +2891,8 @@ html[data-force-motion="false"] .ap-still-eye-spin {
 [data-mpin] {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-end;
+  padding-bottom: 10svh;
 }
 [data-mpin] [data-scene] {
   position: static;
@@ -2929,7 +2929,7 @@ html[data-force-motion="false"] .ap-still-eye-spin {
 [data-mpin] [data-rail] {
   grid-template-columns: minmax(0, 1fr);
 }
-[data-mpin] [data-note] {
+[data-mpin] .ap-fn[data-armed] .ap-fn-note[data-note] {
   grid-area: 1 / 1;
   opacity: 0;
   transform: translateY(18px);
@@ -2938,8 +2938,8 @@ html[data-force-motion="false"] .ap-still-eye-spin {
     opacity 0.45s ease,
     transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
-[data-mpin] [data-note][data-cur],
-[data-mpin] [data-note]:focus-within {
+[data-mpin] .ap-fn[data-armed] .ap-fn-note[data-note][data-cur],
+[data-mpin] .ap-fn[data-armed] .ap-fn-note[data-note]:focus-within {
   opacity: 1;
   transform: none;
   pointer-events: auto;
@@ -2947,7 +2947,7 @@ html[data-force-motion="false"] .ap-still-eye-spin {
     opacity 0.45s ease 0.1s,
     transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
 }
-[data-mpin] [data-note][data-gone] {
+[data-mpin] .ap-fn[data-armed] .ap-fn-note[data-note][data-gone] {
   transform: translateY(-18px);
 }
 /* which of the four is up: a row of ticks on the rail */
