@@ -240,7 +240,7 @@ export function ApAbout() {
           <figcaption className="mt-4 flex items-baseline justify-between gap-4 font-mono text-[12px] whitespace-nowrap text-ink-faint">
             <span>Depth scan</span>
             <span>
-              Toronto <span className="text-ink-faint/70">· 43.65° N 79.38° W</span>
+              Toronto <span className="text-ink-faint">· 43.65° N 79.38° W</span>
             </span>
           </figcaption>
         </figure>
