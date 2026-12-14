@@ -2845,8 +2845,125 @@ html[data-force-motion="false"] .ap-still-eye-spin {
   opacity: 0;
   filter: drop-shadow(0 0 4px #ff3348) drop-shadow(0 0 10px #f0182e);
 }
+/* the camera's attention: a marked word gets a trace drawn under it as it lights, and keeps it */
+.ap-about-word[data-fn] {
+  position: relative;
+}
+.ap-about-word[data-fn]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.05em;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ap-ember);
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0.55;
+  transition:
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s ease,
+    box-shadow 0.4s ease;
+}
+.ap-fn:not([data-armed]) .ap-about-word[data-fn]::after,
+.ap-fn[data-armed] .ap-about-word[data-fn][data-lit]::after {
+  transform: scaleX(1);
+}
 .ap-about-word[data-focus] {
-  text-shadow: 0 0 30px color-mix(in oklab, var(--ap-ember) 70%, transparent);
+  color: #fff;
+  text-shadow: 0 0 28px color-mix(in oklab, var(--ap-ember) 75%, transparent);
+}
+.ap-about-word[data-focus]::after {
+  opacity: 1;
+  box-shadow: 0 0 12px var(--ap-ember);
+}
+
+/* phones: the scene holds still too. The portrait becomes the backdrop, the story
+   sits over it, and the notes arrive one at a time in a single slot below. */
+[data-pinned] {
+  position: sticky;
+  top: 0;
+}
+[data-mpin] [data-rail] {
+  border-top: 0;
+  padding-top: 0;
+}
+[data-mpin] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+[data-mpin] [data-scene] {
+  position: static;
+  gap: 1.75rem;
+  padding-top: 4.5rem;
+}
+[data-mpin] [data-lens] {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 50vw);
+  z-index: 0;
+  width: 100vw;
+  opacity: 0.42;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 78%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 78%);
+}
+[data-mpin] [data-lens] > div {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+[data-mpin] [data-lens] figcaption {
+  display: none;
+}
+[data-mpin] [data-story],
+[data-mpin] [data-rail] {
+  position: relative;
+  z-index: 1;
+}
+[data-mpin] [data-story] {
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85);
+}
+[data-mpin] [data-rail] {
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-mpin] [data-note] {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(18px);
+  pointer-events: none;
+  transition:
+    opacity 0.45s ease,
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-mpin] [data-note][data-cur],
+[data-mpin] [data-note]:focus-within {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition:
+    opacity 0.45s ease 0.1s,
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+}
+[data-mpin] [data-note][data-gone] {
+  transform: translateY(-18px);
+}
+/* which of the four is up: a row of ticks on the rail */
+[data-mpin] [data-ticks] {
+  display: flex;
+}
+.ap-fn-tick {
+  height: 2px;
+  flex: 1;
+  border-radius: 2px;
+  background: var(--color-hairline, rgba(255, 255, 255, 0.12));
+  transition: background 0.4s ease, box-shadow 0.4s ease;
+}
+.ap-fn-tick[data-on] {
+  background: var(--ap-ember);
+  box-shadow: 0 0 10px var(--ap-ember);
 }
 .ap-fn-note[data-hit] .ap-fn-value {
   animation: ap-fn-strike 0.9s cubic-bezier(0.22, 1, 0.36, 1);
