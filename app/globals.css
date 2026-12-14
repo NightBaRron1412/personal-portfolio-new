@@ -2844,7 +2844,7 @@ html[data-force-motion="false"] .ap-still-eye-spin {
   opacity: 0;
   filter: drop-shadow(0 0 4px #ff3348) drop-shadow(0 0 10px #f0182e);
 }
-/* the camera's attention: a marked word gets a trace drawn under it as it lights, and keeps it */
+/* a marked word gets a trace drawn under it as it lights, and keeps it */
 .ap-about-word[data-fn] {
   position: relative;
 }
@@ -2869,15 +2869,6 @@ html[data-force-motion="false"] .ap-still-eye-spin {
 .ap-fn[data-armed] .ap-about-word[data-fn][data-lit]::after {
   transform: scaleX(1);
 }
-.ap-about-word[data-focus] {
-  color: #fff;
-  text-shadow: 0 0 28px color-mix(in oklab, var(--ap-ember) 75%, transparent);
-}
-.ap-about-word[data-focus]::after {
-  opacity: 1;
-  box-shadow: 0 0 12px var(--ap-ember);
-}
-
 /* phones: the scene holds still too. The portrait becomes the backdrop, the story
    sits over it, and the notes arrive one at a time in a single slot below. */
 [data-pinned] {
