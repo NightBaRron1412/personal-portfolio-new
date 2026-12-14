@@ -9,18 +9,14 @@ import { cn } from "@/lib/utils";
  * NOT surface the loop in Now Playing / the Dynamic Island, and it won't hijack
  * the user's real music app.
  *
- * iOS unlock is finicky: resume() must run synchronously in a gesture AND a
- * source node must actually start inside a gesture (resume alone reports
- * "running" but stays muted). A scroll fires pointer events but does NOT count
- * as an activation, so we must NOT consume a one-shot listener on it. Instead we
- * keep the gesture listeners attached and re-attempt on every gesture until the
- * loop is genuinely running, then detach. Scrolling can't unlock; the next real
- * tap will. Playback pauses when backgrounded; the on/off choice persists.
+ * It starts only from this button (or the Konami arcade egg), never from a
+ * click elsewhere on the page. iOS unlock is finicky: resume() must run
+ * synchronously in the button's gesture AND a source node must start inside it
+ * (resume alone reports "running" but stays muted), so play() does both.
+ * Playback pauses when backgrounded and resumes on return if it was playing.
  */
 const SRC = "/audio/senya.mp3";
 const LS_KEY = "music-on";
-// No keydown (a screen reader's first Tab would start audio) and no touchend (fires on scroll).
-const GESTURES = ["pointerdown", "pointerup", "click"] as const;
 
 // localStorage throws when the browser blocks site data; never let that crash the page.
 const saved = () => {
@@ -46,7 +42,6 @@ export function MusicPlayer({ className }: { className?: string }) {
   const startedRef = useRef(false);
   const wantRef = useRef(false);
   const aliveRef = useRef(true);
-  const detachRef = useRef<() => void>(() => {});
 
   const [available, setAvailable] = useState(true);
   const [playing, setPlaying] = useState(false);
@@ -89,8 +84,7 @@ export function MusicPlayer({ className }: { className?: string }) {
         .then((ab) => ctxRef.current!.decodeAudioData(ab))
         .then((buf) => {
           bufRef.current = buf;
-          // If a prior gesture already unlocked + resumed the context, start the
-          // real loop now and we're done autostarting.
+          // If the button already unlocked + resumed the context, start the loop now.
           if (
             aliveRef.current &&
             wantRef.current &&
@@ -98,20 +92,18 @@ export function MusicPlayer({ className }: { className?: string }) {
           ) {
             startSource();
             setPlaying(true);
-            detachRef.current();
           }
         })
         .catch(() => {});
     }
   }, [startSource]);
 
-  // Called from each gesture (and the button). Safe to call repeatedly.
+  // Called from the button (and the arcade egg). Safe to call repeatedly.
   const play = useCallback(() => {
     const ctx = buildGraph();
     if (!ctx) return;
     wantRef.current = true;
-    // iOS unlock: start a 1-sample silent buffer *inside the gesture*. Repeat on
-    // every gesture until the real loop runs — a scroll won't unlock, a tap will.
+    // iOS unlock: start a 1-sample silent buffer *inside the gesture*.
     if (!startedRef.current) {
       try {
         const s = ctx.createBufferSource();
@@ -129,7 +121,6 @@ export function MusicPlayer({ className }: { className?: string }) {
       .then(() => {
         const running = ctx.state === "running";
         if (aliveRef.current) setPlaying(running && startedRef.current);
-        if (running && startedRef.current) detachRef.current(); // autostart done
       })
       .catch(() => {});
   }, [buildGraph, startSource, loadBuffer]);
@@ -146,7 +137,6 @@ export function MusicPlayer({ className }: { className?: string }) {
     aliveRef.current = true;
     let wasPlaying = false;
 
-    const onGesture = () => play();
     const onArcade = () => {
       save("true"); // Konami easter egg starts it
       play();
@@ -165,20 +155,10 @@ export function MusicPlayer({ className }: { className?: string }) {
       }
     };
 
-    const detach = () => GESTURES.forEach((ev) => window.removeEventListener(ev, onGesture));
-    const arm = () => GESTURES.forEach((ev) => window.addEventListener(ev, onGesture));
-    detachRef.current = detach;
-
     window.addEventListener("arcade-music", onArcade);
     document.addEventListener("visibilitychange", onVisibility);
-    // Music starts on the visitor's first tap or click (browsers block sound
-    // before any interaction), unless they muted it before. Arm now (not behind
-    // the HEAD check) so a slow mobile connection can't let the first tap slip
-    // by unarmed. Listeners persist until the loop is actually running.
-    if (saved() !== "false") {
-      wantRef.current = true;
-      arm();
-    }
+    // Music plays only when the visitor presses this button (or the Konami
+    // arcade egg asks for it). It never starts from a click elsewhere on the page.
 
     // Confirm the track exists (hide control if not) and preload + decode it.
     fetch(SRC, { method: "HEAD" })
@@ -197,7 +177,6 @@ export function MusicPlayer({ className }: { className?: string }) {
 
     return () => {
       aliveRef.current = false;
-      detach();
       window.removeEventListener("arcade-music", onArcade);
       document.removeEventListener("visibilitychange", onVisibility);
       const ctx = ctxRef.current;

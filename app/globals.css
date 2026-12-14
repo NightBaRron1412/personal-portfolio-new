@@ -2666,3 +2666,51 @@ html[data-force-motion="false"] .ap-secret-toast {
 .ap-term-input:focus-visible {
   outline: none;
 }
+
+/* Section titles resolve letter by letter out of an ember blur (DecoderText). */
+[data-decode="armed"] .ap-decode-ch {
+  opacity: 0;
+}
+[data-decode="run"] .ap-decode-ch {
+  display: inline-block;
+  animation: ap-decode 0.62s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes ap-decode {
+  0% {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(0.22em) scaleY(1.25);
+    color: var(--ap-ember-text);
+    text-shadow: 0 0 18px var(--ap-ember);
+  }
+  55% {
+    opacity: 1;
+    filter: blur(0);
+    color: var(--ap-ember-text);
+  }
+  100% {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    text-shadow: none;
+  }
+}
+
+/* The still eye (no WebGL2) turns slowly, like the live one at rest. */
+.ap-still-eye-spin {
+  transform-origin: 0 0;
+  animation: ap-still-eye-spin 14s linear infinite;
+}
+@keyframes ap-still-eye-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-force-motion="true"]) .ap-still-eye-spin {
+    animation: none;
+  }
+}
+html[data-force-motion="false"] .ap-still-eye-spin {
+  animation: none;
+}
