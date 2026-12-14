@@ -8,6 +8,7 @@ const SECTIONS = [
   "education",
   "signals",
   "testimonials",
+  "games",
   "contact",
 ];
 
@@ -40,26 +41,41 @@ test.describe("Portfolio", () => {
       .poll(
         () =>
           page.evaluate(() => {
-            const el = document.getElementById("work");
+            // the jump lands on the section's title row, just under the fixed nav
+            const el = document.querySelector("#work [data-section-head]");
             if (!el) return false;
             const top = el.getBoundingClientRect().top;
-            return top > -50 && top < window.innerHeight;
+            return top > 40 && top < 200;
           }),
         { timeout: 10000 },
       )
       .toBe(true);
   });
 
-  test("theme toggle switches the html class", async ({ page }) => {
-    const getTheme = () => page.evaluate(() => document.documentElement.classList.contains("dark"));
-    const before = await getTheme();
-    await page
-      .getByRole("button", { name: /switch to .* theme/i })
-      .first()
-      .click();
-    await page.waitForTimeout(300);
-    const after = await getTheme();
-    expect(after).not.toBe(before);
+  test("the page stays dark and offers no theme switch until the daylight theme exists", async ({ page }) => {
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await expect(page.getByRole("button", { name: /switch to .* theme/i })).toHaveCount(0);
+  });
+
+  test("music starts only from its own button", async ({ page }) => {
+    const music = page.getByRole("button", { name: /music/i }).first();
+    await expect(music).toHaveAttribute("aria-pressed", "false");
+    await page.locator("main").click({ position: { x: 5, y: 5 } });
+    await page.waitForTimeout(400);
+    await expect(music).toHaveAttribute("aria-pressed", "false");
+  });
+
+  test("counters never show a negative number", async ({ page }) => {
+    for (let y = 0; y < 6; y++) {
+      await page.mouse.wheel(0, 900);
+      await page.waitForTimeout(120);
+      const negatives = await page.evaluate(() =>
+        [...document.querySelectorAll(".num, [data-num]")]
+          .map((n) => n.textContent ?? "")
+          .filter((t) => /^-\d/.test(t.trim()))
+      );
+      expect(negatives).toEqual([]);
+    }
   });
 
   test("featured and additional projects are listed", async ({ page }) => {
