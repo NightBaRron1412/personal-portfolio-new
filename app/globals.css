@@ -2714,3 +2714,31 @@ html[data-force-motion="false"] .ap-secret-toast {
 html[data-force-motion="false"] .ap-still-eye-spin {
   animation: none;
 }
+
+/* About: intro words light up (opacity/blur set by scroll); places and the stack burn ember. */
+.ap-about-word {
+  transition: color 0.45s ease, text-shadow 0.45s ease;
+}
+.ap-about-word[data-hot] {
+  color: var(--ap-ember-text);
+}
+.ap-about-intro[data-armed] .ap-about-word[data-hot]:not([data-lit]) {
+  color: inherit;
+}
+.ap-about-word[data-hot][data-lit] {
+  text-shadow: 0 0 22px color-mix(in oklab, var(--ap-ember) 45%, transparent);
+}
+/* About readout: instrument ticks and the outline numeral behind each cell */
+.ap-about-ticks {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--ap-hairline-strong) 0 1px,
+    transparent 1px 12px
+  );
+  mask-image: linear-gradient(to bottom, #000 0 55%, transparent);
+}
+.ap-about-ghost {
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in oklab, var(--ap-ember) 22%, transparent);
+  opacity: 0.85;
+}
