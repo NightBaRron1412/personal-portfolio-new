@@ -24,9 +24,14 @@ test.describe("Accessibility (axe)", () => {
       const results = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
         .analyze();
-      const summary = results.violations.map(
-        (v) => `${v.id} (${v.impact}): ${v.nodes.length} node(s), e.g. ${v.nodes[0]?.target.join(" ")}`
-      );
+      // name every offending element (up to 15 per rule) so a CI failure says what to fix
+      const summary = results.violations.map((v) => {
+        const nodes = v.nodes
+          .slice(0, 15)
+          .map((n) => `    ${n.target.join(" ")} :: ${(n.failureSummary ?? "").split("\n")[1]?.trim() ?? ""}`)
+          .join("\n");
+        return `${v.id} (${v.impact}): ${v.nodes.length} node(s)\n${nodes}`;
+      });
       expect(summary).toEqual([]);
     });
   }
