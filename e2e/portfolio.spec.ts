@@ -59,7 +59,8 @@ test.describe("Portfolio", () => {
 
   test("counters never show a negative number", async ({ page }) => {
     for (let y = 0; y < 6; y++) {
-      await page.mouse.wheel(0, 900);
+      // scroll in the page itself: a wheel event can wait on a busy main thread on a GPU-less runner
+      await page.evaluate(() => window.scrollBy(0, 900));
       await page.waitForTimeout(120);
       const negatives = await page.evaluate(() =>
         [...document.querySelectorAll(".num, [data-num]")]
