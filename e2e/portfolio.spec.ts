@@ -90,7 +90,11 @@ test.describe("Portfolio", () => {
   });
 
   test("contact form exposes the expected fields", async ({ page }) => {
+    // Contact mounts as it nears the screen and its code loads then, so give a slow
+    // runner time, and scroll again once the real section has replaced its placeholder
     await page.locator("#contact").scrollIntoViewIfNeeded();
+    await expect(page.getByPlaceholder("Your name")).toBeAttached({ timeout: 15_000 });
+    await page.getByPlaceholder("Your name").scrollIntoViewIfNeeded();
     await expect(page.getByPlaceholder("Your name")).toBeVisible();
     await expect(page.getByPlaceholder("you@example.com")).toBeVisible();
     await expect(page.getByPlaceholder("What are you working on?")).toBeVisible();
