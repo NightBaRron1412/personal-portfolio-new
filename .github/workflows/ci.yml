@@ -67,6 +67,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm dlx @lhci/cli@0.15.x autorun
+      - name: Explain any failing audits
+        if: always()
+        run: node scripts/lh-summary.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
