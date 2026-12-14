@@ -75,7 +75,7 @@ test.describe("Portfolio", () => {
     const notes = page.getByRole("list", { name: "Notes" });
     await notes.scrollIntoViewIfNeeded();
     for (const v of ["1st", "97.6%", "4.3", "4,000+"]) {
-      await expect(notes.getByText(v, { exact: true })).toBeAttached();
+      await expect(notes.getByText(v, { exact: true }).first()).toBeAttached();
     }
     for (const n of [1, 2, 3, 4]) {
       await expect(page.getByRole("link", { name: `Note ${n}` })).toHaveAttribute("href", `#about-note-${n}`);

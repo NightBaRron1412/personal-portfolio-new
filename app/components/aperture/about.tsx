@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Fragment, useRef } from "react";
 
 import { profile } from "@/data/profile";
-import { ScrollTrigger } from "@/lib/gsap";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { scrollToId } from "@/lib/utils";
 import { useMotionGSAP } from "../ds/use-motion";
 import { ScanPortrait } from "./scan-portrait";
@@ -174,48 +174,201 @@ export function ApAbout() {
       };
       if (reduced) return cleanupLayout;
 
-      // The story lights word by word; a marked word that lights switches its note on.
+      const track = el.querySelector<HTMLElement>("[data-track]")!;
+      const stage = el.querySelector<HTMLElement>("[data-stage]")!;
+      const bars = [...el.querySelectorAll<HTMLElement>("[data-bar]")];
+      const vignette = el.querySelector<HTMLElement>("[data-vignette]")!;
+      const lens = el.querySelector<HTMLElement>("[data-lens]")!;
+      const sparks = NOTES.map(
+        (n) => svg.querySelector<SVGCircleElement>(`[data-spark="${n.n}"]`)!
+      );
+      const values = notes.map((n) => n.querySelector<HTMLElement>("[data-value]")!);
       const words = [...story.querySelectorAll<HTMLElement>("[data-w]")];
       const count = words.length;
       const owner = NOTES.map((n) => words.findIndex((w) => w.dataset.fn === String(n.n)));
-      const light = (p: number) => {
-        words.forEach((w, i) => {
-          const k = ss(i / count - 0.04, i / count + 0.1, p * 1.12);
-          w.style.opacity = String(0.16 + 0.84 * k);
-          w.style.filter = k < 0.98 ? `blur(${((1 - k) * 3).toFixed(2)}px)` : "";
-          w.toggleAttribute("data-lit", k > 0.65);
-        });
-        NOTES.forEach((_, i) => {
-          const on = words[owner[i]!]?.hasAttribute("data-lit") ?? true;
-          notes[i]!.toggleAttribute("data-on", on);
-          marks[i]!.toggleAttribute("data-on", on);
-          wires[i]!.toggleAttribute("data-on", on);
+      // each marked word drags its hot neighbours into focus with it ("LLM research")
+      const focusSet = owner.map((o) => {
+        const set = new Set([o]);
+        for (let j = o - 1; j >= 0 && words[j]!.dataset.hot !== undefined && o - j < 2; j--)
+          set.add(j);
+        return set;
+      });
+      // the scroll position (0..1 of the light sweep) at which each marked word lights
+      const lightAt = owner.map((o) => Math.min(1, (o / count + 0.045) / 1.12));
+      const on = NOTES.map(() => false);
+      const tweens: gsap.core.Animation[][] = NOTES.map(() => []);
+
+      // the number "decodes": its digits spin and lock left to right
+      const decode = (i: number) => {
+        const final = NOTES[i]!.value;
+        const el = values[i]!;
+        const st = { t: 0 };
+        return gsap.to(st, {
+          t: 1,
+          duration: 0.75,
+          ease: "power2.out",
+          onUpdate: () => {
+            const locked = Math.floor(st.t * (final.length + 1));
+            el.textContent = [...final]
+              .map((ch, j) =>
+                j < locked || !/\d/.test(ch) ? ch : String(Math.floor(Math.random() * 10))
+              )
+              .join("");
+          },
+          onComplete: () => {
+            el.textContent = final;
+          },
         });
       };
+
+      // a note arrives: a spark runs the trace, then the note is struck and its number decodes
+      const arrive = (i: number) => {
+        const wire = wires[i]!;
+        const spark = sparks[i]!;
+        const note = notes[i]!;
+        const hasWire = wide.matches && wire.getAttribute("d");
+        const strike = () => {
+          note.removeAttribute("data-hit");
+          void note.offsetWidth;
+          note.setAttribute("data-hit", "");
+          tweens[i]!.push(decode(i));
+        };
+        if (!hasWire) {
+          strike();
+          return;
+        }
+        const len = wire.getTotalLength();
+        const run = { d: 0 };
+        spark.style.opacity = "1";
+        tweens[i]!.push(
+          gsap.to(run, {
+            d: 1,
+            duration: 0.8,
+            ease: "power2.inOut",
+            onUpdate: () => {
+              const pt = wire.getPointAtLength(run.d * len);
+              spark.setAttribute("cx", pt.x.toFixed(1));
+              spark.setAttribute("cy", pt.y.toFixed(1));
+            },
+            onComplete: () => {
+              gsap.to(spark, { opacity: 0, duration: 0.35 });
+              strike();
+            },
+          })
+        );
+      };
+      const leave = (i: number) => {
+        tweens[i]!.forEach((tw) => tw.kill());
+        tweens[i] = [];
+        sparks[i]!.style.opacity = "0";
+        notes[i]!.removeAttribute("data-hit");
+        values[i]!.textContent = NOTES[i]!.value;
+      };
+
+      // one frame of the scene: p is the light sweep (0..1), pin is the pinned-shot progress or null
+      const render = (p: number, pin: number | null) => {
+        // focus pull: around the moment a marked word lights, the rest of the frame falls away
+        let focus = 0;
+        let fi = -1;
+        lightAt.forEach((at, i) => {
+          const f = ss(at - 0.035, at, p) * (1 - ss(at + 0.07, at + 0.13, p));
+          if (f > focus) {
+            focus = f;
+            fi = i;
+          }
+        });
+        words.forEach((w, i) => {
+          const k = ss(i / count - 0.04, i / count + 0.1, p * 1.12);
+          const inFocus = fi >= 0 && focusSet[fi]!.has(i);
+          const pull = inFocus ? 0 : focus;
+          w.style.opacity = String((0.16 + 0.84 * k) * (1 - 0.62 * pull));
+          const blur = (1 - k) * 3 + pull * 2.2;
+          w.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "";
+          w.toggleAttribute("data-lit", k > 0.65);
+          w.toggleAttribute("data-focus", inFocus && focus > 0.2);
+        });
+        NOTES.forEach((_, i) => {
+          const isOn = words[owner[i]!]?.hasAttribute("data-lit") ?? true;
+          if (isOn !== on[i]) {
+            on[i] = isOn;
+            if (isOn) arrive(i);
+            else leave(i);
+          }
+          notes[i]!.toggleAttribute("data-on", isOn);
+          marks[i]!.toggleAttribute("data-on", isOn);
+          wires[i]!.toggleAttribute("data-on", isOn);
+          notes[i]!.style.opacity = isOn && fi >= 0 && fi !== i ? String(1 - 0.45 * focus) : "";
+        });
+        lens.style.opacity = String(1 - 0.55 * focus);
+        lens.style.filter = focus > 0.05 ? `blur(${(focus * 1.6).toFixed(2)}px)` : "";
+        vignette.style.opacity = String(0.35 + 0.65 * focus);
+        if (pin === null) return;
+        // letterbox in on the way into the shot, out on the way out; a slow push on the portrait
+        const box = ss(0, 0.06, pin) * (1 - ss(0.94, 1, pin));
+        bars.forEach((b) => (b.style.transform = `scaleY(${box.toFixed(3)})`));
+        lens.style.transform = `scale(${(1.06 - 0.06 * pin).toFixed(4)})`;
+      };
+
       scene.setAttribute("data-armed", "");
-      light(0);
-      const st = ScrollTrigger.create({
-        trigger: story,
-        start: "top 88%",
-        end: "bottom 52%",
-        scrub: true,
-        onUpdate: (s) => light(s.progress),
-        onRefresh: (s) => {
-          layout();
-          light(s.progress);
-        },
+      const mm = gsap.matchMedia();
+      // wide and tall enough: the scene holds still (a sticky stage in a taller track) for the whole shot
+      mm.add("(min-width: 1024px) and (min-height: 700px)", () => {
+        track.style.height = "260vh";
+        stage.style.height = "100svh";
+        stage.setAttribute("data-pinned", "");
+        render(0, 0);
+        const st = ScrollTrigger.create({
+          trigger: track,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: true,
+          onUpdate: (s) => render(cl(s.progress / 0.78), s.progress),
+          onRefresh: (s) => {
+            layout();
+            render(cl(s.progress / 0.78), s.progress);
+          },
+        });
+        return () => {
+          st.kill();
+          track.style.height = "";
+          stage.style.height = "";
+          stage.removeAttribute("data-pinned");
+          bars.forEach((b) => (b.style.transform = ""));
+          lens.style.transform = "";
+        };
+      });
+      mm.add("(max-width: 1023px), (max-height: 699px)", () => {
+        render(0, null);
+        const st = ScrollTrigger.create({
+          trigger: story,
+          start: "top 88%",
+          end: "bottom 45%",
+          scrub: true,
+          onUpdate: (s) => render(s.progress, null),
+          onRefresh: (s) => {
+            layout();
+            render(s.progress, null);
+          },
+        });
+        return () => st.kill();
       });
 
       return () => {
-        st.kill();
+        mm.revert();
         cleanupLayout();
         scene.removeAttribute("data-armed");
+        NOTES.forEach((_, i) => leave(i));
         words.forEach((w) => {
           w.style.opacity = "";
           w.style.filter = "";
           w.removeAttribute("data-lit");
+          w.removeAttribute("data-focus");
         });
         [...notes, ...marks, ...wires].forEach((x) => x.removeAttribute("data-on"));
+        notes.forEach((n) => (n.style.opacity = ""));
+        lens.style.opacity = "";
+        lens.style.filter = "";
+        vignette.style.opacity = "";
       };
     },
     { scope: root }
@@ -223,111 +376,139 @@ export function ApAbout() {
 
   return (
     <div ref={root}>
-      <div
-        data-scene
-        className="ap-fn relative grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-x-8 xl:gap-x-10"
-      >
-        <figure className="lg:col-span-4">
-          <div className="rounded-bezel border border-hairline bg-shell p-1.5">
-            <ScanPortrait
-              src="/images/portrait-scan.webp"
-              depth="/images/portrait-depth.png"
-              poster="/images/portrait-scan-bw.webp"
-              alt={`Portrait of ${profile.name}`}
-              className="aspect-[3/4] w-full rounded-core"
-            />
+      {/* the track gives the pinned shot its scroll length (set from JS, so reduced motion has none) */}
+      <div data-track className="relative">
+        <div data-stage className="relative lg:sticky lg:top-0 lg:flex lg:items-center">
+          {/* letterbox bars and a vignette that deepens when the camera pulls focus */}
+          <div aria-hidden className="pointer-events-none absolute inset-0 z-20 hidden lg:block">
+            <span data-bar className="ap-fn-bar top-0 origin-top" />
+            <span data-bar className="ap-fn-bar bottom-0 origin-bottom" />
           </div>
-          <figcaption className="mt-4 flex items-baseline justify-between gap-4 font-mono text-[12px] whitespace-nowrap text-ink-faint">
-            <span>Depth scan</span>
-            <span>
-              Toronto <span className="text-ink-faint">· 43.65° N 79.38° W</span>
-            </span>
-          </figcaption>
-        </figure>
-
-        <p
-          data-story
-          className="ap-fn-story font-headline text-[clamp(1.6rem,2.35vw,2.3rem)] leading-[1.32] font-semibold tracking-[-0.02em] text-ink lg:col-span-5 lg:pt-6 lg:pr-6 xl:pr-10"
-        >
-          {STORY.map((w, i) => (
-            <Fragment key={i}>
-              {i > 0 ? " " : null}
-              <span className={w.fn ? "whitespace-nowrap" : undefined}>
-                <span data-w data-fn={w.fn} data-hot={w.hot || undefined} className="ap-about-word">
-                  {w.t}
-                </span>
-                {w.fn ? (
-                  <sup className="ap-fn-sup">
-                    <a
-                      data-mark={w.fn}
-                      id={`about-ref-${w.fn}`}
-                      href={`#about-note-${w.fn}`}
-                      aria-label={`Note ${w.fn}`}
-                      className="ap-fn-mark"
-                    >
-                      {w.fn}
-                    </a>
-                  </sup>
-                ) : null}
-              </span>
-            </Fragment>
-          ))}
-        </p>
-
-        {/* margin rail on wide screens, footnotes under the story on phones */}
-        <ol
-          data-rail
-          aria-label="Notes"
-          className="relative grid gap-x-6 gap-y-8 border-t border-hairline pt-8 sm:grid-cols-2 lg:col-span-3 lg:block lg:border-t-0 lg:pt-0"
-        >
-          {NOTES.map((n) => (
-            <li
-              key={n.n}
-              id={`about-note-${n.n}`}
-              data-note={n.n}
-              className="ap-fn-note grid grid-cols-[1.75rem_1fr] gap-x-3 lg:absolute lg:inset-x-0"
-            >
-              <span className="ap-fn-tag mt-[0.55rem] font-mono">{n.n}</span>
-              <div>
-                <p
-                  data-anchor
-                  className="ap-fn-value font-headline text-[clamp(2rem,2.6vw,2.6rem)] leading-none font-bold tracking-[-0.03em] tabular-nums"
-                >
-                  {n.value}
-                </p>
-                <p className="mt-2 font-body text-[14.5px] font-semibold text-ink">{n.label}</p>
-                <p className="mt-0.5 font-body text-[13px] leading-snug text-ink-faint">{n.note}</p>
-                {n.proof.href ? (
-                  <Link href={n.proof.href} className="ap-fn-proof">
-                    {n.proof.label} <span aria-hidden>↗</span>
-                  </Link>
-                ) : (
-                  <a
-                    href={`#${n.proof.section}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      scrollToId(n.proof.section!);
-                    }}
-                    className="ap-fn-proof"
-                  >
-                    {n.proof.label} <span aria-hidden>↓</span>
-                  </a>
-                )}
+          <div
+            aria-hidden
+            data-vignette
+            className="ap-fn-vignette pointer-events-none absolute inset-0 z-0"
+          />
+          <div
+            data-scene
+            className="ap-fn relative z-10 grid w-full gap-12 lg:grid-cols-12 lg:items-start lg:gap-x-8 xl:gap-x-10"
+          >
+            <figure data-lens className="origin-center lg:col-span-4">
+              <div className="rounded-bezel border border-hairline bg-shell p-1.5">
+                <ScanPortrait
+                  src="/images/portrait-scan.webp"
+                  depth="/images/portrait-depth.png"
+                  poster="/images/portrait-scan-bw.webp"
+                  alt={`Portrait of ${profile.name}`}
+                  className="aspect-[3/4] w-full rounded-core"
+                />
               </div>
-            </li>
-          ))}
-        </ol>
+              <figcaption className="mt-4 flex items-baseline justify-between gap-4 font-mono text-[12px] whitespace-nowrap text-ink-faint">
+                <span>Depth scan</span>
+                <span>
+                  Toronto <span className="text-ink-faint">· 43.65° N 79.38° W</span>
+                </span>
+              </figcaption>
+            </figure>
 
-        {/* hairlines from each marked line, across the gutter, to its note (wide screens) */}
-        <svg
-          data-wires
-          aria-hidden
-          className="pointer-events-none absolute inset-0 hidden size-full overflow-visible lg:block"
-        >
-          {NOTES.map((n) => (
-            <path key={n.n} data-wire={n.n} className="ap-fn-wire" fill="none" />
-          ))}
-        </svg>
+            <p
+              data-story
+              className="ap-fn-story font-headline text-[clamp(1.6rem,2.35vw,2.3rem)] leading-[1.32] font-semibold tracking-[-0.02em] text-ink lg:col-span-5 lg:pt-6 lg:pr-6 xl:pr-10"
+            >
+              {STORY.map((w, i) => (
+                <Fragment key={i}>
+                  {i > 0 ? " " : null}
+                  <span className={w.fn ? "whitespace-nowrap" : undefined}>
+                    <span
+                      data-w
+                      data-fn={w.fn}
+                      data-hot={w.hot || undefined}
+                      className="ap-about-word"
+                    >
+                      {w.t}
+                    </span>
+                    {w.fn ? (
+                      <sup className="ap-fn-sup">
+                        <a
+                          data-mark={w.fn}
+                          id={`about-ref-${w.fn}`}
+                          href={`#about-note-${w.fn}`}
+                          aria-label={`Note ${w.fn}`}
+                          className="ap-fn-mark"
+                        >
+                          {w.fn}
+                        </a>
+                      </sup>
+                    ) : null}
+                  </span>
+                </Fragment>
+              ))}
+            </p>
+
+            {/* margin rail on wide screens, footnotes under the story on phones */}
+            <ol
+              data-rail
+              aria-label="Notes"
+              className="relative grid gap-x-6 gap-y-8 border-t border-hairline pt-8 sm:grid-cols-2 lg:col-span-3 lg:block lg:border-t-0 lg:pt-0"
+            >
+              {NOTES.map((n) => (
+                <li
+                  key={n.n}
+                  id={`about-note-${n.n}`}
+                  data-note={n.n}
+                  className="ap-fn-note relative grid grid-cols-[1.75rem_1fr] gap-x-3 lg:absolute lg:inset-x-0"
+                >
+                  <span className="ap-fn-tag mt-[0.55rem] font-mono">{n.n}</span>
+                  <div>
+                    <p className="sr-only">{n.value}</p>
+                    <p
+                      data-anchor
+                      data-value
+                      aria-hidden
+                      className="ap-fn-value font-headline text-[clamp(2rem,2.6vw,2.6rem)] leading-none font-bold tracking-[-0.03em] tabular-nums"
+                    >
+                      {n.value}
+                    </p>
+                    <p className="mt-2 font-body text-[14.5px] font-semibold text-ink">{n.label}</p>
+                    <p className="mt-0.5 font-body text-[13px] leading-snug text-ink-faint">
+                      {n.note}
+                    </p>
+                    {n.proof.href ? (
+                      <Link href={n.proof.href} className="ap-fn-proof">
+                        {n.proof.label} <span aria-hidden>↗</span>
+                      </Link>
+                    ) : (
+                      <a
+                        href={`#${n.proof.section}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          scrollToId(n.proof.section!);
+                        }}
+                        className="ap-fn-proof"
+                      >
+                        {n.proof.label} <span aria-hidden>↓</span>
+                      </a>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            {/* hairlines from each marked line, across the gutter, to its note (wide screens) */}
+            <svg
+              data-wires
+              aria-hidden
+              className="pointer-events-none absolute inset-0 hidden size-full overflow-visible lg:block"
+            >
+              {NOTES.map((n) => (
+                <path key={n.n} data-wire={n.n} className="ap-fn-wire" fill="none" />
+              ))}
+              {NOTES.map((n) => (
+                <circle key={n.n} data-spark={n.n} r="3.5" className="ap-fn-spark" />
+              ))}
+            </svg>
+          </div>
+        </div>
       </div>
     </div>
   );

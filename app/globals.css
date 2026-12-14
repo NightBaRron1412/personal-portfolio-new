@@ -2820,6 +2820,95 @@ html[data-force-motion="false"] .ap-still-eye-spin {
 .ap-fn[data-armed] .ap-fn-note[data-on] .ap-fn-value {
   text-shadow: 0 0 26px color-mix(in oklab, var(--ap-ember) 50%, transparent);
 }
+/* About as a shot: letterbox bars, a vignette that deepens on each focus pull,
+   a spark that runs the trace, and the strike when a note lands */
+.ap-fn-bar {
+  position: absolute;
+  left: 50%;
+  width: 100vw;
+  height: 7svh;
+  transform: scaleY(0);
+  translate: -50% 0;
+  background: #000;
+  box-shadow: 0 0 40px 10px rgba(0, 0, 0, 0.6);
+  will-change: transform;
+}
+.ap-fn-vignette {
+  left: 50%;
+  right: auto;
+  width: 100vw;
+  translate: -50% 0;
+  opacity: 0;
+  background: radial-gradient(ellipse 70% 62% at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.78) 100%);
+}
+.ap-fn-spark {
+  fill: #fff;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px #ff3348) drop-shadow(0 0 10px #f0182e);
+}
+.ap-about-word[data-focus] {
+  text-shadow: 0 0 30px color-mix(in oklab, var(--ap-ember) 70%, transparent);
+}
+.ap-fn-note[data-hit] .ap-fn-value {
+  animation: ap-fn-strike 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ap-fn-note[data-hit] .ap-fn-tag {
+  animation: ap-fn-tag 0.9s ease-out;
+}
+.ap-fn-note[data-hit]::after {
+  content: "";
+  position: absolute;
+  inset: -6px -10px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--ap-ember) 28%, transparent) 45%,
+    rgba(255, 255, 255, 0.18) 50%,
+    transparent 56%
+  );
+  background-size: 220% 100%;
+  mix-blend-mode: screen;
+  animation: ap-fn-scan 0.8s ease-out forwards;
+}
+@keyframes ap-fn-strike {
+  0% {
+    transform: scale(1.12);
+    filter: blur(3px) brightness(2.2);
+    text-shadow: 0 0 40px var(--ap-ember);
+  }
+  45% {
+    filter: blur(0) brightness(1.4);
+  }
+  100% {
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes ap-fn-tag {
+  0% {
+    background: var(--ap-ember);
+    color: #fff;
+    box-shadow: 0 0 18px var(--ap-ember);
+  }
+  100% {
+    box-shadow: none;
+  }
+}
+@keyframes ap-fn-scan {
+  from {
+    background-position: 110% 0;
+    opacity: 1;
+  }
+  to {
+    background-position: -10% 0;
+    opacity: 0;
+  }
+}
+.ap-fn-value {
+  transform-origin: left center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ap-fn-note,
   .ap-fn-value,
