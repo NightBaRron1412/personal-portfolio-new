@@ -396,7 +396,7 @@ function Archive() {
               className={cn(
                 "min-h-11 rounded-pill border px-4 font-body text-[14px] font-semibold transition-colors duration-300",
                 tag === t
-                  ? "border-ember bg-ember text-white"
+                  ? "border-[#d81428] bg-[#d81428] text-white" // 5.2:1 for white text (ember itself is 4.3:1)
                   : "border-hairline text-ink-muted hover:border-hairline-strong hover:text-ink"
               )}
             >
