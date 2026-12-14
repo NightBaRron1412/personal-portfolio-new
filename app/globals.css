@@ -2733,29 +2733,33 @@ html[data-force-motion="false"] .ap-still-eye-spin {
    Everything is "on" by default (server render, reduced motion); the scene arms
    itself and switches each pair on as its marked word lights. */
 .ap-fn-sup {
-  margin-left: 0.12em;
-  font-size: 0.42em;
-  vertical-align: 0.95em;
-  line-height: 0;
+  margin-left: 0.14em;
+  font-size: 0.36em;
+  line-height: 1;
+  vertical-align: 1.35em;
 }
 .ap-fn-mark,
 .ap-fn-tag {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.55em;
-  padding: 0.18em 0.3em;
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0.16em 0.4em;
   border: 1px solid color-mix(in oklab, var(--ap-ember) 55%, transparent);
-  border-radius: 0.3em;
+  border-radius: 0.35em;
   font-family: var(--font-mono, ui-monospace, monospace);
   font-weight: 500;
+  line-height: 1.15;
   letter-spacing: 0;
+  text-align: center;
   color: var(--ap-ember-text);
   text-decoration: none;
   transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, opacity 0.4s ease;
 }
 .ap-fn-tag {
+  display: grid;
+  place-items: center;
   height: 1.4rem;
-  min-width: 1.4rem;
+  width: 1.4rem;
+  min-width: 0;
   padding: 0;
   font-size: 11px;
 }
@@ -2786,7 +2790,8 @@ html[data-force-motion="false"] .ap-still-eye-spin {
 }
 .ap-fn-wire {
   stroke: var(--ap-ember);
-  stroke-width: 1;
+  stroke-width: 1.25;
+  stroke-linecap: round;
   opacity: 0.75;
   filter: drop-shadow(0 0 4px color-mix(in oklab, var(--ap-ember) 60%, transparent));
 }
