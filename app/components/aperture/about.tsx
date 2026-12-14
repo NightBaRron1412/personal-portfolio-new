@@ -137,11 +137,19 @@ export function ApAbout() {
 
           const y1 = m.top + m.height / 2 - box.top;
           const y2 = railBox.top - box.top + top + anchorOff;
-          const x1 = storyRight + 14;
-          const x2 = railBox.left - box.left - 12;
-          const dx = (x2 - x1) * 0.55;
+          // a PCB-style trace: out of the story edge, down its own lane in the gutter, into the note
+          const x1 = storyRight + 10;
+          const x2 = railBox.left - box.left - 8;
+          const lane = x1 + (x2 - x1) * (0.3 + 0.13 * i);
+          const r = Math.min(8, Math.abs(y2 - y1) / 2);
+          const dir = y2 >= y1 ? 1 : -1;
           const w = wires[i]!;
-          w.setAttribute("d", `M${x1} ${y1} C${x1 + dx} ${y1} ${x2 - dx} ${y2} ${x2} ${y2}`);
+          w.setAttribute(
+            "d",
+            r < 1
+              ? `M${x1} ${y1} H${x2}`
+              : `M${x1} ${y1} H${lane - r} Q${lane} ${y1} ${lane} ${y1 + r * dir} V${y2 - r * dir} Q${lane} ${y2} ${lane + r} ${y2} H${x2}`
+          );
           const len = w.getTotalLength();
           w.style.strokeDasharray = `${len}`;
           w.style.setProperty("--len", `${len}`);
@@ -214,7 +222,7 @@ export function ApAbout() {
     <div ref={root}>
       <div
         data-scene
-        className="ap-fn relative grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-x-10"
+        className="ap-fn relative grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-x-8 xl:gap-x-10"
       >
         <figure className="lg:col-span-4">
           <div className="rounded-bezel border border-hairline bg-shell p-1.5">
@@ -226,8 +234,8 @@ export function ApAbout() {
               className="aspect-[3/4] w-full rounded-core"
             />
           </div>
-          <figcaption className="mt-4 flex items-baseline justify-between gap-4 font-mono text-[12px] text-ink-faint">
-            <span>Depth from one photo</span>
+          <figcaption className="mt-4 flex items-baseline justify-between gap-4 font-mono text-[12px] whitespace-nowrap text-ink-faint">
+            <span>Depth scan</span>
             <span>
               Toronto <span className="text-ink-faint/70">· 43.65° N 79.38° W</span>
             </span>
@@ -236,32 +244,29 @@ export function ApAbout() {
 
         <p
           data-story
-          className="ap-fn-story font-headline text-[clamp(1.6rem,2.35vw,2.3rem)] leading-[1.32] font-semibold tracking-[-0.02em] text-ink lg:col-span-5 lg:pt-6"
+          className="ap-fn-story font-headline text-[clamp(1.6rem,2.35vw,2.3rem)] leading-[1.32] font-semibold tracking-[-0.02em] text-ink lg:col-span-5 lg:pt-6 lg:pr-6 xl:pr-10"
         >
           {STORY.map((w, i) => (
             <Fragment key={i}>
               {i > 0 ? " " : null}
-              <span
-                data-w
-                data-fn={w.fn}
-                data-hot={w.hot || undefined}
-                className="ap-about-word"
-              >
-                {w.t}
+              <span className={w.fn ? "whitespace-nowrap" : undefined}>
+                <span data-w data-fn={w.fn} data-hot={w.hot || undefined} className="ap-about-word">
+                  {w.t}
+                </span>
+                {w.fn ? (
+                  <sup className="ap-fn-sup">
+                    <a
+                      data-mark={w.fn}
+                      id={`about-ref-${w.fn}`}
+                      href={`#about-note-${w.fn}`}
+                      aria-label={`Note ${w.fn}`}
+                      className="ap-fn-mark"
+                    >
+                      {w.fn}
+                    </a>
+                  </sup>
+                ) : null}
               </span>
-              {w.fn ? (
-                <sup className="ap-fn-sup">
-                  <a
-                    data-mark={w.fn}
-                    id={`about-ref-${w.fn}`}
-                    href={`#about-note-${w.fn}`}
-                    aria-label={`Note ${w.fn}`}
-                    className="ap-fn-mark"
-                  >
-                    {w.fn}
-                  </a>
-                </sup>
-              ) : null}
             </Fragment>
           ))}
         </p>
