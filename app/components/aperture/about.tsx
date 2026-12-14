@@ -183,6 +183,7 @@ export function ApAbout() {
         (n) => svg.querySelector<SVGCircleElement>(`[data-spark="${n.n}"]`)!
       );
       const values = notes.map((n) => n.querySelector<HTMLElement>("[data-value]")!);
+      const ticks = [...el.querySelectorAll<HTMLElement>("[data-tick]")];
       const words = [...story.querySelectorAll<HTMLElement>("[data-w]")];
       const count = words.length;
       const owner = NOTES.map((n) => words.findIndex((w) => w.dataset.fn === String(n.n)));
@@ -265,9 +266,11 @@ export function ApAbout() {
         values[i]!.textContent = NOTES[i]!.value;
       };
 
+      // how far the portrait pushes in over the shot (more on phones, where it is the backdrop)
+      let push = 0.06;
       // one frame of the scene: p is the light sweep (0..1), pin is the pinned-shot progress or null
       const render = (p: number, pin: number | null) => {
-        // focus pull: around the moment a marked word lights, the rest of the frame falls away
+        // the camera's attention: around the moment a marked word lights, it takes the light
         let focus = 0;
         let fi = -1;
         lightAt.forEach((at, i) => {
@@ -280,10 +283,8 @@ export function ApAbout() {
         words.forEach((w, i) => {
           const k = ss(i / count - 0.04, i / count + 0.1, p * 1.12);
           const inFocus = fi >= 0 && focusSet[fi]!.has(i);
-          const pull = inFocus ? 0 : focus;
-          w.style.opacity = String((0.16 + 0.84 * k) * (1 - 0.62 * pull));
-          const blur = (1 - k) * 3 + pull * 2.2;
-          w.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "";
+          // no blur and no dimming of what was read: unread words wait in shadow, read words stay lit
+          w.style.opacity = String(0.22 + 0.78 * k);
           w.toggleAttribute("data-lit", k > 0.65);
           w.toggleAttribute("data-focus", inFocus && focus > 0.2);
         });
@@ -297,16 +298,21 @@ export function ApAbout() {
           notes[i]!.toggleAttribute("data-on", isOn);
           marks[i]!.toggleAttribute("data-on", isOn);
           wires[i]!.toggleAttribute("data-on", isOn);
-          notes[i]!.style.opacity = isOn && fi >= 0 && fi !== i ? String(1 - 0.45 * focus) : "";
+          notes[i]!.style.opacity = isOn && fi >= 0 && fi !== i ? String(1 - 0.3 * focus) : "";
+          ticks[i]?.toggleAttribute("data-on", isOn);
         });
-        lens.style.opacity = String(1 - 0.55 * focus);
-        lens.style.filter = focus > 0.05 ? `blur(${(focus * 1.6).toFixed(2)}px)` : "";
-        vignette.style.opacity = String(0.35 + 0.65 * focus);
+        // phones show one note at a time: the newest one that has arrived
+        const cur = on.lastIndexOf(true);
+        notes.forEach((n, i) => {
+          n.toggleAttribute("data-cur", i === cur);
+          n.toggleAttribute("data-gone", i < cur);
+        });
+        vignette.style.opacity = String(0.3 + 0.35 * focus);
         if (pin === null) return;
         // letterbox in on the way into the shot, out on the way out; a slow push on the portrait
         const box = ss(0, 0.06, pin) * (1 - ss(0.94, 1, pin));
         bars.forEach((b) => (b.style.transform = `scaleY(${box.toFixed(3)})`));
-        lens.style.transform = `scale(${(1.06 - 0.06 * pin).toFixed(4)})`;
+        lens.style.transform = `scale(${(1 + push - push * pin).toFixed(4)})`;
       };
 
       scene.setAttribute("data-armed", "");
@@ -337,7 +343,35 @@ export function ApAbout() {
           lens.style.transform = "";
         };
       });
-      mm.add("(max-width: 1023px), (max-height: 699px)", () => {
+      // phones and tablets: the same shot, built for a narrow frame (see [data-mpin] in globals.css)
+      mm.add("(max-width: 1023px) and (min-height: 560px)", () => {
+        push = 0.14;
+        track.style.height = "380vh";
+        stage.style.height = "100svh";
+        stage.setAttribute("data-pinned", "");
+        stage.setAttribute("data-mpin", "");
+        render(0, 0);
+        const st = ScrollTrigger.create({
+          trigger: track,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: true,
+          onUpdate: (s) => render(cl(s.progress / 0.8), s.progress),
+          onRefresh: (s) => render(cl(s.progress / 0.8), s.progress),
+        });
+        return () => {
+          st.kill();
+          push = 0.06;
+          track.style.height = "";
+          stage.style.height = "";
+          stage.removeAttribute("data-pinned");
+          stage.removeAttribute("data-mpin");
+          bars.forEach((b) => (b.style.transform = ""));
+          lens.style.transform = "";
+        };
+      });
+      // too short to hold a frame: the story lights as it passes
+      mm.add("(min-width: 1024px) and (max-height: 699px), (max-width: 1023px) and (max-height: 559px)", () => {
         render(0, null);
         const st = ScrollTrigger.create({
           trigger: story,
@@ -360,14 +394,15 @@ export function ApAbout() {
         NOTES.forEach((_, i) => leave(i));
         words.forEach((w) => {
           w.style.opacity = "";
-          w.style.filter = "";
           w.removeAttribute("data-lit");
           w.removeAttribute("data-focus");
         });
-        [...notes, ...marks, ...wires].forEach((x) => x.removeAttribute("data-on"));
-        notes.forEach((n) => (n.style.opacity = ""));
-        lens.style.opacity = "";
-        lens.style.filter = "";
+        [...notes, ...marks, ...wires, ...ticks].forEach((x) => x.removeAttribute("data-on"));
+        notes.forEach((n) => {
+          n.style.opacity = "";
+          n.removeAttribute("data-cur");
+          n.removeAttribute("data-gone");
+        });
         vignette.style.opacity = "";
       };
     },
@@ -380,7 +415,7 @@ export function ApAbout() {
       <div data-track className="relative">
         <div data-stage className="relative lg:sticky lg:top-0 lg:flex lg:items-center">
           {/* letterbox bars and a vignette that deepens when the camera pulls focus */}
-          <div aria-hidden className="pointer-events-none absolute inset-0 z-20 hidden lg:block">
+          <div aria-hidden className="pointer-events-none absolute inset-0 z-20">
             <span data-bar className="ap-fn-bar top-0 origin-top" />
             <span data-bar className="ap-fn-bar bottom-0 origin-bottom" />
           </div>
@@ -444,6 +479,13 @@ export function ApAbout() {
                 </Fragment>
               ))}
             </p>
+
+            {/* phones, while the shot holds: which of the four notes is up */}
+            <div aria-hidden data-ticks className="relative z-[1] hidden gap-1.5 -mb-4">
+              {NOTES.map((n) => (
+                <span key={n.n} data-tick className="ap-fn-tick" />
+              ))}
+            </div>
 
             {/* margin rail on wide screens, footnotes under the story on phones */}
             <ol
