@@ -295,7 +295,7 @@ export function ApAbout() {
                       <p
                         data-num
                         aria-hidden
-                        className="font-headline text-[clamp(2.6rem,5.4vw,4.6rem)] leading-none font-bold tracking-[-0.03em] text-ember-text tabular-nums"
+                        className="font-headline text-[clamp(2.3rem,4.1vw,3.7rem)] leading-none font-bold tracking-[-0.03em] text-ember-text tabular-nums"
                       >
                         {fmt(f, f.value)}
                       </p>
