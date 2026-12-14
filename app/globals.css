@@ -1794,7 +1794,7 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
   gap: 6px;
   padding: 0 6px;
   font: 500 10px var(--font-mono);
-  color: #6a5a5d;
+  color: #8e7f82; /* 5.3:1 on the die's #070506 (was 3.1:1) */
   transition: color 0.3s;
 }
 .ap-die-rung::after {

@@ -40,7 +40,9 @@ export function Arrival() {
       const docEl = document.documentElement;
       const words = [line.current, sub.current]
         .filter((el): el is HTMLParagraphElement => Boolean(el))
-        .map((el) => SplitText.create(el, { type: "words", wordsClass: "inline-block" }));
+        .map((el) =>
+          SplitText.create(el, { type: "words", wordsClass: "inline-block", aria: "none" })
+        );
       // the quote develops as it rises, and is whole once its middle reaches the
       // middle of the moon (a little before, so the scrub's catch-up never lags past it)
       const tl = gsap.timeline({
