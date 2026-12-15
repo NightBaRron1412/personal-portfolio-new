@@ -78,7 +78,6 @@ export function Datasheet() {
       const scrim = el.querySelector<HTMLElement>("[data-scrim]");
       const cap = el.querySelector<HTMLElement>("[data-cap]");
       const hud = el.querySelector<HTMLElement>("[data-hud]")!;
-      const ghost = el.querySelector<HTMLElement>("[data-ghost]");
       const [a, b] = sheets;
       // the first sheet rises while the section scrolls into view, so the
       // stage is never empty when it pins
@@ -123,21 +122,12 @@ export function Datasheet() {
           b.el.style.opacity = String(in2 * (1 - lift * 0.35));
           print(b, ss(0.42, 0.54, p));
         }
-        if (ghost) {
-          const second = p >= 0.45;
-          const g = second ? fill2(p) : fill1(p);
-          const d = SHEETS[second ? 1 : 0];
-          // the numeral is always the final grade; it burns in with the gauge instead of counting
-          if (d) ghost.textContent = d.value.toFixed(2);
-          ghost.style.opacity = String(
-            0.9 * g * (second ? in2 : in1) * (1 - ss(0.72, 0.78, p)) * (second ? 1 : 1 - back)
-          );
-          ghost.style.transform = `translate(-50%,-50%) translateY(${(0.5 - p) * 120}px)`;
-        }
         sheets.forEach((s, i) => {
           const f = i === 0 ? fill1(p) : fill2(p);
           s.arc.setAttribute("stroke-dasharray", `${((f * s.d.value) / s.d.max) * 100} 100`);
           s.val.textContent = (f * s.d.value).toFixed(2);
+          // the readout lights up in neon once the gauge has landed on the final grade
+          s.val.toggleAttribute("data-lit", f >= 0.999);
         });
         if (seal) {
           seal.style.opacity = String(stamp);
@@ -205,9 +195,6 @@ export function Datasheet() {
             {SHEETS[0]?.id}
           </span>
         </div>
-        <div data-ghost aria-hidden className="ap-ds-ghost">
-          0.00
-        </div>
         {SHEETS.map((s) => (
           <article key={s.id} data-sheet className="ap-ds" style={{ opacity: 0 }}>
             <i data-scan aria-hidden className="ap-ds-scan" />
@@ -247,8 +234,8 @@ export function Datasheet() {
                 <div>
                   <div className="font-mono text-[11px] text-ink-faint lg:text-[13px]">GPA</div>
                   <div className="ap-ds-v">
-                    <span data-val aria-hidden>
-                      0.00
+                    <span data-val data-lit aria-hidden>
+                      {s.value.toFixed(2)}
                     </span>
                     <span className="sr-only">{s.value.toFixed(2)}</span>
                     <small> / {s.max.toFixed(1)}</small>
