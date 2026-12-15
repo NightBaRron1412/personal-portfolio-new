@@ -10,8 +10,9 @@ type ProvidersProps = {
 };
 
 export function Providers({ children }: ProvidersProps) {
+  // Dark only until the daylight theme (phase 5) exists; the toggle is hidden meanwhile.
   return (
-    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+    <ThemeProvider attribute="class" defaultTheme="dark" forcedTheme="dark">
       <MotionProvider>{children}</MotionProvider>
       <Toaster
         position="bottom-right"

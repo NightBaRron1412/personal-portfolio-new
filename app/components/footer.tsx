@@ -14,7 +14,6 @@ export function Footer() {
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent("terminal:open"))}
-            aria-label="Open a terminal"
             className="group flex items-center gap-2.5"
           >
             <span className="h-2 w-2 rounded-full bg-accent" />
@@ -24,6 +23,7 @@ export function Footer() {
                 aria-hidden
                 className="ml-1 inline-block h-[1.05em] w-[0.55em] translate-y-[0.18em] animate-pulse bg-accent/80"
               />
+              <span className="sr-only"> open a terminal</span>
             </span>
           </button>
           <p className="mt-3 text-sm leading-relaxed text-text-secondary">

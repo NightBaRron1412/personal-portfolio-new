@@ -112,6 +112,8 @@ export function ApCapabilities() {
   // phones get the die stack once motion is known to be on; the plain list
   // below is what renders first, without JS, and with reduced motion
   const dieOn = hydrated && motionEnabled;
+  // only dim the layers you're not reading when motion is on; reduced motion and
+  // no-JS show every layer at full contrast
 
   useMotionGSAP(
     () => {
@@ -249,7 +251,7 @@ export function ApCapabilities() {
               data-layer
               className={cn(
                 "border-t border-hairline py-12 transition-opacity duration-500 first:border-t-0 first:pt-0",
-                active === i ? "opacity-100" : "opacity-40"
+                !dieOn || active === i ? "opacity-100" : "opacity-40"
               )}
             >
               <LayerBody layer={l} index={i} lit={active === i} />
@@ -319,7 +321,7 @@ export function ApCapabilities() {
               data-layer-m
               className={cn(
                 "relative overflow-hidden border-t border-hairline py-10 transition-opacity duration-500 first:border-t-0",
-                active === i ? "opacity-100" : "opacity-45"
+                !dieOn || active === i ? "opacity-100" : "opacity-45"
               )}
             >
               <span

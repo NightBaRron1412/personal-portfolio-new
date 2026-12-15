@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Music } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useDocksHidden } from "./ds/use-docks";
 
 type SpotifyData = {
   isPlaying: boolean;
@@ -30,6 +31,7 @@ export function SpotifyWidget() {
   const titleRef = useRef<HTMLParagraphElement>(null);
   const [shift, setShift] = useState(0);
   const [open, setOpen] = useState(false);
+  const docksHidden = useDocksHidden();
 
   useEffect(() => {
     let alive = true;
@@ -99,7 +101,10 @@ export function SpotifyWidget() {
     return unavailable ? (
       <aside
         aria-label="Spotify status"
-        className="spotify-widget fixed bottom-4 left-4 z-40 hidden w-[230px] sm:flex items-center gap-2.5 rounded-xl border border-border-subtle bg-bg-secondary p-3 shadow-soft"
+        className={cn(
+          "spotify-widget fixed bottom-4 left-4 z-40 hidden w-[230px] items-center gap-2.5 rounded-xl border border-border-subtle bg-bg-secondary p-3 shadow-soft transition-[opacity,transform] duration-500 min-[1680px]:flex",
+          docksHidden && "pointer-events-none translate-y-4 opacity-0"
+        )}
       >
         <Music className="h-5 w-5 shrink-0 text-accent" aria-hidden />
         <div>
@@ -114,11 +119,18 @@ export function SpotifyWidget() {
     <div
       role="complementary"
       aria-label="Now playing on Spotify"
-      className="spotify-widget fixed bottom-4 left-4 z-40 w-auto sm:w-[230px]"
-      style={{ transform: ready ? "translateY(0)" : "translateY(160%)", opacity: ready ? 1 : 0 }}
+      className={cn(
+        "spotify-widget fixed bottom-4 left-4 z-40 w-auto transition-[opacity,transform] duration-500 min-[1680px]:w-[230px]",
+        (!ready || docksHidden) && "pointer-events-none"
+      )}
+      style={{
+        transform: ready && !docksHidden ? "translateY(0)" : "translateY(160%)",
+        opacity: ready && !docksHidden ? 1 : 0,
+      }}
     >
-      {/* phones: a spinning cover with a progress ring; tap to see the track */}
-      <div className="flex items-center gap-2 sm:hidden">
+      {/* up to 1680px wide (where the side gutter is too narrow for the card): a
+          spinning cover with a progress ring; tap to see the track */}
+      <div className="flex items-center gap-2 min-[1680px]:hidden">
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
@@ -194,7 +206,7 @@ export function SpotifyWidget() {
         href={data.songUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="group hidden items-center gap-2.5 rounded-xl border border-border-subtle bg-bg-secondary p-2 pr-3 shadow-soft transition-colors hover:border-accent/40 sm:flex"
+        className="group hidden items-center gap-2.5 rounded-xl border border-border-subtle bg-bg-secondary p-2 pr-3 shadow-soft transition-colors hover:border-accent/40 min-[1680px]:flex"
       >
         {/* album art */}
         <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-border-subtle">

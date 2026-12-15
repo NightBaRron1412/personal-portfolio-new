@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
-import { setNavigator } from "@/lib/navigate";
+import { anchorFor, setNavigator } from "@/lib/navigate";
 import { useLenis } from "../ds/smooth-scroll";
 import { useReducedMotion } from "../ds/use-motion";
 import { TomoeMark } from "./tomoe";
@@ -33,9 +33,11 @@ export function GenjutsuTransition() {
         else window.scrollTo({ top: 0, behavior: "instant" });
         return;
       }
-      const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
-      if (lenis) lenis.scrollTo(el, { immediate: true, force: true, offset: -margin });
-      else el.scrollIntoView({ behavior: "instant", block: "start" });
+      // Lenis already subtracts the target's scroll-margin and the root's
+      // scroll-padding; adding them again here landed jumps ~200px low.
+      const target = anchorFor(el);
+      if (lenis) lenis.scrollTo(target, { immediate: true, force: true });
+      else target.scrollIntoView({ behavior: "instant", block: "start" });
     };
     setNavigator((id) => {
       const el = document.getElementById(id);

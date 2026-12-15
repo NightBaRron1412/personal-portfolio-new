@@ -15,3 +15,12 @@ export function setNavigator(fn: Navigator | null) {
 export function navigateTo(id: string) {
   return current ? current(id) : false;
 }
+
+/**
+ * Where a jump to a section should land: its header row (marked with
+ * data-section-head, which carries the scroll margin for the fixed nav), not the
+ * section's top padding and separator above it.
+ */
+export function anchorFor(el: HTMLElement): HTMLElement {
+  return el.querySelector<HTMLElement>("[data-section-head]") ?? el;
+}

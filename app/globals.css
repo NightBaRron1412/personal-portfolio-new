@@ -1794,7 +1794,7 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
   gap: 6px;
   padding: 0 6px;
   font: 500 10px var(--font-mono);
-  color: #6a5a5d;
+  color: #8e7f82; /* 5.3:1 on the die's #070506 (was 3.1:1) */
   transition: color 0.3s;
 }
 .ap-die-rung::after {
@@ -2665,4 +2665,70 @@ html[data-force-motion="false"] .ap-secret-toast {
 /* the shell's prompt line shows focus with its caret; a box around it reads as a form field */
 .ap-term-input:focus-visible {
   outline: none;
+}
+
+/* Section titles resolve letter by letter out of an ember blur (DecoderText). */
+[data-decode="armed"] .ap-decode-ch {
+  opacity: 0;
+}
+[data-decode="run"] .ap-decode-ch {
+  display: inline-block;
+  animation: ap-decode 0.62s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes ap-decode {
+  0% {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(0.22em) scaleY(1.25);
+    color: var(--ap-ember-text);
+    text-shadow: 0 0 18px var(--ap-ember);
+  }
+  55% {
+    opacity: 1;
+    filter: blur(0);
+    color: var(--ap-ember-text);
+  }
+  100% {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    text-shadow: none;
+  }
+}
+
+/* The still eye (no WebGL2) turns slowly, like the live one at rest. */
+.ap-still-eye-spin {
+  transform-origin: 0 0;
+  animation: ap-still-eye-spin 14s linear infinite;
+}
+@keyframes ap-still-eye-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-force-motion="true"]) .ap-still-eye-spin {
+    animation: none;
+  }
+}
+html[data-force-motion="false"] .ap-still-eye-spin {
+  animation: none;
+}
+
+/* route change fade (app/template.tsx) */
+.ap-route-in {
+  animation: ap-route-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes ap-route-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-force-motion="true"]) .ap-route-in {
+    animation: none;
+  }
+}
+html[data-force-motion="false"] .ap-route-in {
+  animation: none;
 }
