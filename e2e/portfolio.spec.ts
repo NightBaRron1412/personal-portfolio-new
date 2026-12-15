@@ -87,6 +87,13 @@ test.describe("Portfolio", () => {
     await expect(page.getByRole("heading", { name: "Recipe Box" })).toBeVisible();
   });
 
+  test("each case study figure states what it proves", async ({ page }) => {
+    const work = page.locator("#work");
+    await expect(work.locator("figure figcaption")).toHaveCount(3);
+    await expect(work.locator("figure figcaption").first()).toContainText("bit for bit");
+    await expect(work.getByRole("link", { name: /Read the case study/ })).toHaveCount(3);
+  });
+
   test("contact form exposes the expected fields", async ({ page }) => {
     // Contact mounts as it nears the screen and its code loads then, so give a slow
     // runner time, and scroll again once the real section has replaced its placeholder

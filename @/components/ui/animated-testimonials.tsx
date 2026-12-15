@@ -121,18 +121,26 @@ export function AnimatedTestimonials({
           >
             <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-0.5" />
           </button>
-          <div className="ml-2 flex gap-1.5">
+          <div className="ml-1 flex">
             {testimonials.map((_, i) => (
+              // the button is a 24px target; the dot inside it is what you see
               <button
                 key={i}
                 onClick={() => setActive(i)}
                 aria-label={`Go to testimonial ${i + 1}`}
                 aria-pressed={isActive(i)}
-                className={
-                  "h-1.5 rounded-full transition-[width,background-color] " +
-                  (isActive(i) ? "w-5 bg-accent" : "w-1.5 bg-border-strong hover:bg-text-faint")
-                }
-              />
+                className="group/dot grid h-6 min-w-6 place-items-center"
+              >
+                <span
+                  aria-hidden
+                  className={
+                    "block h-1.5 rounded-full transition-[width,background-color] " +
+                    (isActive(i)
+                      ? "w-5 bg-accent"
+                      : "w-1.5 bg-border-strong group-hover/dot:bg-text-faint")
+                  }
+                />
+              </button>
             ))}
           </div>
           {autoplay && motionEnabled ? (
