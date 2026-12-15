@@ -488,7 +488,8 @@ export default function TerminalPanel({ open, onClose }: { open: boolean; onClos
         </div>
         <div
           ref={body}
-          className="flex-1 overflow-auto px-4 py-3"
+          data-lenis-prevent
+          className="flex-1 overflow-auto overscroll-contain px-4 py-3"
           onClick={() => input.current?.focus()}
         >
           <div role="log" aria-live="polite" className="whitespace-pre">
