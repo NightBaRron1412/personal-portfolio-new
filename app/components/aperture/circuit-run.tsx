@@ -409,7 +409,10 @@ export function CircuitRun() {
         end: "bottom bottom",
         onUpdate: (self) => {
           aim(self.progress);
-          kick();
+          // a nav jump (or a fast fling) lands far down the trace: snap there
+          // instead of easing past every chip, so the board is never caught idle
+          if (Math.abs(target - st.d) > GAP * 1.5) frame(performance.now(), true);
+          else kick();
         },
         onRefresh: (self) => {
           aim(self.progress);

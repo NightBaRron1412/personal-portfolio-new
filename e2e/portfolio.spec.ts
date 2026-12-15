@@ -8,6 +8,7 @@ const SECTIONS = [
   "education",
   "signals",
   "testimonials",
+  "games",
   "contact",
 ];
 
@@ -40,26 +41,34 @@ test.describe("Portfolio", () => {
       .poll(
         () =>
           page.evaluate(() => {
-            const el = document.getElementById("work");
+            // the jump lands on the section's title row, just under the fixed nav
+            const el = document.querySelector("#work [data-section-head]");
             if (!el) return false;
             const top = el.getBoundingClientRect().top;
-            return top > -50 && top < window.innerHeight;
+            return top > 40 && top < 200;
           }),
         { timeout: 10000 },
       )
       .toBe(true);
   });
 
-  test("theme toggle switches the html class", async ({ page }) => {
-    const getTheme = () => page.evaluate(() => document.documentElement.classList.contains("dark"));
-    const before = await getTheme();
-    await page
-      .getByRole("button", { name: /switch to .* theme/i })
-      .first()
-      .click();
-    await page.waitForTimeout(300);
-    const after = await getTheme();
-    expect(after).not.toBe(before);
+  test("the page stays dark and offers no theme switch until the daylight theme exists", async ({ page }) => {
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await expect(page.getByRole("button", { name: /switch to .* theme/i })).toHaveCount(0);
+  });
+
+  test("counters never show a negative number", async ({ page }) => {
+    for (let y = 0; y < 6; y++) {
+      // scroll in the page itself: a wheel event can wait on a busy main thread on a GPU-less runner
+      await page.evaluate(() => window.scrollBy(0, 900));
+      await page.waitForTimeout(120);
+      const negatives = await page.evaluate(() =>
+        [...document.querySelectorAll(".num, [data-num]")]
+          .map((n) => n.textContent ?? "")
+          .filter((t) => /^-\d/.test(t.trim()))
+      );
+      expect(negatives).toEqual([]);
+    }
   });
 
   test("featured and additional projects are listed", async ({ page }) => {
@@ -70,7 +79,11 @@ test.describe("Portfolio", () => {
   });
 
   test("contact form exposes the expected fields", async ({ page }) => {
+    // Contact mounts as it nears the screen and its code loads then, so give a slow
+    // runner time, and scroll again once the real section has replaced its placeholder
     await page.locator("#contact").scrollIntoViewIfNeeded();
+    await expect(page.getByPlaceholder("Your name")).toBeAttached({ timeout: 15_000 });
+    await page.getByPlaceholder("Your name").scrollIntoViewIfNeeded();
     await expect(page.getByPlaceholder("Your name")).toBeVisible();
     await expect(page.getByPlaceholder("you@example.com")).toBeVisible();
     await expect(page.getByPlaceholder("What are you working on?")).toBeVisible();

@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { NAV_LINKS } from "../nav-data";
+import { SECTIONS as PAGE_SECTIONS } from "../nav-data";
 import { SECRETS, foundSecrets } from "@/lib/secrets";
+import { cn } from "@/lib/utils";
+import { useDocksHidden } from "../ds/use-docks";
 
-const SECTIONS = [{ id: "home", label: "Intro" }, ...NAV_LINKS];
+const SECTIONS = [{ id: "home", label: "Intro" }, ...PAGE_SECTIONS];
 
 /** Corner readout on large screens: Toronto time, current section, scroll depth. */
 export function Hud() {
@@ -12,6 +14,7 @@ export function Hud() {
   const [section, setSection] = useState(0);
   const [depth, setDepth] = useState(0);
   const [secrets, setSecrets] = useState(0);
+  const docksHidden = useDocksHidden();
 
   useEffect(() => {
     const sync = () => setSecrets(foundSecrets().length);
@@ -68,14 +71,18 @@ export function Hud() {
   return (
     <div
       aria-hidden
-      className="pointer-events-none fixed right-24 bottom-7 z-40 hidden items-center gap-4 font-mono text-[10.5px] tracking-[0.16em] text-ink-faint uppercase tabular-nums lg:flex"
+      className={cn(
+        // a small glass chip, so where it crosses content it reads as a chip, not text on text
+        "pointer-events-none fixed right-20 bottom-6 z-40 hidden items-center gap-4 rounded-full border border-hairline bg-obsidian/70 px-3.5 py-2 font-mono text-[10.5px] tracking-[0.16em] text-ink-faint uppercase tabular-nums backdrop-blur-md transition-[opacity,transform] duration-500 lg:flex",
+        docksHidden && "translate-y-3 opacity-0"
+      )}
     >
       {secrets > 0 && (
-        <span>
+        <span className="hidden min-[1680px]:inline">
           Secrets {secrets}/{SECRETS.length}
         </span>
       )}
-      <span>TOR {time}</span>
+      <span className="hidden min-[1680px]:inline">TOR {time}</span>
       <span className="text-ember-text">
         {String(section).padStart(2, "0")} / {String(SECTIONS.length - 1).padStart(2, "0")} ·{" "}
         {SECTIONS[section].label}

@@ -5,7 +5,6 @@ import { Menu, X, ArrowUpRight } from "lucide-react";
 import { cn, scrollToId } from "@/lib/utils";
 import { profile } from "@/data/profile";
 import { NAV_LINKS } from "./nav-data";
-import { ThemeToggle } from "./theme-toggle";
 import { MotionToggle } from "./motion-toggle";
 import { MusicPlayer } from "./music-player";
 import { BrandMark } from "./brand-mark";
@@ -128,7 +127,6 @@ export function Nav() {
         <div className="flex items-center gap-1 sm:gap-2">
           <MusicPlayer className="h-10! w-10!" />
           <MotionToggle className="h-10! w-10!" />
-          <ThemeToggle className="h-10! w-10!" />
           <a
             href={profile.resumeUrl}
             target="_blank"

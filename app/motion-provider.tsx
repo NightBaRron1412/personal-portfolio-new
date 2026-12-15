@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { MotionConfig } from "framer-motion";
 
 type MotionPreference = {
   hydrated: boolean;
@@ -53,9 +52,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
 
   return (
     <MotionPreferenceContext.Provider value={value}>
-      <MotionConfig reducedMotion={motionEnabled ? "never" : "always"}>
-        {children}
-      </MotionConfig>
+      {children}
     </MotionPreferenceContext.Provider>
   );
 }
