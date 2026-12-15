@@ -2732,3 +2732,59 @@ html[data-force-motion="false"] .ap-still-eye-spin {
 html[data-force-motion="false"] .ap-route-in {
   animation: none;
 }
+
+/* About backtrace (aperture/backtrace.tsx): printed whole by default; once armed,
+   frames appear as they are printed and the current one burns ember. */
+.ap-bt-proof {
+  color: var(--ap-ink-faint);
+  transition: color 0.35s ease, text-shadow 0.35s ease;
+}
+.ap-bt-frame:first-child .ap-bt-proof,
+.ap-bt[data-armed] .ap-bt-frame[data-cur] .ap-bt-proof {
+  color: var(--ap-ember-text);
+  text-shadow: 0 0 18px rgba(240, 24, 46, 0.45);
+}
+.ap-bt-frame:first-child :is(.ap-bt-n, .ap-bt-fn),
+.ap-bt[data-armed] .ap-bt-frame[data-cur] :is(.ap-bt-n, .ap-bt-fn) {
+  color: var(--ap-ember-text);
+}
+.ap-bt[data-armed] .ap-bt-frame:first-child:not([data-cur]) .ap-bt-proof {
+  color: var(--ap-ink-faint);
+  text-shadow: none;
+}
+.ap-bt[data-armed] .ap-bt-frame:first-child:not([data-cur]) :is(.ap-bt-n, .ap-bt-fn) {
+  color: inherit;
+}
+.ap-bt[data-armed] .ap-bt-frame:first-child:not([data-cur]) .ap-bt-n {
+  color: var(--ap-ink-faint);
+}
+.ap-bt[data-armed] .ap-bt-frame:first-child:not([data-cur]) .ap-bt-fn {
+  color: var(--ap-ink);
+}
+.ap-bt-frame {
+  transition: opacity 0.35s ease;
+}
+.ap-bt[data-armed] .ap-bt-frame:not([data-on]) {
+  opacity: 0.14;
+}
+.ap-bt-caret {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  vertical-align: -0.2em;
+  background: var(--ap-ember);
+  animation: ap-bt-blink 1s steps(1) infinite;
+}
+@keyframes ap-bt-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-force-motion="true"]) .ap-bt-caret {
+    animation: none;
+  }
+}
+html[data-force-motion="false"] .ap-bt-caret {
+  animation: none;
+}

@@ -5,6 +5,7 @@ import { ScrollTrigger, gsap } from "@/lib/gsap";
 import { useMotionPreference } from "../../motion-provider";
 import { cn } from "@/lib/utils";
 import { findSecret, type SecretId } from "@/lib/secrets";
+import { EYES_EVENT } from "./backtrace";
 
 const VERT = `
 attribute vec2 aPos;
@@ -395,6 +396,8 @@ export function ScanPortrait({
     let pressAt = -1;
     let pressEye = false;
     let tsuAt = -1e9;
+    // the About backtrace has reached #0: the eyes answer with the Mangekyō
+    let woken = false;
     const t0 = performance.now();
 
     const cover = () => {
@@ -427,7 +430,9 @@ export function ScanPortrait({
               : egg.full
                 ? "FULL BODY X-RAY"
                 : state.eye > 0.5
-                  ? "SHARINGAN"
+                  ? woken && state.mange > 0.5
+                    ? "MANGEKYŌ"
+                    : "SHARINGAN"
                   : over && state.lens > 0.5
                     ? "X-RAY"
                     : "LOCKED";
@@ -471,9 +476,10 @@ export function ScanPortrait({
       // the eyes: the lens on an eye (or a press held on one) wakes the Sharingan
       const lensEye = over && shown && !egg.full && onEye(state.mx, state.my);
       const pressing = pressAt > 0 && pressEye && now - pressAt > 450;
-      const eyeOn = locked && (lensEye || pressing || now - tsuAt < TSU_MS);
+      const eyeOn = locked && (lensEye || pressing || woken || now - tsuAt < TSU_MS);
       state.eye += ((eyeOn ? 1 : 0) - state.eye) * 0.12;
-      if (state.eye > 0.6) tell("sharingan");
+      // only the visitor's own look counts as finding the Sharingan
+      if (state.eye > 0.6 && (lensEye || pressing)) tell("sharingan");
       // hold the gaze: a still lens on an eye, or a long press, opens Tsukuyomi
       if (lensEye && locked) {
         if (stareAt < 0 || Math.hypot(state.mx - stareX, state.my - stareY) > 0.03) {
@@ -492,7 +498,7 @@ export function ScanPortrait({
       const since = now - tsuAt;
       const tsuOn = since < TSU_MS ? Math.min(1, since / 140) * Math.min(1, (TSU_MS - since) / 420) : 0;
       state.tsu += (tsuOn - state.tsu) * 0.35;
-      state.mange += ((since < TSU_MS + 900 ? 1 : 0) - state.mange) * 0.12;
+      state.mange += ((since < TSU_MS + 900 || (woken && locked) ? 1 : 0) - state.mange) * 0.12;
 
       gl.viewport(0, 0, cv.width, cv.height);
       gl.uniform1f(U.prog, state.prog);
@@ -681,6 +687,10 @@ export function ScanPortrait({
     const menu = (e: Event) => {
       if (pressEye) e.preventDefault();
     };
+    const wake = (e: Event) => {
+      woken = Boolean((e as CustomEvent<boolean>).detail);
+    };
+    window.addEventListener(EYES_EVENT, wake);
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerleave", leave);
     el.addEventListener("pointercancel", leave);
@@ -694,6 +704,7 @@ export function ScanPortrait({
       ro.disconnect();
       io.disconnect();
       mm.revert();
+      window.removeEventListener(EYES_EVENT, wake);
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerleave", leave);
       el.removeEventListener("pointercancel", leave);
