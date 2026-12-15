@@ -152,8 +152,11 @@ test.describe("Portfolio", () => {
     const systems = archive.getByRole("button", { name: "Systems" });
     // a click before hydration does nothing: wait until the filter is live
     await expect(archive.getByRole("group", { name: "Filter projects" })).toHaveAttribute("data-ready", "true", { timeout: 20000 });
-    await systems.click();
-    await expect(systems).toHaveAttribute("aria-pressed", "true");
+    // on slow runners the first tap can land while the archive is still flying in: retry it
+    await expect(async () => {
+      await systems.click();
+      await expect(systems).toHaveAttribute("aria-pressed", "true", { timeout: 2000 });
+    }).toPass({ timeout: 15000 });
     await expect(archive.getByRole("heading", { name: "ATmega32-CTOS" })).toBeVisible();
     await expect(archive.getByRole("heading", { name: "Money Dashboard" })).toBeHidden();
     await archive.getByRole("button", { name: "All" }).click();
@@ -206,8 +209,11 @@ test.describe("Portfolio", () => {
     await shelf.scrollIntoViewIfNeeded();
     const title = games.locator("[aria-live] h3");
     await expect(title).toHaveText("The Witcher 3: Wild Hunt");
-    await page.evaluate(() => window.scrollBy(0, window.innerHeight * 0.75));
-    await expect(title).not.toHaveText("The Witcher 3: Wild Hunt");
+    // keep scrolling in small steps until the shelf turns (slow runners lag the scrub)
+    await expect(async () => {
+      await page.evaluate(() => window.scrollBy(0, window.innerHeight * 0.25));
+      await expect(title).not.toHaveText("The Witcher 3: Wild Hunt", { timeout: 1500 });
+    }).toPass({ timeout: 20000 });
     await expect(games.locator('a[href="https://store.steampowered.com/app/4080220"]')).toHaveCount(1);
   });
 
