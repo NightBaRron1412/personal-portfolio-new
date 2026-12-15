@@ -23,7 +23,7 @@ const SHORT: Record<string, string> = {
   "Siemens EDA": "SIEMENS",
 };
 
-type ChipMark = { src: string; ar: number; wide: boolean };
+type ChipMark = { src: string; ar: number; wide: boolean; named?: string };
 type Role = (typeof profile.experience)[number] & {
   start: number;
   sh: string;
@@ -283,10 +283,10 @@ const Board = memo(function Board() {
           <div className="ap-cr-face ap-cr-fw" />
           <div className="ap-cr-lid">
             <u />
-            {ROLES[k].mark?.wide ? (
-              // a wordmark is the label: etch it alone, date under it
+            {ROLES[k].mark && (ROLES[k].mark.wide || ROLES[k].mark.named !== undefined) ? (
+              // the mark already spells the company: etch it alone, date under it
               <span className="ap-cr-txt ap-cr-txt-c">
-                <Mark m={ROLES[k].mark} h={46} />
+                <Mark m={ROLES[k].mark} h={ROLES[k].mark.wide ? 46 : 70} />
                 <i>{ROLES[k].since}</i>
               </span>
             ) : (
@@ -466,22 +466,40 @@ export function CircuitRun() {
                 </span>
                 <span className="text-ember-text">{act === N - 1 ? "live" : "powered"}</span>
               </div>
-              <div className="mt-2 flex items-center gap-3">
-                {r.mark ? (
+              {r.mark?.named !== undefined ? (
+                // the mark spells the name, so it is the heading: never the logo and the word twice
+                <h3 className="ap-cr-co mt-2 flex items-center gap-3">
+                  <span className="sr-only">{r.company}</span>
                   <span
                     aria-hidden
                     className="ap-cr-ro-mk"
                     style={{
-                      width: `${Math.min(r.mark.ar * 30, 96)}px`,
+                      height: r.mark.wide ? "34px" : "64px",
+                      width: `${Math.min(r.mark.ar * (r.mark.wide ? 34 : 64), 210)}px`,
                       WebkitMaskImage: `url(${r.mark.src})`,
                       maskImage: `url(${r.mark.src})`,
                     }}
                   />
-                ) : (
-                  <Logo src={r.logo} name={r.company} className="h-9 w-9 shrink-0" />
-                )}
-                <h3 className="ap-cr-co">{r.company}</h3>
-              </div>
+                  {r.mark.named && <span aria-hidden>{r.mark.named}</span>}
+                </h3>
+              ) : (
+                <div className="mt-2 flex items-center gap-3">
+                  {r.mark ? (
+                    <span
+                      aria-hidden
+                      className="ap-cr-ro-mk"
+                      style={{
+                        width: `${Math.min(r.mark.ar * 30, 96)}px`,
+                        WebkitMaskImage: `url(${r.mark.src})`,
+                        maskImage: `url(${r.mark.src})`,
+                      }}
+                    />
+                  ) : (
+                    <Logo src={r.logo} name={r.company} className="h-9 w-9 shrink-0" />
+                  )}
+                  <h3 className="ap-cr-co">{r.company}</h3>
+                </div>
+              )}
               <p className="mt-1.5 text-[15px] text-ink">{r.role}</p>
               <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-ink-muted lg:line-clamp-none">
                 <span className="font-mono text-[12px] text-ink-faint">{r.dates}</span> ·{" "}
