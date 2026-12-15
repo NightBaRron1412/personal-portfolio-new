@@ -19,9 +19,10 @@ export type SecretFound = { id: SecretId; label: string; count: number; total: n
 
 const KEY = "as:secrets";
 const IDS = new Set<string>(SECRETS.map((s) => s.id));
+// finds from this visit, kept even when storage is blocked or full
+const memory = new Set<SecretId>();
 
-export function foundSecrets(): SecretId[] {
-  if (typeof window === "undefined") return [];
+function stored(): SecretId[] {
   try {
     const raw = JSON.parse(window.localStorage.getItem(KEY) ?? "[]");
     return Array.isArray(raw)
@@ -32,12 +33,22 @@ export function foundSecrets(): SecretId[] {
   }
 }
 
+export function foundSecrets(): SecretId[] {
+  if (typeof window === "undefined") return [];
+  const list = stored();
+  memory.forEach((id) => {
+    if (!list.includes(id)) list.push(id);
+  });
+  return list;
+}
+
 /** Record a find. Returns true the first time, false if it was already found. */
 export function findSecret(id: SecretId): boolean {
   if (typeof window === "undefined") return false;
   const found = foundSecrets();
   if (found.includes(id)) return false;
   found.push(id);
+  memory.add(id);
   try {
     window.localStorage.setItem(KEY, JSON.stringify(found));
   } catch {
@@ -51,6 +62,7 @@ export function findSecret(id: SecretId): boolean {
 }
 
 export function resetSecrets() {
+  memory.clear();
   try {
     window.localStorage.removeItem(KEY);
   } catch {
