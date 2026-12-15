@@ -8,191 +8,121 @@ import { Flip, ScrollTrigger, gsap } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 import { PillLink } from "../ds/pill-link";
 import { useMotionGSAP } from "../ds/use-motion";
-import { Reveal } from "../reveal";
-import { ProjectSpecimen } from "./specimens";
-import { ArchiveTunnel } from "./archive-tunnel";
-import { useMotionPreference } from "../../motion-provider";
+import { DEMOS, DEMO_LABEL } from "./case-demos";
 
 /**
- * Projects: three case studies in a horizontal reel that pins while you scroll
- * through it on large screens (a short glitch marks each new card), then the
- * archive, filterable by tag with Flip. Smaller screens get a sticky card stack.
+ * Projects: each case study is one pinned shot whose figure plays its claim as
+ * you scroll (OptVerse locks bit-exact, DeepParse folds logs into templates,
+ * VehiPlus warns inside its budget). Then the archive dives in from depth and
+ * lands as one grid you can filter. Reduced motion shows every figure finished.
  */
 export function ApProjects() {
   return (
-    <div className="space-y-24 sm:space-y-32">
-      <Reel />
-      <ArchiveSwitch />
+    <div className="space-y-16 sm:space-y-24">
+      <div>
+        {caseStudies.map((c, i) => (
+          <CaseShot key={c.slug} study={c} index={i} />
+        ))}
+      </div>
+      <Archive />
     </div>
   );
 }
 
-function Reel() {
-  const root = useRef<HTMLDivElement>(null);
-  const track = useRef<HTMLDivElement>(null);
-  const [current, setCurrent] = useState(0);
+function CaseShot({ study, index }: { study: CaseStudy; index: number }) {
+  const root = useRef<HTMLElement>(null);
+  const svg = useRef<SVGSVGElement>(null);
+  const state = useRef<HTMLParagraphElement>(null);
+  const draw = useRef<((p: number) => void) | null>(null);
+
+  // build the figure once; until the scroll takes over it shows the finished state
+  useLayoutEffect(() => {
+    const s = svg.current;
+    const st = state.current;
+    if (!s || !st || draw.current) return;
+    draw.current = DEMOS[study.specimen](s, st);
+    draw.current(1);
+  }, [study.specimen]);
 
   useMotionGSAP(
     ({ reduced }) => {
       const el = root.current;
-      const tr = track.current;
-      if (!el || !tr || reduced) return;
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 1024px)", () => {
-        // the sideways layout only exists while the pin runs; reduced motion and
-        // no-JS visitors keep the stacked cards
-        el.dataset.reel = "on";
-        const distance = () => tr.scrollWidth - window.innerWidth;
-        const tween = gsap.to(tr, {
-          x: () => -distance(),
-          ease: "none",
-          scrollTrigger: {
-            trigger: el,
-            start: "top top",
-            end: () => `+=${distance()}`,
-            pin: true,
-            scrub: 0.6,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              const i = Math.min(
-                caseStudies.length - 1,
-                Math.round(self.progress * (caseStudies.length - 1))
-              );
-              setCurrent((c) => (c === i ? c : i));
-            },
-          },
-        });
-        return () => {
-          tween.kill();
-          delete el.dataset.reel;
-        };
+      if (!el || reduced) return;
+      el.dataset.pin = "on";
+      const st = ScrollTrigger.create({
+        trigger: el,
+        start: "top top",
+        end: "bottom bottom",
+        invalidateOnRefresh: true,
+        onUpdate: (self) => draw.current?.(self.progress),
+        onRefresh: (self) => draw.current?.(self.progress),
       });
-      // Phones and tablets: a card stack. Each case study sticks once you have
-      // read to its bottom, and the next one slides up over it while it sinks.
-      mm.add("(max-width: 1023px)", () => {
-        const cards = Array.from(tr.querySelectorAll<HTMLElement>(":scope > article"));
-        const place = () => {
-          for (const c of cards) {
-            c.style.position = "sticky";
-            c.style.top = `${Math.min(76, window.innerHeight - c.offsetHeight - 12)}px`;
-          }
-        };
-        place();
-        const tweens = cards.slice(0, -1).map((c, i) =>
-          gsap.to(c, {
-            scale: 0.9,
-            opacity: 0.35,
-            transformOrigin: "50% 0%",
-            ease: "none",
-            scrollTrigger: {
-              trigger: cards[i + 1],
-              start: "top bottom",
-              end: () =>
-                `top ${Math.max(76, window.innerHeight - cards[i + 1].offsetHeight - 12)}px`,
-              scrub: true,
-              invalidateOnRefresh: true,
-              onRefresh: place,
-            },
-          })
-        );
-        return () => {
-          tweens.forEach((t) => t.kill());
-          for (const c of cards) {
-            c.style.position = "";
-            c.style.top = "";
-          }
-        };
-      });
-      return () => mm.revert();
+      draw.current?.(st.progress);
+      return () => {
+        st.kill();
+        delete el.dataset.pin;
+        draw.current?.(1);
+      };
     },
     { scope: root }
   );
 
-  return (
-    <div
-      ref={root}
-      className="group/reel relative data-[reel=on]:mx-[calc(50%-50vw)] data-[reel=on]:flex data-[reel=on]:h-screen data-[reel=on]:w-screen data-[reel=on]:flex-col data-[reel=on]:justify-center data-[reel=on]:overflow-hidden"
-    >
-      <div
-        ref={track}
-        className="flex flex-col gap-6 group-data-[reel=on]/reel:w-max group-data-[reel=on]/reel:flex-row group-data-[reel=on]/reel:gap-10 group-data-[reel=on]/reel:px-[max(2rem,calc(50vw-36rem))]"
-      >
-        {caseStudies.map((c, i) => (
-          <Card key={c.slug} study={c} index={i} active={current === i} />
-        ))}
-      </div>
-      <div
-        aria-hidden
-        className="mt-8 hidden items-center gap-4 px-[max(2rem,calc(50vw-36rem))] font-mono text-[12px] text-ink-faint group-data-[reel=on]/reel:flex"
-      >
-        <span className="text-ember-text">{String(current + 1).padStart(2, "0")}</span>
-        <span className="relative h-px w-40 bg-hairline">
-          <span
-            className="absolute inset-y-0 left-0 bg-ember transition-[width] duration-500 ease-spring"
-            style={{ width: `${((current + 1) / caseStudies.length) * 100}%` }}
-          />
-        </span>
-        <span>{String(caseStudies.length).padStart(2, "0")}</span>
-        <span className="ml-4">Keep scrolling</span>
-      </div>
-    </div>
-  );
-}
-
-function Card({ study, index, active }: { study: CaseStudy; index: number; active: boolean }) {
+  const [name, sub] = study.title.split(":");
   return (
     <article
-      className={cn(
-        "rounded-bezel border border-hairline bg-shell p-1.5 group-data-[reel=on]/reel:w-[min(72rem,84vw)] group-data-[reel=on]/reel:shrink-0",
-        "transition-[border-color] duration-500",
-        active && "group-data-[reel=on]/reel:border-ember-line"
-      )}
+      ref={root}
+      aria-labelledby={`case-${study.slug}`}
+      className="group/shot relative py-10 data-[pin=on]:h-[250vh] data-[pin=on]:py-0 lg:py-14"
     >
-      {/* Phones read it top-down: name first, then the figure, then the numbers.
-          Wide screens put the figure on the left and everything else on the right. */}
-      <div className="grid h-full gap-6 rounded-core bg-linear-to-b from-core to-core-deep p-4 shadow-[var(--ap-highlight)] sm:p-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-0 lg:p-8">
-        <header className="min-w-0 lg:col-start-2 lg:row-start-1">
+      <div className="grid items-center gap-6 group-data-[pin=on]/shot:sticky group-data-[pin=on]/shot:top-0 group-data-[pin=on]/shot:h-svh group-data-[pin=on]/shot:content-center lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
+        <figure className="relative overflow-hidden rounded-core border border-hairline bg-[radial-gradient(120%_90%_at_75%_10%,rgba(240,24,46,0.10)_0%,transparent_60%)] p-2 sm:p-3">
+          <p
+            ref={state}
+            aria-hidden
+            className="absolute top-3 left-4 z-10 font-mono text-[11px] text-ink-faint sm:top-4 sm:left-5 sm:text-[12px]"
+          >
+            <b className="font-semibold text-ember-text" />
+            <span />
+          </p>
+          <svg
+            ref={svg}
+            viewBox="0 0 640 440"
+            aria-hidden
+            className="block h-auto w-full pt-6 font-mono sm:pt-7"
+          />
+          <figcaption className="sr-only">{DEMO_LABEL[study.specimen]}</figcaption>
+        </figure>
+
+        <div className="min-w-0">
           <p className="font-mono text-[12px] text-ink-faint">
             <span className="text-ember-text">Case study {index + 1}</span> · {study.role}
           </p>
           <h3
-            key={active ? "on" : "off"}
-            className={cn(
-              "mt-3 font-headline text-[clamp(1.75rem,2.6vw,2.4rem)] leading-[1.05] font-bold tracking-[-0.025em] text-ink",
-              active && "group-data-[reel=on]/reel:ap-glitch-once"
-            )}
+            id={`case-${study.slug}`}
+            className="mt-2 font-headline text-[clamp(2rem,4.4vw,4rem)] leading-[1] font-bold tracking-[-0.035em] text-ink"
           >
-            {study.title.split(":")[0]}
-            <span className="mt-1 block text-[0.55em] leading-tight font-semibold tracking-[-0.01em] text-ink-muted">
-              {study.title.split(":")[1]?.trim()}
-            </span>
+            {name}
+            {sub ? <span className="sr-only">: {sub.trim()}</span> : null}
           </h3>
-        </header>
-        <ProjectSpecimen
-          kind={study.specimen}
-          className="w-full lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:min-h-[26rem]"
-        />
-        <div className="flex min-w-0 flex-col lg:col-start-2 lg:row-start-2">
-          {/* the full story lives in the case study; phones skip straight to the numbers */}
-          <p className="mt-4 hidden max-w-[52ch] font-body text-[16px] leading-relaxed text-ink-muted lg:block">
-            {study.description}
+          <p className="mt-3 max-w-[46ch] font-body text-[15px] leading-relaxed text-ink-muted sm:text-[17px] [@media(max-height:700px)]:hidden">
+            {study.line}
           </p>
 
-          <dl className="grid grid-cols-3 gap-3 border-t border-hairline pt-5 lg:mt-6">
+          <dl className="mt-5 grid grid-cols-3 gap-3 sm:mt-7">
             {study.metrics.map((m) => (
-              <div key={m.label} className="min-w-0">
+              <div key={m.label} className="min-w-0 border-t border-ember-line pt-3">
                 <dt className="sr-only">{m.label}</dt>
-                <dd className="font-headline text-[clamp(0.9rem,1.35vw,1.3rem)] leading-tight font-bold tracking-[-0.02em] [overflow-wrap:anywhere] text-ember-text">
+                <dd className="font-headline text-[clamp(1rem,1.6vw,1.6rem)] leading-tight font-bold tracking-[-0.02em] [overflow-wrap:anywhere] text-ember-text">
                   {m.value}
                 </dd>
-                <dd className="mt-1 font-body text-[13px] leading-snug text-ink-faint">
+                <dd className="mt-1 font-body text-[12px] leading-snug text-ink-faint sm:text-[13px]">
                   {m.label}
                 </dd>
               </div>
             ))}
           </dl>
 
-          <div className="mt-auto flex flex-wrap gap-3 pt-7">
+          <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
             <PillLink href={`/work/${study.slug}`} label="Read the case study" variant="primary" />
             {study.repo ? (
               <PillLink
@@ -210,11 +140,9 @@ function Card({ study, index, active }: { study: CaseStudy; index: number; activ
   );
 }
 
-/** With motion the archive is the tunnel; reduced motion (and the first paint) get the grid. */
-function ArchiveSwitch() {
-  const { hydrated, motionEnabled } = useMotionPreference();
-  return hydrated && motionEnabled ? <ArchiveTunnel /> : <Archive />;
-}
+// the cards land in this order, so the grid fills from scattered points, not row by row
+const LANDING = [5, 2, 6, 1, 4, 7, 0, 3];
+const STREAKS = 14;
 
 function Archive() {
   const grid = useRef<HTMLUListElement>(null);
@@ -297,12 +225,6 @@ function Archive() {
       ease: "spring",
       stagger: 0.025,
       onEnter: (els) => {
-        // shown again by the filter: show them whole; the refresh at the end
-        // hands any that are below the fold back to their scroll scan
-        gsap.set(
-          els.map((el) => el.querySelector("article")),
-          { clipPath: "inset(0% 0% 0% 0%)" }
-        );
         return gsap.fromTo(
           els,
           { opacity: 0, y: 26, scale: 0.96 },
@@ -311,7 +233,7 @@ function Archive() {
       },
       onComplete: () => {
         release();
-        // cards that were hidden had no size: re-measure their scan-in triggers
+        // the grid changed height: re-measure everything below it
         ScrollTrigger.refresh();
       },
     });
@@ -335,37 +257,44 @@ function Archive() {
     }
   }, [tag]);
 
-  // Each card scans in as it reaches the screen: a crimson line draws down it
-  // and the card is revealed behind the line, tied to the scroll.
+  // The dive: as the grid comes up the screen, light streaks rush out from its
+  // center and the cards fly out of the depth to their places, tied to the
+  // scroll. The article inside each card moves, so the filter's Flip (which
+  // moves the list items) never fights it.
   const root = useRef<HTMLDivElement>(null);
   const sweep = useRef<HTMLSpanElement>(null);
+  const field = useRef<HTMLDivElement>(null);
   useMotionGSAP(
     ({ reduced: r }) => {
-      if (r || !grid.current) return;
-      const items = Array.from(grid.current.querySelectorAll<HTMLElement>("[data-card]"));
-      const tls = items.map((li) => {
-        const card = li.querySelector("article");
-        const line = li.querySelector("[data-scanline]");
-        return gsap
-          .timeline({
-            defaults: { ease: "none" },
-            scrollTrigger: { trigger: li, start: "top 96%", end: "top 62%", scrub: 0.4 },
-          })
-          .fromTo(
-            card,
-            { clipPath: "inset(0% 0% 100% 0%)" },
-            { clipPath: "inset(0% 0% 0% 0%)", duration: 1 },
-            0
-          )
-          .fromTo(card?.children ?? [], { y: 18 }, { y: 0, duration: 1, stagger: 0.05 }, 0)
-          .fromTo(line, { top: "0%", autoAlpha: 1 }, { top: "100%", duration: 1 }, 0)
-          .to(line, { autoAlpha: 0, duration: 0.15 }, 0.95);
+      const ul = grid.current;
+      if (r || !ul) return;
+      const cards = Array.from(ul.querySelectorAll<HTMLElement>("[data-card] > article"));
+      const streaks = Array.from(field.current?.children ?? []);
+      const tl = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: ul, start: "top 92%", end: "top 30%", scrub: 0.5 },
       });
-      return () =>
-        tls.forEach((t) => {
-          t.scrollTrigger?.kill();
-          t.kill();
-        });
+      tl.fromTo(
+        streaks,
+        { scaleX: 0.05, xPercent: 0, autoAlpha: 0 },
+        { scaleX: 1, xPercent: 60, autoAlpha: 1, duration: 0.35, stagger: 0.012 },
+        0
+      ).to(streaks, { autoAlpha: 0, xPercent: 110, duration: 0.3, stagger: 0.012 }, 0.32);
+      cards.forEach((c, i) => {
+        tl.fromTo(
+          c,
+          // opacity, not autoAlpha: a card waiting in the depth must stay in the
+          // accessibility tree, or screen readers skip it until it lands
+          { z: -900, y: 40, rotateX: 18, opacity: 0 },
+          { z: 0, y: 0, rotateX: 0, opacity: 1, duration: 0.42, ease: "power2.out" },
+          0.08 + (LANDING[i % LANDING.length] ?? i) * 0.06
+        );
+      });
+      return () => {
+        tl.scrollTrigger?.kill();
+        tl.kill();
+        gsap.set([...cards, ...streaks], { clearProps: "all" });
+      };
     },
     { scope: root }
   );
@@ -385,7 +314,7 @@ function Archive() {
           role="group"
           aria-label="Filter projects"
           data-ready={ready ? "true" : undefined}
-          className="flex flex-wrap gap-2"
+          className="flex flex-wrap gap-1.5 sm:gap-2"
         >
           {archiveTags.map((t) => (
             <button
@@ -394,7 +323,7 @@ function Archive() {
               aria-pressed={tag === t}
               onClick={() => choose(t)}
               className={cn(
-                "min-h-11 rounded-pill border px-4 font-body text-[14px] font-semibold transition-colors duration-300",
+                "min-h-11 rounded-pill border px-3 font-body text-[13px] font-semibold sm:px-4 sm:text-[14px] transition-colors duration-300",
                 tag === t
                   ? "border-[#d81428] bg-[#d81428] text-white" // 5.2:1 for white text (ember itself is 4.3:1)
                   : "border-hairline text-ink-muted hover:border-hairline-strong hover:text-ink"
@@ -408,41 +337,52 @@ function Archive() {
 
       {/* one reveal for the whole grid: per-card reveals left cards that were
           filtered out unrevealed, so they popped in late when shown again */}
-      <Reveal className="relative mt-10">
+      <div className="relative mt-8 sm:mt-10">
+        <div
+          ref={field}
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 left-1/2 size-0"
+        >
+          {Array.from({ length: STREAKS }, (_, i) => (
+            <span
+              key={i}
+              className="invisible absolute top-0 left-0 h-px w-[46vw] origin-left bg-linear-to-r from-transparent via-ember to-transparent"
+              style={{ rotate: `${(i / STREAKS) * 360 + 7}deg` }}
+            />
+          ))}
+        </div>
         <span
           ref={sweep}
           aria-hidden
           className="pointer-events-none invisible absolute inset-x-0 z-10 h-px bg-ember shadow-[0_0_14px_rgba(240,40,60,0.9)]"
         />
-        <ul ref={grid} className="grid content-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul
+          ref={grid}
+          className="relative grid grid-cols-2 content-start gap-3 perspective-[1100px] sm:gap-4 lg:grid-cols-4"
+        >
           {archive.map((p) => (
             <li
               key={p.title}
               data-card
               data-tag={p.tag}
               data-flip-id={p.title}
-              className={cn("relative", tag !== "All" && p.tag !== tag && "hidden")}
+              className={cn("relative transform-3d", tag !== "All" && p.tag !== tag && "hidden")}
             >
-              <span
-                data-scanline
-                aria-hidden
-                className="pointer-events-none invisible absolute inset-x-0 z-10 h-px bg-ember shadow-[0_0_12px_rgba(240,40,60,0.9)]"
-              />
-              <article className="flex h-full flex-col rounded-core border border-hairline bg-core p-6 transition-colors duration-300 hover:border-hairline-strong">
+              <article className="flex h-full flex-col rounded-core border border-hairline bg-core p-4 transition-colors duration-300 hover:border-hairline-strong sm:p-5">
                 <p className="font-mono text-[12px] text-ink-faint">{p.category}</p>
-                <h4 className="mt-2 font-headline text-[21px] leading-tight font-bold tracking-[-0.015em] text-ink">
+                <h4 className="mt-2 font-headline text-[17px] leading-tight font-bold tracking-[-0.015em] text-ink sm:text-[20px]">
                   {p.title}
                 </h4>
                 <p
-                  className="mt-3 line-clamp-3 font-body text-[15px] leading-relaxed text-ink-muted"
+                  className="mt-3 hidden font-body text-[14px] leading-relaxed text-ink-muted sm:line-clamp-3"
                   title={p.description}
                 >
                   {p.description}
                 </p>
-                <p className="mt-4 font-mono text-[12px] leading-relaxed text-ink-faint">
-                  {p.tech.join(" · ")}
+                <p className="mt-3 font-mono text-[11px] leading-relaxed text-ink-faint sm:mt-4 sm:text-[12px]">
+                  {p.tech.slice(0, 3).join(" · ")}
                 </p>
-                <div className="mt-auto flex gap-5 pt-5 font-body text-[14px] font-semibold">
+                <div className="mt-auto flex gap-4 pt-4 font-body text-[14px] font-semibold sm:gap-5 sm:pt-5">
                   {p.repo ? (
                     <a
                       href={p.repo}
@@ -468,7 +408,7 @@ function Archive() {
             </li>
           ))}
         </ul>
-      </Reveal>
+      </div>
     </div>
   );
 }
