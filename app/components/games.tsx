@@ -4,8 +4,11 @@ import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from "r
 import { ArrowUpRight, Gamepad2 } from "lucide-react";
 import GAMES from "@/data/games.json";
 import META from "@/data/games.meta.json";
+import { ScrollTrigger } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 import { Reveal } from "./reveal";
+import { useMotionGSAP } from "./ds/use-motion";
+import { useMotionPreference } from "../motion-provider";
 
 type Meta = {
   appid: string | null;
@@ -206,29 +209,149 @@ function GameCard({ game, index }: { game: Game; index: number }) {
 }
 
 /**
- * "Off the Clock" — a console-style game shelf. Player-profile HUD + ranked
- * cover cards (status badges, now-playing pulse, selection glow on hover,
- * store prompt). Covers/metadata come from Steam at build time (gen-games.mjs).
+ * "Off the Clock". With motion, the shelf is a ring of covers that turns as
+ * you scroll, one game at a time to the front, its note beside it. Reduced
+ * motion (and the first paint) get the cover grid.
  */
 export function Games() {
+  const { hydrated, motionEnabled } = useMotionPreference();
   return (
     <div className="space-y-5">
-      {/* player HUD */}
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border border-border-subtle bg-surface px-4 py-3">
-        <span className="mono inline-flex items-center gap-2 text-xs font-medium text-text-primary">
-          <Gamepad2 className="h-4 w-4 text-accent" /> PLAYER · NightBaRron1412
+      <p className="flex flex-wrap gap-x-6 gap-y-1 font-mono text-[12px] text-ink-faint">
+        <span className="inline-flex items-center gap-2 text-ink">
+          <Gamepad2 className="size-4 text-ember-text" aria-hidden /> PLAYER · NightBaRron1412
         </span>
         <HudStat label="Library" value={`${GAMES.length} titles`} />
-        <HudStat label="Genre" value="story-driven AAA" />
         <HudStat label="Platforms" value={PLATFORMS.slice(0, 3).join(" · ")} />
         {nowPlaying ? <HudStat label="Now playing" value={nowPlaying.title} accent /> : null}
-      </div>
+      </p>
+      {hydrated && motionEnabled ? <GameRing /> : <Shelf />}
+    </div>
+  );
+}
 
-      {/* shelf */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-        {GAMES.map((game, index) => (
-          <GameCard key={game.slug} game={game} index={index} />
-        ))}
+function Shelf() {
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+      {GAMES.map((game, index) => (
+        <GameCard key={game.slug} game={game} index={index} />
+      ))}
+    </div>
+  );
+}
+
+function GameRing() {
+  const root = useRef<HTMLDivElement>(null);
+  const ring = useRef<HTMLUListElement>(null);
+  const [front, setFront] = useState(0);
+  const noop = useCallback(() => {}, []);
+
+  useMotionGSAP(
+    ({ reduced }) => {
+      const el = root.current;
+      const ul = ring.current;
+      if (!el || !ul || reduced) return;
+      const cards = Array.from(ul.children) as HTMLElement[];
+      let w = 200;
+      const measure = () => {
+        w = (cards[0]?.firstElementChild as HTMLElement | null)?.offsetWidth ?? 200;
+      };
+      const ss = (x: number) => x * x * (3 - 2 * x);
+      const place = (p: number) => {
+        // each cover rests at the front for a beat, then the shelf slides on
+        const raw = p * (cards.length - 1);
+        const k = Math.min(cards.length - 1, Math.floor(raw));
+        const frac = raw - k;
+        const pos = k + ss(Math.min(1, Math.max(0, (frac - 0.3) / 0.4)));
+        cards.forEach((c, i) => {
+          const rel = i - pos;
+          const d = Math.min(Math.abs(rel), 3.5);
+          const side = Math.sign(rel);
+          const x = rel * w * 0.5 + side * Math.min(1, d) * w * 0.32;
+          const rot = -Math.max(-1, Math.min(1, rel)) * 52;
+          c.style.transform = `translate3d(${x.toFixed(1)}px,0,${(-d * 150).toFixed(1)}px) rotateY(${rot.toFixed(2)}deg)`;
+          c.style.zIndex = String(100 - Math.round(d * 10));
+          c.style.opacity = String(Math.max(0, 1 - Math.max(0, d - 0.5) * 0.3).toFixed(3));
+          c.style.filter = `brightness(${(1 - Math.min(d, 2) * 0.32).toFixed(3)})`;
+        });
+        const f = Math.round(pos);
+        setFront((cur) => (cur === f ? cur : f));
+      };
+      measure();
+      const st = ScrollTrigger.create({
+        trigger: el,
+        start: "top top",
+        end: "bottom bottom",
+        invalidateOnRefresh: true,
+        onRefresh: (self) => {
+          measure();
+          place(self.progress);
+        },
+        onUpdate: (self) => place(self.progress),
+      });
+      place(st.progress);
+      return () => {
+        st.kill();
+        cards.forEach((c) => {
+          c.style.transform = "";
+          c.style.zIndex = "";
+          c.style.opacity = "";
+          c.style.filter = "";
+        });
+      };
+    },
+    { scope: root }
+  );
+
+  const game = GAMES[front];
+  const m = meta[game.slug] ?? ({} as Meta);
+  const detail = [m.year, ...(m.genres ?? [])].filter(Boolean).join(" · ");
+  return (
+    <div ref={root} className="relative h-[320vh]">
+      <div className="sticky top-0 grid h-svh content-center gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-center lg:gap-12">
+        <div className="relative h-[min(50svh,420px)] overflow-hidden perspective-[1400px] [mask-image:linear-gradient(90deg,transparent,#000_14%,#000_86%,transparent)] lg:h-[min(62svh,520px)]">
+          <ul ref={ring} aria-label="Games" className="absolute inset-0 transform-3d">
+            {GAMES.map((g, i) => {
+              const gm = meta[g.slug] ?? ({} as Meta);
+              return (
+                <li
+                  key={g.slug}
+                  className="pointer-events-none absolute inset-0 flex justify-center will-change-transform"
+                >
+                  <a
+                    href={gm.url ?? undefined}
+                    target={gm.url ? "_blank" : undefined}
+                    rel="noopener noreferrer"
+                    aria-current={i === front ? "true" : undefined}
+                    className={cn(
+                      "pointer-events-auto relative block aspect-2/3 h-full overflow-hidden rounded-xl border border-hairline bg-core transition-[border-color,box-shadow] duration-300",
+                      i === front && "border-ember-line shadow-[0_0_40px_rgba(240,24,46,0.25)]"
+                    )}
+                  >
+                    <Cover m={gm} title={g.title} onReady={noop} />
+                    <span className="sr-only">{g.title}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <div aria-live="polite" className="min-w-0 px-1">
+          <p className="font-mono text-[12px] text-ink-faint">
+            <span className="text-ember-text">{String(front + 1).padStart(2, "0")}</span> /{" "}
+            {String(GAMES.length).padStart(2, "0")}
+            {game.status ? <span> · {game.status}</span> : null}
+          </p>
+          <h3 className="mt-2 font-headline text-[clamp(1.6rem,3.4vw,3rem)] leading-[1.02] font-bold tracking-[-0.03em] text-ink">
+            {game.title}
+          </h3>
+          {detail ? <p className="mt-2 font-mono text-[12px] text-ember-text">{detail}</p> : null}
+          <p className="mt-3 max-w-[44ch] font-body text-[15px] leading-relaxed text-ink-muted sm:text-[17px]">
+            {game.note}
+          </p>
+          <p className="mt-3 font-mono text-[11px] text-ink-faint">{game.platforms.join(" · ")}</p>
+        </div>
       </div>
     </div>
   );

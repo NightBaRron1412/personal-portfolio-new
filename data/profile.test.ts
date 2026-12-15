@@ -40,6 +40,9 @@ describe("profile data integrity", () => {
       expect(t.quote.length).toBeGreaterThan(20);
       expect(t.name).toBeTruthy();
       expect(t.avatar).toMatch(/^\/images\//);
+      // the pull quote is the reference's own words, never a paraphrase
+      expect(t.quote.toLowerCase()).toContain(t.pull.toLowerCase().replace(/\.$/, ""));
+      expect(["Reviewed-by", "Tested-by", "Acked-by"]).toContain(t.trailer);
     }
   });
 

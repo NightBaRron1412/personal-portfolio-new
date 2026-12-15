@@ -2648,3 +2648,44 @@ html[data-force-motion="false"] .ap-route-in {
 html[data-force-motion="false"] .ap-bt-caret {
   animation: none;
 }
+
+/* ── References: patch trailers (aperture/trailers.tsx) ──────────────── */
+.ap-tr-tag {
+  color: var(--ap-ember-text);
+}
+.ap-tr-row {
+  transition: opacity 0.4s ease;
+}
+.ap-tr-face {
+  transition:
+    filter 0.4s ease,
+    box-shadow 0.4s ease;
+}
+.ap-tr[data-armed] .ap-tr-row:not([data-on]) {
+  opacity: 0.12;
+}
+.ap-tr[data-armed] .ap-tr-row[data-cur] .ap-tr-face {
+  filter: none;
+  box-shadow: 0 0 0 2px var(--ap-ember);
+}
+.ap-tr[data-armed] .ap-tr-row[data-cur] .ap-tr-pull {
+  text-shadow: 0 0 28px rgba(240, 24, 46, 0.35);
+}
+.ap-tr-applied {
+  color: var(--ap-ember-text);
+  transition: opacity 0.4s ease;
+}
+.ap-tr[data-armed]:not([data-done]) .ap-tr-applied {
+  opacity: 0;
+}
+
+/* ── Live Signals: amir-smi (aperture/signal-monitor.tsx) ────────────── */
+.ap-smi-read {
+  transition:
+    opacity 0.45s ease,
+    transform 0.45s ease;
+}
+.ap-smi[data-armed]:not([data-done]) .ap-smi-read {
+  opacity: 0;
+  transform: translateY(6px);
+}
