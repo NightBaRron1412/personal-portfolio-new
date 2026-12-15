@@ -1,7 +1,7 @@
 "use client";
 
-import { SignalMonitor } from "./aperture/signal-monitor";
+import { CommitSkyline } from "./aperture/commit-skyline";
 
 export function Signals() {
-  return <SignalMonitor />;
+  return <CommitSkyline />;
 }

@@ -42,5 +42,28 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     };
   }, [hydrated, motionEnabled]);
 
+  // Pinned stages grow once their motion starts (data-pin="on" makes them
+  // tall), and late data (GitHub, fonts) moves the page too. Every trigger
+  // below such a change would keep stale start and end points, so remeasure
+  // all of them once the page height settles.
+  useEffect(() => {
+    let last = document.documentElement.scrollHeight;
+    let timer = 0;
+    const ro = new ResizeObserver(() => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const h = document.documentElement.scrollHeight;
+        if (Math.abs(h - last) < 2) return;
+        ScrollTrigger.refresh();
+        last = document.documentElement.scrollHeight;
+      }, 180);
+    });
+    ro.observe(document.body);
+    return () => {
+      window.clearTimeout(timer);
+      ro.disconnect();
+    };
+  }, []);
+
   return <LenisContext.Provider value={lenis}>{children}</LenisContext.Provider>;
 }
