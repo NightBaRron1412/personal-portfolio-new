@@ -98,7 +98,8 @@ export function Datasheet() {
 
       // gauges count up as each sheet lands, so a reader never catches a low GPA mid-count
       const fill1 = (p: number) => Math.max(ss(0.45, 1, pre), ss(0, 0.08, p));
-      const fill2 = (p: number) => ss(0.48, 0.58, p);
+      // done by the time the second sheet has landed (in2 ends at 0.5): never a low mid-count on screen
+      const fill2 = (p: number) => ss(0.4, 0.49, p);
 
       const run = (p: number) => {
         lastP = p;
@@ -126,9 +127,10 @@ export function Datasheet() {
           const second = p >= 0.45;
           const g = second ? fill2(p) : fill1(p);
           const d = SHEETS[second ? 1 : 0];
-          if (d) ghost.textContent = (g * d.value).toFixed(2);
+          // the numeral is always the final grade; it burns in with the gauge instead of counting
+          if (d) ghost.textContent = d.value.toFixed(2);
           ghost.style.opacity = String(
-            0.9 * (second ? in2 : in1) * (1 - ss(0.72, 0.78, p)) * (second ? 1 : 1 - back)
+            0.9 * g * (second ? in2 : in1) * (1 - ss(0.72, 0.78, p)) * (second ? 1 : 1 - back)
           );
           ghost.style.transform = `translate(-50%,-50%) translateY(${(0.5 - p) * 120}px)`;
         }
