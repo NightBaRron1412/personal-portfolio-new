@@ -71,6 +71,15 @@ test.describe("Portfolio", () => {
     }
   });
 
+  test("About backtrace prints the career, today first", async ({ page }) => {
+    const trace = page.getByRole("list", { name: "Career, newest first" });
+    await trace.scrollIntoViewIfNeeded();
+    const frames = trace.getByRole("listitem");
+    await expect(frames).toHaveCount(7);
+    await expect(frames.first()).toContainText("rocm::amdgpu_driver() at AMD");
+    await expect(frames.last()).toContainText("main() at Mansoura");
+  });
+
   test("featured and additional projects are listed", async ({ page }) => {
     await expect(page.getByRole("heading", { name: /DeepParse/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: /VehiPlus/ })).toBeVisible();
