@@ -2442,6 +2442,8 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
   .ap-ds-ghost {
     z-index: 1;
     top: 50%;
+    /* sized to sit inside the sheet (four glyphs, about 2.2em), not across its edge */
+    font-size: clamp(220px, 23vw, 380px);
     mix-blend-mode: screen;
     -webkit-text-stroke: 2px rgba(255, 64, 84, 0.5);
     filter: drop-shadow(0 0 10px rgba(240, 40, 60, 0.55)) drop-shadow(0 0 32px rgba(240, 40, 60, 0.25));
