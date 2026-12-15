@@ -53,4 +53,22 @@ describe("secrets", () => {
     const { foundSecrets } = await import("./secrets");
     expect(foundSecrets()).toEqual(["bench"]);
   });
+
+  it("keeps finds for the visit when storage throws", async () => {
+    const fail = () => {
+      throw new Error("blocked");
+    };
+    Object.assign(window.localStorage, { getItem: fail, setItem: fail, removeItem: fail });
+    const { findSecret, foundSecrets, resetSecrets, SECRETS } = await import("./secrets");
+    const counts: number[] = [];
+    let done = 0;
+    window.addEventListener("secret:found", (e) => counts.push((e as CustomEvent).detail.count));
+    window.addEventListener("secrets:complete", () => done++);
+    SECRETS.forEach((s) => findSecret(s.id));
+    expect(counts).toEqual(SECRETS.map((_, i) => i + 1));
+    expect(done).toBe(1);
+    expect(findSecret("bench")).toBe(false);
+    resetSecrets();
+    expect(foundSecrets()).toEqual([]);
+  });
 });
