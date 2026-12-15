@@ -54,7 +54,7 @@ export default function NotFound() {
           <div className="gradient-rule mx-auto mt-5 h-px w-24 opacity-60" />
 
           <p className="mx-auto mt-5 max-w-sm leading-relaxed text-text-secondary">
-            This route isn&apos;t on the map — it moved, or it never existed.
+            This route isn&apos;t on the map. It moved, or it never existed.
           </p>
 
           {/* telemetry readout */}

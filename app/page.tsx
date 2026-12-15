@@ -17,7 +17,8 @@ import { ApProjects } from "./components/aperture/projects";
 import { ExperienceSwitch } from "./components/aperture/experience-switch";
 import { EducationSwitch } from "./components/aperture/education-switch";
 import { Games } from "./components/games";
-import { LazyContact, LazySignals, LazyTestimonials } from "./components/lazy-sections";
+import { LazyContact, LazySignals } from "./components/lazy-sections";
+import { Trailers } from "./components/aperture/trailers";
 import { Footer } from "./components/footer";
 import { SpotifyWidget } from "./components/spotify-widget";
 import { Terminal } from "./components/aperture/terminal";
@@ -52,7 +53,12 @@ export default function HomePage() {
             <ApCapabilities />
           </Section>
 
-          <Section id="work" index={sectionIndex("work")} title="Projects" meta="case studies + archive">
+          <Section
+            id="work"
+            index={sectionIndex("work")}
+            title="Projects"
+            meta="case studies + archive"
+          >
             <ApProjects />
           </Section>
 
@@ -91,9 +97,9 @@ export default function HomePage() {
             index={sectionIndex("testimonials")}
             title="References"
             meta="people"
-            lead="What the people I've built and shipped with have to say."
+            lead="Signed off by the people I've built and shipped with."
           >
-            <LazyTestimonials />
+            <Trailers />
           </Section>
 
           <Section
@@ -111,7 +117,7 @@ export default function HomePage() {
             index={sectionIndex("contact")}
             title="Contact"
             meta="say hi"
-            lead="A hard problem, a role, or just comparing notes? Let's talk."
+            lead="A role, a collaboration, or just comparing notes."
           >
             <LazyContact />
           </Section>

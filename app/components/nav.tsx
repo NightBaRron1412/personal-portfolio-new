@@ -89,7 +89,7 @@ export function Nav() {
         <button
           onClick={() => go("home")}
           className="group flex items-center gap-2.5 text-left"
-          aria-label="amir.shetaia — back to top"
+          aria-label="amir.shetaia, back to top"
         >
           <BrandMark className="h-[26px] w-[26px] transition-transform duration-700 ease-spring group-hover:-rotate-[6deg]" />
           <span className="mono hidden text-xs font-medium tracking-tight text-text-primary min-[360px]:inline sm:text-sm">

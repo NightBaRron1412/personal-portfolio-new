@@ -72,7 +72,7 @@ export function StructuredData() {
         "@type": "ProfilePage",
         "@id": `${siteUrl}/#profile`,
         url: siteUrl,
-        name: "Amir Shetaia — Senior Software Engineer @ AMD",
+        name: "Amir Shetaia · Senior Software Engineer @ AMD",
         isPartOf: { "@id": siteId },
         about: { "@id": personId },
         mainEntity: { "@id": personId },

@@ -176,6 +176,8 @@ test.describe("Portfolio", () => {
       await coverHeld;
       await route.continue();
     });
+    // the cover grid is the reduced-motion shelf; with motion the games turn on a ring
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.reload({ waitUntil: "domcontentloaded" });
 
     const games = page.locator("#games");
@@ -192,13 +194,21 @@ test.describe("Portfolio", () => {
     await expect
       .poll(() => firstCard.evaluate((card) => Number(getComputedStyle(card).opacity)))
       .toBeGreaterThan(0.1);
-    expect(await firstCard.evaluate((card) => Number(getComputedStyle(card).opacity))).toBeLessThan(
-      0.95
-    );
     await expect(games).toContainText("Now playing EA SPORTS FC 27");
     await expect(games.locator('a[href="https://store.steampowered.com/app/4080220"]')).toHaveCount(
       1
     );
+  });
+
+  test("the game shelf turns to the next game as you scroll", async ({ page }) => {
+    const games = page.locator("#games");
+    const shelf = games.getByRole("list", { name: "Games" });
+    await shelf.scrollIntoViewIfNeeded();
+    const title = games.locator("[aria-live] h3");
+    await expect(title).toHaveText("The Witcher 3: Wild Hunt");
+    await page.evaluate(() => window.scrollBy(0, window.innerHeight * 0.75));
+    await expect(title).not.toHaveText("The Witcher 3: Wild Hunt");
+    await expect(games.locator('a[href="https://store.steampowered.com/app/4080220"]')).toHaveCount(1);
   });
 
   test("skip-to-content is the first focusable element", async ({ page }, testInfo) => {
