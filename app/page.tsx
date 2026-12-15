@@ -18,7 +18,7 @@ import { ExperienceSwitch } from "./components/aperture/experience-switch";
 import { EducationSwitch } from "./components/aperture/education-switch";
 import { Games } from "./components/games";
 import { LazyContact, LazySignals } from "./components/lazy-sections";
-import { Trailers } from "./components/aperture/trailers";
+import { CrowQuotes } from "./components/aperture/crow-quotes";
 import { Footer } from "./components/footer";
 import { SpotifyWidget } from "./components/spotify-widget";
 import { Terminal } from "./components/aperture/terminal";
@@ -97,9 +97,9 @@ export default function HomePage() {
             index={sectionIndex("testimonials")}
             title="References"
             meta="people"
-            lead="Signed off by the people I've built and shipped with."
+            lead="In the words of the people I've built and shipped with."
           >
-            <Trailers />
+            <CrowQuotes />
           </Section>
 
           <Section

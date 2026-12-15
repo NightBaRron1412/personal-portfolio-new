@@ -209,9 +209,9 @@ function GameCard({ game, index }: { game: Game; index: number }) {
 }
 
 /**
- * "Off the Clock". With motion, the shelf is a ring of covers that turns as
- * you scroll, one game at a time to the front, its note beside it. Reduced
- * motion (and the first paint) get the cover grid.
+ * "Off the Clock". With motion, a short fall down the Sharingan vortex, one
+ * game at a time in front, its note below. Reduced motion (and the first
+ * paint) get the cover grid.
  */
 export function Games() {
   const { hydrated, motionEnabled } = useMotionPreference();
@@ -225,7 +225,7 @@ export function Games() {
         <HudStat label="Platforms" value={PLATFORMS.slice(0, 3).join(" · ")} />
         {nowPlaying ? <HudStat label="Now playing" value={nowPlaying.title} accent /> : null}
       </p>
-      {hydrated && motionEnabled ? <GameRing /> : <Shelf />}
+      {hydrated && motionEnabled ? <GameVortex /> : <Shelf />}
     </div>
   );
 }
@@ -240,9 +240,49 @@ function Shelf() {
   );
 }
 
-function GameRing() {
+/** Three tomoe on a ring, each a head with a tail sweeping back along the ring. */
+function tomoe(
+  x: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  r: number,
+  s: number,
+  a: number
+) {
+  for (let k = 0; k < 3; k++) {
+    const t = a + (k * Math.PI * 2) / 3;
+    const hx = cx + Math.cos(t) * r;
+    const hy = cy + Math.sin(t) * r;
+    x.beginPath();
+    x.arc(hx, hy, s, 0, Math.PI * 2);
+    x.fill();
+    x.beginPath();
+    x.moveTo(hx + Math.cos(t + Math.PI / 2) * s, hy + Math.sin(t + Math.PI / 2) * s);
+    x.quadraticCurveTo(
+      cx + Math.cos(t - 0.35) * r * 1.28,
+      cy + Math.sin(t - 0.35) * r * 1.28,
+      cx + Math.cos(t - 0.95) * r * 1.05,
+      cy + Math.sin(t - 0.95) * r * 1.05
+    );
+    x.quadraticCurveTo(
+      cx + Math.cos(t - 0.4) * r * 1.02,
+      cy + Math.sin(t - 0.4) * r * 1.02,
+      hx + Math.cos(t - Math.PI / 2) * s,
+      hy + Math.sin(t - Math.PI / 2) * s
+    );
+    x.fill();
+  }
+}
+
+/**
+ * The Sharingan vortex: a short, fast fall down a spiral of covers into a
+ * turning three-tomoe iris. Covers stay drained red until they reach you, then
+ * show in full colour; the one in front is the one described.
+ */
+function GameVortex() {
   const root = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLUListElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
   const [front, setFront] = useState(0);
   const noop = useCallback(() => {}, []);
 
@@ -250,54 +290,101 @@ function GameRing() {
     ({ reduced }) => {
       const el = root.current;
       const ul = ring.current;
-      if (!el || !ul || reduced) return;
+      const cv = canvas.current;
+      if (!el || !ul || !cv || reduced) return;
+      el.dataset.pin = "on";
       const cards = Array.from(ul.children) as HTMLElement[];
-      let w = 200;
-      const measure = () => {
-        w = (cards[0]?.firstElementChild as HTMLElement | null)?.offsetWidth ?? 200;
+      const n = cards.length;
+      const ctx = cv.getContext("2d");
+      const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+      const eye = (p: number) => {
+        if (!ctx) return;
+        const r = cv.getBoundingClientRect();
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const W = r.width;
+        const H = r.height;
+        if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+          cv.width = Math.round(W * dpr);
+          cv.height = Math.round(H * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        const cx = W / 2;
+        const cy = H / 2;
+        const M = Math.hypot(W, H) / 2;
+        // rings rushing outward: the fall
+        for (let k = 0; k < 14; k++) {
+          const f = (k / 14 + p * 3) % 1;
+          ctx.strokeStyle = `rgba(240,24,46,${0.04 + 0.2 * f})`;
+          ctx.lineWidth = 1 + f * 2.5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, Math.pow(f, 2.2) * M, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        // the iris at the vanishing point, three tomoe turning around the cover in front
+        const R = Math.min(W, H) * 0.42;
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.5);
+        g.addColorStop(0, "rgba(190,10,30,0.85)");
+        g.addColorStop(0.6, "rgba(110,0,16,0.55)");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(0,0,0,0.85)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 0.62, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "#050203";
+        tomoe(ctx, cx, cy, R * 0.62, R * 0.07, p * Math.PI * 6);
       };
-      const ss = (x: number) => x * x * (3 - 2 * x);
+
       const place = (p: number) => {
-        // each cover rests at the front for a beat, then the shelf slides on
-        const raw = p * (cards.length - 1);
-        const k = Math.min(cards.length - 1, Math.floor(raw));
-        const frac = raw - k;
-        const pos = k + ss(Math.min(1, Math.max(0, (frac - 0.3) / 0.4)));
+        // hold the first and last cover square in front at either end
+        const pos = clamp((p - 0.05) / 0.9) * (n - 1);
+        const RR = Math.min(window.innerWidth * 0.3, 360);
         cards.forEach((c, i) => {
-          const rel = i - pos;
-          const d = Math.min(Math.abs(rel), 3.5);
-          const side = Math.sign(rel);
-          const x = rel * w * 0.5 + side * Math.min(1, d) * w * 0.32;
-          const rot = -Math.max(-1, Math.min(1, rel)) * 52;
-          c.style.transform = `translate3d(${x.toFixed(1)}px,0,${(-d * 150).toFixed(1)}px) rotateY(${rot.toFixed(2)}deg)`;
-          c.style.zIndex = String(100 - Math.round(d * 10));
-          c.style.opacity = String(Math.max(0, 1 - Math.max(0, d - 0.5) * 0.3).toFixed(3));
-          c.style.filter = `brightness(${(1 - Math.min(d, 2) * 0.32).toFixed(3)})`;
+          const d = i - pos;
+          const a = i * 1.05 + p * 3.2;
+          const r = RR * clamp(Math.abs(d) * 0.9, 0.2, 1);
+          c.style.transform = `translate3d(${(Math.cos(a) * r).toFixed(1)}px,${(Math.sin(a) * r * 0.55).toFixed(1)}px,${(-d * 620).toFixed(1)}px) rotateY(${(-Math.cos(a) * 16).toFixed(2)}deg) rotateZ(${(Math.sin(a) * 10).toFixed(2)}deg)`;
+          c.style.opacity = String(
+            d < -0.7
+              ? 0
+              : clamp(1.3 - Math.abs(d) * 0.28) * (d < -0.25 ? clamp((d + 0.7) / 0.45) : 1)
+          );
+          c.style.zIndex = String(100 - Math.round(Math.abs(d) * 10));
+          const red = clamp(Math.abs(d) * 1.6);
+          c.style.filter =
+            red > 0.02
+              ? `grayscale(${red.toFixed(2)}) sepia(${red.toFixed(2)}) hue-rotate(${(-50 * red).toFixed(1)}deg) saturate(${(1 + 2.5 * red).toFixed(2)}) brightness(${(1 - 0.45 * red).toFixed(2)})`
+              : "";
         });
-        const f = Math.round(pos);
+        const f = Math.round(clamp(pos, 0, n - 1));
         setFront((cur) => (cur === f ? cur : f));
+        eye(p);
       };
-      measure();
       const st = ScrollTrigger.create({
         trigger: el,
         start: "top top",
         end: "bottom bottom",
         invalidateOnRefresh: true,
-        onRefresh: (self) => {
-          measure();
-          place(self.progress);
-        },
+        onRefresh: (self) => place(self.progress),
         onUpdate: (self) => place(self.progress),
       });
       place(st.progress);
       return () => {
         st.kill();
+        delete el.dataset.pin;
         cards.forEach((c) => {
           c.style.transform = "";
           c.style.zIndex = "";
           c.style.opacity = "";
           c.style.filter = "";
         });
+        ctx?.clearRect(0, 0, cv.width, cv.height);
       };
     },
     { scope: root }
@@ -307,26 +394,29 @@ function GameRing() {
   const m = meta[game.slug] ?? ({} as Meta);
   const detail = [m.year, ...(m.genres ?? [])].filter(Boolean).join(" · ");
   return (
-    <div ref={root} className="relative h-[320vh]">
-      <div className="sticky top-0 grid h-svh content-center gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-center lg:gap-12">
-        <div className="relative h-[min(50svh,420px)] overflow-hidden perspective-[1400px] [mask-image:linear-gradient(90deg,transparent,#000_14%,#000_86%,transparent)] lg:h-[min(62svh,520px)]">
+    <div ref={root} className="relative h-[230vh]">
+      <div className="sticky top-0 h-svh">
+        {/* full-bleed: the iris and its rings must not stop at the content column */}
+        <canvas
+          ref={canvas}
+          aria-hidden
+          className="absolute inset-y-0 left-1/2 block h-full w-screen -translate-x-1/2"
+        />
+        <div className="absolute inset-0 perspective-[900px]">
           <ul ref={ring} aria-label="Games" className="absolute inset-0 transform-3d">
             {GAMES.map((g, i) => {
               const gm = meta[g.slug] ?? ({} as Meta);
               return (
                 <li
                   key={g.slug}
-                  className="pointer-events-none absolute inset-0 flex justify-center will-change-transform"
+                  className="pointer-events-none absolute top-1/2 left-1/2 -mt-[calc(min(260px,44vw)*0.75)] -ml-[calc(min(260px,44vw)*0.5)] w-[min(260px,44vw)] will-change-transform"
                 >
                   <a
                     href={gm.url ?? undefined}
                     target={gm.url ? "_blank" : undefined}
                     rel="noopener noreferrer"
                     aria-current={i === front ? "true" : undefined}
-                    className={cn(
-                      "pointer-events-auto relative block aspect-2/3 h-full overflow-hidden rounded-xl border border-hairline bg-core transition-[border-color,box-shadow] duration-300",
-                      i === front && "border-ember-line shadow-[0_0_40px_rgba(240,24,46,0.25)]"
-                    )}
+                    className="pointer-events-auto relative block aspect-2/3 overflow-hidden rounded-xl bg-core shadow-[0_30px_80px_rgba(0,0,0,0.6)]"
                   >
                     <Cover m={gm} title={g.title} onReady={noop} />
                     <span className="sr-only">{g.title}</span>
@@ -337,20 +427,22 @@ function GameRing() {
           </ul>
         </div>
 
-        <div aria-live="polite" className="min-w-0 px-1">
+        <div
+          aria-live="polite"
+          className="absolute bottom-10 left-0 z-[200] max-w-[min(520px,88vw)]"
+        >
           <p className="font-mono text-[12px] text-ink-faint">
             <span className="text-ember-text">{String(front + 1).padStart(2, "0")}</span> /{" "}
             {String(GAMES.length).padStart(2, "0")}
             {game.status ? <span> · {game.status}</span> : null}
+            {detail ? <span> · {detail}</span> : null}
           </p>
-          <h3 className="mt-2 font-headline text-[clamp(1.6rem,3.4vw,3rem)] leading-[1.02] font-bold tracking-[-0.03em] text-ink">
+          <h3 className="mt-2 font-headline text-[clamp(1.6rem,3.6vw,3.2rem)] leading-[1.02] font-bold tracking-[-0.03em] text-ink">
             {game.title}
           </h3>
-          {detail ? <p className="mt-2 font-mono text-[12px] text-ember-text">{detail}</p> : null}
-          <p className="mt-3 max-w-[44ch] font-body text-[15px] leading-relaxed text-ink-muted sm:text-[17px]">
+          <p className="mt-2 max-w-[44ch] font-body text-[15px] leading-relaxed text-ink-muted sm:text-[16px]">
             {game.note}
           </p>
-          <p className="mt-3 font-mono text-[11px] text-ink-faint">{game.platforms.join(" · ")}</p>
         </div>
       </div>
     </div>
