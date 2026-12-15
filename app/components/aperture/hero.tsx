@@ -36,6 +36,13 @@ export function ApertureHero() {
   const [eye, setEye] = useState(0);
   const [ready, setReady] = useState(false);
 
+  // Every secret found: the eye turns to the Rinnegan, the one eye the line skips.
+  useEffect(() => {
+    const unlock = () => engine.current?.jumpToEye(12, true);
+    window.addEventListener("secrets:complete", unlock);
+    return () => window.removeEventListener("secrets:complete", unlock);
+  }, []);
+
   // Awakening: step the held eye up the Sharingan line, unless the visitor takes over.
   useEffect(() => {
     if (!ready || reduced) return;
@@ -300,8 +307,10 @@ export function ApertureHero() {
           className="absolute right-5 bottom-10 z-10 hidden flex-col items-end gap-3 font-mono text-[11px] tracking-[0.14em] text-ink-faint uppercase sm:right-8 sm:bottom-14 md:flex lg:bottom-16"
         >
           <span className="text-ember-text" data-testid="hero-eye">
-            {String(SHARINGAN_LINE.indexOf(eye) + 1).padStart(2, "0")} /{" "}
-            {String(SHARINGAN_LINE.length).padStart(2, "0")} · {EYE_NAMES[eye]}
+            {SHARINGAN_LINE.includes(eye)
+              ? String(SHARINGAN_LINE.indexOf(eye) + 1).padStart(2, "0")
+              : "??"}{" "}
+            / {String(SHARINGAN_LINE.length).padStart(2, "0")} · {EYE_NAMES[eye]}
           </span>
           <span>Click the eye to evolve</span>
           <button

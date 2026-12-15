@@ -7,16 +7,28 @@ import { useMotionGSAP } from "../ds/use-motion";
 import { BloodMoon } from "./blood-moon";
 import { SkyCrows } from "./crows";
 
+/** The moon's center on screen: where the hero's dive left it, else where the dive aims (48% down). */
+const moonY = () => {
+  const v = Number.parseFloat(
+    getComputedStyle(document.documentElement).getPropertyValue("--ap-moon-y")
+  );
+  return Number.isFinite(v) && v > 0 ? v : window.innerHeight * 0.48;
+};
+
 /**
  * Where the dive lands. The hero flies through the pupil, where the blood moon
- * forms out of glyphs; it resolves here into the real moon behind one
- * statement, with embers drifting up past it and crows crossing it. The statement develops word by word with the scroll, so it
- * reads at the reader's pace and cannot be skipped.
+ * forms out of glyphs; it resolves here into the real moon behind one quote,
+ * with embers drifting up past it and crows crossing it. The quote develops
+ * word by word with the scroll, so it reads at the reader's pace and cannot be
+ * skipped, and it is fully developed by the time it reaches the middle of the
+ * moon. Then the moon sails up and shrinks into the far moon of the sky behind
+ * the rest of the page, so only one moon is ever on screen.
  */
 export function Arrival() {
   const root = useRef<HTMLElement>(null);
   const moon = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLParagraphElement>(null);
+  const cite = useRef<HTMLElement>(null);
   const sub = useRef<HTMLParagraphElement>(null);
   const sign = useRef<HTMLParagraphElement>(null);
   const embers = useRef<HTMLCanvasElement>(null);
@@ -24,66 +36,23 @@ export function Arrival() {
 
   useMotionGSAP(
     ({ reduced }) => {
-      if (reduced || !root.current) return;
+      if (reduced || !root.current || !line.current) return;
+      const docEl = document.documentElement;
       const words = [line.current, sub.current]
         .filter((el): el is HTMLParagraphElement => Boolean(el))
         .map((el) => SplitText.create(el, { type: "words", wordsClass: "inline-block" }));
+      // the quote develops as it rises, and is whole once its middle reaches the
+      // middle of the moon (a little before, so the scrub's catch-up never lags past it)
       const tl = gsap.timeline({
         defaults: { ease: "none" },
-        // the statement is fully written by the time it reaches the middle of the moon
         scrollTrigger: {
-          trigger: root.current,
-          start: "top 85%",
-          endTrigger: line.current,
-          end: "center 52%",
-          scrub: 0.6,
+          trigger: line.current,
+          start: "top 96%",
+          end: () => `center ${Math.round(moonY() + window.innerHeight * 0.06)}px`,
+          scrub: 0.3,
+          invalidateOnRefresh: true,
         },
       });
-      // the moon arrives from the hero's dive (fixed, placed by the hero). As the
-      // statement takes over it recedes into the shared sky: it flies to exactly
-      // where the sky's far moon sits, shrinks to its size, dims to its opacity,
-      // then hands over to it, so there is only ever one moon on screen.
-      const docEl = document.documentElement;
-      const far = () => {
-        const vmin = Math.min(window.innerWidth, window.innerHeight) / 100;
-        const box = moon.current?.parentElement?.getBoundingClientRect();
-        const d = 46 * vmin;
-        const cx = window.innerWidth + 16 * vmin - d / 2;
-        const cy = -14 * vmin + d / 2;
-        if (!box || !box.width) return { x: 0, y: 0, s: 0.4 };
-        return {
-          x: cx - (box.left + box.width / 2),
-          y: cy - (box.top + box.height / 2),
-          s: d / box.width,
-        };
-      };
-      docEl.style.setProperty("--ap-wm", "0");
-      const drift = gsap.fromTo(
-        moon.current,
-        { x: 0, y: 0, scale: 1, autoAlpha: 1 },
-        {
-          x: () => far().x,
-          y: () => far().y,
-          scale: () => far().s,
-          autoAlpha: 0.2,
-          ease: "power1.inOut",
-          scrollTrigger: {
-            trigger: root.current,
-            start: "top 10%",
-            end: "bottom top",
-            scrub: 0.4,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              const done = self.progress > 0.995;
-              docEl.style.setProperty("--ap-wm", done ? "1" : "0");
-              // hide the fixed wrapper, not the moon itself: the scrubbed tween keeps
-              // writing the moon's own visibility through autoAlpha after this runs
-              const wrap = moon.current?.parentElement;
-              if (wrap) wrap.style.visibility = done ? "hidden" : "";
-            },
-          },
-        }
-      );
       tl.fromTo(
         words[0]?.words ?? [],
         { autoAlpha: 0.08, yPercent: 40, filter: "blur(8px)" },
@@ -91,37 +60,96 @@ export function Arrival() {
           autoAlpha: 1,
           yPercent: 0,
           filter: "blur(0px)",
-          duration: 0.3,
-          stagger: 0.06,
+          duration: 0.2,
+          stagger: 0.03,
           ease: "power2.out",
         },
-        0.12
+        0
       )
+        .fromTo(cite.current, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.08 }, 0.42)
         .fromTo(
           words[1]?.words ?? [],
           { autoAlpha: 0.08, filter: "blur(6px)" },
-          { autoAlpha: 1, filter: "blur(0px)", duration: 0.2, stagger: 0.025 },
-          0.42
+          { autoAlpha: 1, filter: "blur(0px)", duration: 0.12, stagger: 0.012 },
+          0.48
         )
+        .fromTo(sign.current, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.08 }, 0.72)
+        // a beat of stillness: everything is whole a little before the end
+        .set({}, {}, 1);
+
+      // the morph: once the quote is whole, the moon sails up into the far moon
+      // of the sky layer (GenjutsuWorld) and hands over to it, so there is only
+      // ever one moon. The sky's moon stays hidden (--ap-world-moon) until then.
+      const far = () => document.querySelector<HTMLElement>(".ap-world-moon");
+      const box = () => moon.current?.parentElement?.getBoundingClientRect();
+      const to = () => {
+        const a = box();
+        const b = far()?.getBoundingClientRect();
+        if (!a || !b || !a.width) return { x: 0, y: 0, s: 1 };
+        return {
+          x: b.left + b.width / 2 - (a.left + a.width / 2),
+          y: b.top + b.height / 2 - (a.top + a.height / 2),
+          s: b.width / a.width,
+        };
+      };
+      const hand = { w: 0 };
+      const setFar = () => docEl.style.setProperty("--ap-world-moon", hand.w.toFixed(3));
+      setFar();
+      const morph = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: line.current,
+          start: () => `center ${Math.round(moonY() + window.innerHeight * 0.06)}px`,
+          endTrigger: root.current,
+          end: "bottom 35%",
+          scrub: 0.5,
+          invalidateOnRefresh: true,
+        },
+      });
+      morph
         .fromTo(
-          sign.current,
-          { autoAlpha: 0, y: 14 },
-          { autoAlpha: 1, y: 0, duration: 0.15 },
-          0.75
-        );
+          moon.current,
+          { x: 0, y: 0, scale: 1 },
+          {
+            x: () => to().x,
+            y: () => to().y,
+            scale: () => to().s,
+            duration: 0.86,
+            ease: "power2.inOut",
+          },
+          0
+        )
+        // dim to the far moon's own brightness on the way, then cross-fade into it
+        .fromTo(moon.current, { autoAlpha: 1 }, { autoAlpha: 0.2, duration: 0.86 }, 0)
+        .to(moon.current, { autoAlpha: 0, duration: 0.14 }, 0.86)
+        .to(hand, { w: 1, duration: 0.14, onUpdate: setFar }, 0.86);
       return () => {
-        drift.scrollTrigger?.kill();
-        drift.kill();
-        docEl.style.removeProperty("--ap-wm");
-        const wrap = moon.current?.parentElement;
-        if (wrap) wrap.style.visibility = "";
         tl.scrollTrigger?.kill();
         tl.kill();
+        morph.scrollTrigger?.kill();
+        morph.kill();
         words.forEach((w) => w.revert());
+        docEl.style.removeProperty("--ap-world-moon");
       };
     },
     { scope: root }
   );
+
+  // reduced motion: the moon sits still in this section, so the sky's far moon
+  // waits until the section has gone by
+  useEffect(() => {
+    const el = root.current;
+    if (!hydrated || motionEnabled || !el) return;
+    const docEl = document.documentElement;
+    const io = new IntersectionObserver(([e]) =>
+      docEl.style.setProperty("--ap-world-moon", e.isIntersecting ? "0" : "1")
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      docEl.style.removeProperty("--ap-world-moon");
+    };
+  }, [hydrated, motionEnabled]);
 
   // embers: a few crimson sparks drifting up past the moon, only while on screen
   useEffect(() => {
@@ -235,20 +263,29 @@ export function Arrival() {
         ) : null}
       </div>
 
-      <div className="relative max-w-4xl">
-        <p
-          ref={line}
-          className="font-headline text-[clamp(2.5rem,7.5vw,5.75rem)] leading-[0.98] font-extrabold tracking-[-0.04em] text-ink [font-stretch:112%] [text-shadow:0_6px_50px_rgba(0,0,0,0.8)]"
-        >
-          Fast is a claim.
-          <br />
-          Correct is a <span className="text-ember">proof.</span>
-        </p>
+      <div className="relative max-w-5xl">
+        <figure>
+          <blockquote>
+            <p
+              ref={line}
+              className="font-headline text-[clamp(2.1rem,6vw,5rem)] leading-[1] font-extrabold tracking-[-0.04em] text-balance text-ink [font-stretch:112%] [text-shadow:0_6px_50px_rgba(0,0,0,0.8)]"
+            >
+              People who are really serious about software should make their own{" "}
+              <span className="text-ember">hardware.</span>
+            </p>
+          </blockquote>
+          <figcaption
+            ref={cite}
+            className="mt-6 font-mono text-[13px] tracking-[0.08em] text-ink-muted uppercase [text-shadow:0_4px_30px_rgba(0,0,0,0.9)]"
+          >
+            Alan Kay
+          </figcaption>
+        </figure>
         <p
           ref={sub}
-          className="mx-auto mt-6 max-w-[34ch] font-headline text-[clamp(1.15rem,2.2vw,1.6rem)] leading-snug font-semibold tracking-[-0.01em] text-ink-muted [text-shadow:0_4px_30px_rgba(0,0,0,0.9)]"
+          className="mx-auto mt-10 max-w-[36ch] font-headline text-[clamp(1.15rem,2.2vw,1.6rem)] leading-snug font-semibold tracking-[-0.01em] text-ink-muted [text-shadow:0_4px_30px_rgba(0,0,0,0.9)]"
         >
-          I build systems where the answer is measured, not guessed.
+          So I work where the two meet: the GPU drivers between your code and the silicon.
         </p>
         <p ref={sign} className="mt-8 font-mono text-[12px] text-ink-faint">
           Amir Shetaia · Toronto
