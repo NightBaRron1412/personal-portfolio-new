@@ -58,7 +58,6 @@ export function Backtrace() {
           window.dispatchEvent(new CustomEvent(EYES_EVENT, { detail: wake }));
         }
       };
-      set(0);
       const st = ScrollTrigger.create({
         trigger: el,
         start: "top 85%",
@@ -66,8 +65,24 @@ export function Backtrace() {
         onUpdate: (self) => set(Math.min(n, Math.floor(self.progress * (n + 0.6)))),
         onLeaveBack: () => set(0),
       });
+      // Dim the unprinted frames only while the trace is on screen: off screen
+      // it stays fully legible, so nothing reads as faint text out of view.
+      const view = ScrollTrigger.create({
+        trigger: el,
+        start: "top bottom",
+        end: "bottom top",
+        onToggle: (self) => {
+          if (self.isActive) {
+            shown = -1;
+            set(Math.min(n, Math.floor(st.progress * (n + 0.6))));
+          } else {
+            delete el.dataset.armed;
+          }
+        },
+      });
       return () => {
         st.kill();
+        view.kill();
         delete el.dataset.armed;
         rows.forEach((r) => {
           r.removeAttribute("data-on");
