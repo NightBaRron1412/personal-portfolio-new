@@ -2174,13 +2174,17 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
 .ap-ds-ghost {
   position: absolute;
   left: 50%;
-  top: 56%;
+  /* over the middle of the sheet, in front of it: behind, the opaque sheet hid it */
+  top: 38%;
+  z-index: 1;
   font:
-    800 clamp(140px, 42vw, 460px) / 1 var(--font-mono),
+    800 clamp(130px, 36vw, 460px) / 1 var(--font-mono),
     monospace;
   letter-spacing: -0.06em;
   color: transparent;
-  -webkit-text-stroke: 1.5px rgba(240, 40, 60, 0.32);
+  mix-blend-mode: screen;
+  -webkit-text-stroke: 1.5px rgba(255, 64, 84, 0.45);
+  filter: drop-shadow(0 0 8px rgba(240, 40, 60, 0.5));
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
