@@ -99,6 +99,12 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       } else {
         s.removeAttribute("data-cull");
         s.style.height = "";
+        // a stage a dive is holding in place (seams.tsx) would be measured
+        // where it is held, not where it lives: the dive refreshes it on release
+        if (s.querySelector("[data-dive-held]")) {
+          s.dataset.refreshLater = "";
+          return;
+        }
         ScrollTrigger.getAll()
           .filter((st) => st.trigger instanceof Element && s.contains(st.trigger))
           .forEach((st) => st.refresh());

@@ -65,7 +65,7 @@ export function ApAbout() {
       });
       const st2 = ScrollTrigger.create({
         trigger: el,
-        start: aboutAt(el, ABOUT_TRACE[1] + 0.01),
+        start: aboutAt(el, ABOUT_TRACE[1] + 0.02),
         end: aboutAt(el, 1),
         invalidateOnRefresh: true,
         onUpdate: (self) => ((p2 = self.progress), move()),
