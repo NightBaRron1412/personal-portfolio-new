@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { PillLink } from "../ds/pill-link";
 import { useMotionGSAP } from "../ds/use-motion";
 import { DEMOS, DEMO_LABEL } from "./case-demos";
+import { storyEnd } from "./seams";
 
 /**
  * Projects: each case study is one pinned shot whose figure plays its claim as
@@ -52,7 +53,7 @@ function CaseShot({ study, index }: { study: CaseStudy; index: number }) {
       const st = ScrollTrigger.create({
         trigger: el,
         start: "top top",
-        end: "bottom bottom",
+        end: storyEnd(el),
         invalidateOnRefresh: true,
         onUpdate: (self) => draw.current?.(self.progress),
         onRefresh: (self) => draw.current?.(self.progress),
@@ -74,7 +75,7 @@ function CaseShot({ study, index }: { study: CaseStudy; index: number }) {
       aria-labelledby={`case-${study.slug}`}
       className="group/shot relative py-10 data-[pin=on]:h-[250vh] data-[pin=on]:py-0 lg:py-14"
     >
-      <div className="grid items-center gap-6 group-data-[pin=on]/shot:sticky group-data-[pin=on]/shot:top-0 group-data-[pin=on]/shot:h-svh group-data-[pin=on]/shot:content-center lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
+      <div data-dive-in={index === 0 ? "" : undefined} className="grid items-center gap-6 group-data-[pin=on]/shot:sticky group-data-[pin=on]/shot:top-0 group-data-[pin=on]/shot:h-svh group-data-[pin=on]/shot:content-center lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
         <figure className="relative overflow-hidden rounded-core border border-hairline bg-[radial-gradient(120%_90%_at_75%_10%,rgba(240,24,46,0.10)_0%,transparent_60%)] p-2 sm:p-3">
           <p
             ref={state}

@@ -2690,17 +2690,18 @@ html[data-force-motion="false"] .ap-bt-caret {
   }
 }
 
-/* Shot cuts: the curtain that closes between sections (see shot-cuts.tsx).
-   With it on, a section's heading leaves the flow (it stays for screen
-   readers and anchor jumps) and prints on the curtain instead. */
-html[data-shots] .ap-shot-section {
+/* Seams (see seams.tsx): with motion on, a section's heading leaves the flow
+   (it stays for screen readers and anchor jumps), sections lose their
+   padding so pinned stages meet, and a section that is dived into is pulled
+   up under the one before it so both stages are pinned during the dive. */
+html[data-seams] .ap-shot-section {
   position: relative;
   padding-block: 0;
 }
-html[data-shots] .ap-shot-section > [data-section-rule] {
+html[data-seams] .ap-shot-section > [data-section-rule] {
   display: none;
 }
-html[data-shots] .ap-shot-section > [data-section-head] {
+html[data-seams] .ap-shot-section > [data-section-head] {
   position: absolute;
   top: 0;
   width: 1px;
@@ -2709,99 +2710,25 @@ html[data-shots] .ap-shot-section > [data-section-head] {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.ap-shot {
-  --k: 0;
-  --p: 0;
-  --x: 0;
-  overflow: hidden;
-  contain: strict;
+html[data-seams] section[data-dive-b] {
+  z-index: 20;
 }
-.ap-shot-moon {
+/* the next scene's sky while it is seen through a portal (seams.tsx) */
+.ap-dive-sky {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(78vmin, 640px);
-  aspect-ratio: 1;
-  opacity: calc(0.55 * (1 - var(--x)));
-  transform: translate(-50%, -50%) scale(calc(0.92 + var(--p) * 0.16));
-}
-.ap-shot-moon .ap-moon-img {
-  width: 100%;
-  height: 100%;
-}
-/* letterbox: the frame goes widescreen while the title holds */
-.ap-shot-bar {
-  position: absolute;
-  inset-inline: 0;
-  height: 11vh;
-  background: #000;
-  transform: scaleY(var(--k));
-}
-.ap-shot-bar-t {
   top: 0;
-  transform-origin: top;
-  box-shadow: 0 1px 0 rgba(255, 74, 53, 0.35);
-}
-.ap-shot-bar-b {
   bottom: 0;
-  transform-origin: bottom;
-  box-shadow: 0 -1px 0 rgba(255, 74, 53, 0.35);
+  left: 50%;
+  z-index: -1;
+  width: 100vw;
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(120% 70% at 78% -8%, rgba(150, 10, 30, 0.34), transparent 60%),
+    radial-gradient(90% 60% at 10% 110%, rgba(90, 6, 20, 0.28), transparent 65%),
+    var(--color-obsidian, #070506);
 }
-.ap-shot-card {
-  --t: 0;
-  --l: 0;
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 0.9rem;
-  padding: 0 6vw;
-  text-align: center;
-  opacity: calc(1 - var(--x));
-  transform: translateY(calc(var(--x) * -4vh)) scale(calc(1 + var(--x) * 0.14));
-}
-.ap-shot-index {
-  font-size: 0.8rem;
-  letter-spacing: 0.3em;
-  color: var(--color-accent, #ff4a35);
-  opacity: var(--t);
-}
-.ap-shot-title {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  column-gap: 0.28em;
-  overflow: hidden;
-  padding-bottom: 0.08em;
-  font-family: var(--font-headline);
-  font-weight: 800;
-  font-size: clamp(2.6rem, 11vw, 8.5rem);
-  line-height: 0.95;
-  letter-spacing: -0.03em;
-  color: #f6eeee;
-}
-.ap-shot-word {
-  display: inline-flex;
-  white-space: nowrap;
-}
-/* each letter rises out of the cut, a beat after the one before it */
-.ap-shot-word > span {
-  display: inline-block;
-  --c: clamp(0, calc((var(--t) * (var(--n) + 5) - var(--i)) / 5), 1);
-  transform: translateY(calc((1 - var(--c)) * 105%));
-  opacity: var(--c);
-}
-.ap-shot-rule {
-  width: min(42vw, 420px);
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--color-accent, #ff4a35), transparent);
-  transform: scaleX(var(--t));
-}
-.ap-shot-lead {
-  max-width: 34ch;
-  font-size: clamp(0.95rem, 1.6vw, 1.15rem);
-  color: rgba(240, 225, 225, 0.72);
-  opacity: var(--l);
-  transform: translateY(calc((1 - var(--l)) * 10px));
+html[data-seams] [data-dive-in] {
+  isolation: isolate;
 }

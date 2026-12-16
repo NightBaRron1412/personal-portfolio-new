@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { Reveal } from "./reveal";
 import { useMotionGSAP } from "./ds/use-motion";
 import { useMotionPreference } from "../motion-provider";
+import { storyEnd } from "./aperture/seams";
 
 type Meta = {
   appid: string | null;
@@ -380,7 +381,7 @@ function GameVortex() {
       const st = ScrollTrigger.create({
         trigger: el,
         start: "top top",
-        end: "bottom bottom",
+        end: storyEnd(el),
         invalidateOnRefresh: true,
         onRefresh: (self) => place(self.progress),
         onUpdate: (self) => place(self.progress),
@@ -407,7 +408,7 @@ function GameVortex() {
   const detail = [m.year, ...(m.genres ?? [])].filter(Boolean).join(" · ");
   return (
     <div ref={root} className="relative h-[230vh]">
-      <div className="sticky top-0 h-svh">
+      <div data-dive-out data-portal-sel='a[aria-current="true"]' className="sticky top-0 h-svh">
         {/* full-bleed: the iris and its rings must not stop at the content column */}
         <canvas data-free
           ref={canvas}
@@ -440,6 +441,7 @@ function GameVortex() {
         </div>
 
         <div
+          data-dive-fade
           aria-live="polite"
           className="absolute bottom-10 left-0 z-[200] max-w-[min(520px,88vw)]"
         >

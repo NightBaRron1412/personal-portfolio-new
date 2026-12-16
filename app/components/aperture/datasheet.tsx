@@ -96,7 +96,7 @@ export function Datasheet() {
       };
 
       // gauges count up as each sheet lands, so a reader never catches a low GPA mid-count
-      const fill1 = (p: number) => Math.max(ss(0.45, 1, pre), ss(0, 0.08, p));
+      const fill1 = (p: number) => Math.max(ss(0.82, 1, pre), ss(0, 0.08, p));
       // done by the time the second sheet has landed (in2 ends at 0.5): never a low mid-count on screen
       const fill2 = (p: number) => ss(0.4, 0.49, p);
 
@@ -126,6 +126,8 @@ export function Datasheet() {
           const f = i === 0 ? fill1(p) : fill2(p);
           s.arc.setAttribute("stroke-dasharray", `${((f * s.d.value) / s.d.max) * 100} 100`);
           s.val.textContent = (f * s.d.value).toFixed(2);
+          // no readout at all before the count starts (a sheet seen through a portal)
+          s.val.style.opacity = f > 0 ? "" : "0";
           // the readout lights up in neon once the gauge has landed on the final grade
           s.val.toggleAttribute("data-lit", f >= 0.999);
         });
@@ -187,7 +189,7 @@ export function Datasheet() {
       className="relative -mx-4 sm:-mx-6 lg:mx-[calc(50%-50vw)]"
       style={{ height: "440svh" }}
     >
-      <div data-stage className="sticky top-0 h-svh overflow-hidden ap-stage-fade">
+      <div data-stage data-dive-in className="sticky top-0 h-svh overflow-hidden ap-stage-fade">
         <div aria-hidden className="ap-cr-sky" />
         <div className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6 lg:inset-x-10 lg:top-[120px] lg:text-[12.5px]">
           <span>education</span>
