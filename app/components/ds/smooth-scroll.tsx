@@ -126,5 +126,77 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // iOS 26 keeps the backing stores of animated and will-change layers even
+  // when they are far off screen, and every one of them counts against the
+  // tab's 2 GB limit (a JetsamEvent showed the page dying there on a fast
+  // fling). So on touch devices a whole section that is well away from the
+  // viewport is taken out of rendering: its height is locked so nothing
+  // below moves, and everything but its heading is display:none, which is
+  // the only state that is sure to free its layers.
+  useEffect(() => {
+    if (!window.matchMedia("(pointer: coarse)").matches) return;
+    const sections = Array.from(
+      document.querySelectorAll<HTMLElement>("main section[id]")
+    ).filter((s) => !s.parentElement?.closest("section"));
+    const cull = (s: HTMLElement, far: boolean) => {
+      if (far === s.hasAttribute("data-cull")) return;
+      if (far) {
+        s.style.height = `${s.offsetHeight}px`;
+        s.setAttribute("data-cull", "");
+        s.querySelectorAll<HTMLCanvasElement>("canvas[data-free]").forEach((c) => {
+          c.width = 0;
+          c.height = 0;
+        });
+      } else {
+        s.removeAttribute("data-cull");
+        s.style.height = "";
+        ScrollTrigger.getAll()
+          .filter((st) => st.trigger instanceof Element && s.contains(st.trigger))
+          .forEach((st) => st.refresh());
+      }
+    };
+    // the observer's last word on each section; a remeasure can scroll the
+    // page to the top for a moment, so never judge distance during one
+    const near = new Map<HTMLElement, boolean>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const s = e.target as HTMLElement;
+          near.set(s, e.isIntersecting);
+          cull(s, !e.isIntersecting);
+        }
+      },
+      { rootMargin: "150% 0px" }
+    );
+    // stages grow once their motion starts, so lock heights only after the
+    // page has loaded and settled, or a section would come back taller than
+    // the space it held and push the page around mid-scroll
+    let started = false;
+    let timer = 0;
+    const start = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (started) return;
+        started = true;
+        sections.forEach((s) => io.observe(s));
+      }, 2000);
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    // a full remeasure must see every section laid out, then cull again
+    const show = () => sections.forEach((s) => cull(s, false));
+    const recull = () => sections.forEach((s) => cull(s, near.get(s) === false));
+    ScrollTrigger.addEventListener("refreshInit", show);
+    ScrollTrigger.addEventListener("refresh", recull);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("load", start);
+      io.disconnect();
+      ScrollTrigger.removeEventListener("refreshInit", show);
+      ScrollTrigger.removeEventListener("refresh", recull);
+      show();
+    };
+  }, []);
+
   return <LenisContext.Provider value={lenis}>{children}</LenisContext.Provider>;
 }

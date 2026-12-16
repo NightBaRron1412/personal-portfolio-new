@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
 const SECTIONS = [
   "about",
@@ -11,6 +11,16 @@ const SECTIONS = [
   "games",
   "contact",
 ];
+
+/**
+ * On touch devices a section far from the screen renders only its heading
+ * (SmoothScroll culls it to save phone memory), so bring it near first.
+ */
+async function reach(page: Page, id: string) {
+  const section = page.locator(`#${id}`);
+  await section.evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "start" }));
+  await expect(section).not.toHaveAttribute("data-cull", "", { timeout: 10000 });
+}
 
 test.describe("Portfolio", () => {
   test.beforeEach(async ({ page }) => {
@@ -72,6 +82,7 @@ test.describe("Portfolio", () => {
   });
 
   test("About backtrace prints the career, today first", async ({ page }) => {
+    await reach(page, "about");
     const trace = page.getByRole("list", { name: "Career, newest first" });
     await trace.scrollIntoViewIfNeeded();
     const frames = trace.getByRole("listitem");
@@ -81,6 +92,7 @@ test.describe("Portfolio", () => {
   });
 
   test("featured and additional projects are listed", async ({ page }) => {
+    await reach(page, "work");
     await expect(page.getByRole("heading", { name: /DeepParse/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: /VehiPlus/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Money Dashboard" })).toBeVisible();
@@ -88,6 +100,7 @@ test.describe("Portfolio", () => {
   });
 
   test("each case study figure states what it proves", async ({ page }) => {
+    await reach(page, "work");
     const work = page.locator("#work");
     await expect(work.locator("figure figcaption")).toHaveCount(3);
     await expect(work.locator("figure figcaption").first()).toContainText("bit for bit");
@@ -148,6 +161,7 @@ test.describe("Portfolio", () => {
   });
 
   test("archive filter narrows the project list", async ({ page }) => {
+    await reach(page, "work");
     const archive = page.locator("#work");
     const systems = archive.getByRole("button", { name: "Systems" });
     // a click before hydration does nothing: wait until the filter is live
@@ -186,6 +200,7 @@ test.describe("Portfolio", () => {
     await page.reload({ waitUntil: "domcontentloaded" });
 
     const games = page.locator("#games");
+    await reach(page, "games");
     const firstCard = games.locator(".game-reveal").first();
     // scroll with the DOM call: Playwright's helper first waits for the box to
     // hold still, and on a slow runner the page above is still settling
@@ -212,6 +227,7 @@ test.describe("Portfolio", () => {
   });
 
   test("the game shelf turns to the next game as you scroll", async ({ page }) => {
+    await reach(page, "games");
     const games = page.locator("#games");
     const shelf = games.getByRole("list", { name: "Games" });
     await shelf.scrollIntoViewIfNeeded();
