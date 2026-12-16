@@ -104,8 +104,11 @@ function draw(cv: HTMLCanvasElement, scene: Scene, p: number) {
 
   const { cols, max } = scene;
   const nc = Math.max(1, cols.length);
-  const cell = Math.min(W / (nc * 1.55), H / 30);
-  const hk = Math.min(cell * 0.95, (H * 0.3) / Math.max(1, max));
+  // a year of weeks is long: on a narrow screen let the city run corner to corner
+  const cell = Math.min(W / (nc * (phone ? 0.9 : 1.55)), H / 30);
+  // heights follow the square root of the count: one 200-commit day must not
+  // flatten every ordinary day of the year into the ground
+  const hk = Math.min(cell * 2.2, (H * 0.3) / Math.sqrt(Math.max(1, max)));
   const ang = lerp(-0.55, 0.35, ss(0, 1, p));
   const ca = Math.cos(ang);
   const sa = Math.sin(ang);
@@ -125,7 +128,7 @@ function draw(cv: HTMLCanvasElement, scene: Scene, p: number) {
       const gy = (di - 3) * 1.6;
       const s = (wi / nc) * 0.6;
       const grow = ss(s, s + 0.32, p);
-      bars.push({ gx, gy, v: day.count, h: 0.12 + day.count * grow, dep: P(gx, gy, 0)[2], day });
+      bars.push({ gx, gy, v: day.count, h: 0.12 + Math.sqrt(day.count) * grow, dep: P(gx, gy, 0)[2], day });
     });
   });
   bars.sort((a, b) => a.dep - b.dep);
@@ -143,7 +146,7 @@ function draw(cv: HTMLCanvasElement, scene: Scene, p: number) {
     ];
     const bot = c.map((q) => P(q[0], q[1], 0));
     const top = c.map((q) => P(q[0], q[1], b.h));
-    const lv = b.v / Math.max(1, max);
+    const lv = Math.sqrt(b.v / Math.max(1, max));
     const faces = [0, 1, 2, 3]
       .map((i) => {
         const j = (i + 1) % 4;
@@ -295,8 +298,8 @@ export function CommitSkyline() {
 
   const scene = useMemo<Scene>(() => {
     if (!data) {
-      // no data yet: an empty lot, 26 weeks of bare foundations
-      const days = Array.from({ length: 182 }, (_, i) => ({ date: String(i), count: 0, level: 0 }));
+      // no data yet: an empty lot, 52 weeks of bare foundations
+      const days = Array.from({ length: 364 }, (_, i) => ({ date: String(i), count: 0, level: 0 }));
       return { cols: grid(days), max: 1, best: null };
     }
     const days = data.heatmap;
@@ -385,7 +388,7 @@ export function CommitSkyline() {
           ·{" "}
           <span className={cn(live ? "text-ember-text" : "")}>
             {live
-              ? "last 6 months, one tower a day"
+              ? "last 12 months, one tower a day"
               : state === "loading"
                 ? "acquiring…"
                 : "no signal"}
