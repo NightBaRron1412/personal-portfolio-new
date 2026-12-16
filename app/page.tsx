@@ -23,7 +23,6 @@ import { Footer } from "./components/footer";
 import { SpotifyWidget } from "./components/spotify-widget";
 import { Terminal } from "./components/aperture/terminal";
 import { Secrets } from "./components/aperture/secrets";
-import { DebugPad } from "./components/debug-pad";
 
 export default function HomePage() {
   return (
@@ -123,7 +122,6 @@ export default function HomePage() {
             <LazyContact />
           </Section>
 
-          <DebugPad />
           <Footer />
         </div>
       </main>
