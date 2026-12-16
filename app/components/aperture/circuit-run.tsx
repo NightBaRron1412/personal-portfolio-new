@@ -6,6 +6,7 @@ import { profile } from "@/data/profile";
 import { Logo } from "../logo";
 import { MARKS } from "./marks";
 import { useMotionGSAP } from "../ds/use-motion";
+import { storyEnd } from "./seams";
 
 const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ss = (a: number, b: number, x: number) => {
@@ -436,7 +437,7 @@ export function CircuitRun() {
       const trig = ScrollTrigger.create({
         trigger: el,
         start: "top top",
-        end: "bottom bottom",
+        end: storyEnd(el),
         onUpdate: (self) => {
           aim(self.progress);
           // a nav jump (or a fast fling) lands far down the trace: snap there
@@ -479,7 +480,13 @@ export function CircuitRun() {
             </li>
           ))}
       </ol>
-      <div data-stage aria-hidden className="sticky top-0 h-svh overflow-hidden ap-stage-fade">
+      <div
+        data-stage
+        data-dive-out
+        data-portal-sel="[data-chip] .ap-cr-lid"
+        aria-hidden
+        className="sticky top-0 h-svh overflow-hidden ap-stage-fade"
+      >
         <div className="ap-cr-sky" />
         <div className="absolute inset-0 overflow-hidden">
           <div data-board className="ap-cr-board" style={{ width: BW, height: BH }}>
@@ -487,11 +494,11 @@ export function CircuitRun() {
           </div>
         </div>
         <div className="ap-cr-fog" />
-        <div className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6 lg:inset-x-10 lg:top-[120px] lg:text-[12.5px]">
+        <div data-dive-fade className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6 lg:inset-x-10 lg:top-[120px] lg:text-[12.5px]">
           <span>net career · {N} nodes</span>
           <span className="text-ember-text">U{pad(Math.max(0, act + 1))}</span>
         </div>
-        <div className="ap-cr-ro">
+        <div data-dive-fade className="ap-cr-ro">
           {r ? (
             <div key={act} className="ap-cr-ro-in">
               <div className="flex items-center justify-between font-mono text-[11px] text-ink-faint">

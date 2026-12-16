@@ -334,7 +334,9 @@ function Finale({ onCopy }: { onCopy: () => void }) {
       };
       const st = ScrollTrigger.create({
         trigger: el,
-        start: "top top",
+        // starts while the stage is still rising: when it is dived into from
+        // the game covers, the moon is already coming up inside the portal
+        start: () => `top ${window.innerHeight * 0.85}px`,
         end: "bottom bottom",
         invalidateOnRefresh: true,
         onUpdate: (self) => render(self.progress),
@@ -353,7 +355,7 @@ function Finale({ onCopy }: { onCopy: () => void }) {
 
   return (
     <div ref={root} className="group/fin relative data-[pin=on]:h-[220vh]">
-      <div className="relative grid min-h-[86svh] content-center group-data-[pin=on]/fin:sticky group-data-[pin=on]/fin:top-0 group-data-[pin=on]/fin:h-svh">
+      <div data-dive-in className="relative grid min-h-[86svh] content-center group-data-[pin=on]/fin:sticky group-data-[pin=on]/fin:top-0 group-data-[pin=on]/fin:h-svh">
         {/* the moon, full-bleed behind the line */}
         <div
           aria-hidden
