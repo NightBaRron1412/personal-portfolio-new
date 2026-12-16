@@ -6,6 +6,7 @@ import { profile } from "@/data/profile";
 import { Logo } from "../logo";
 import { MARKS } from "./marks";
 import { useMotionGSAP } from "../ds/use-motion";
+import { debugFlag } from "@/lib/debug-flags";
 
 const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ss = (a: number, b: number, x: number) => {
@@ -343,6 +344,7 @@ export function CircuitRun() {
       // killed. Below the camera the window stops where the board is still
       // at most half way to the eye (and long after the bottom of the screen).
       const ABOVE = 1500;
+      const flat2d = debugFlag("board2d");
       let y0 = -1;
       let y1 = -1;
       const windowTo = (cy: number, tilt: number, zoom: number) => {
@@ -397,7 +399,9 @@ export function CircuitRun() {
         const ox = wide ? W * 0.36 : W / 2;
         const tilt = lerp(24, 52, st.intro);
         const zoom = st.z * (wide ? 1.15 : 1);
-        bd.style.transform = `translate(${ox}px,${H * 0.4}px) perspective(1100px) rotateX(${tilt}deg) rotateZ(${(st.bank + ((st.cx - 450) / 450) * -5).toFixed(2)}deg) scale(${zoom.toFixed(4)}) translate(${(-st.cx).toFixed(1)}px,${(-st.cy).toFixed(1)}px)`;
+        bd.style.transform = flat2d
+          ? `translate(${ox}px,${H * 0.4}px) rotate(${(st.bank + ((st.cx - 450) / 450) * -5).toFixed(2)}deg) scale(${(zoom * 0.8).toFixed(4)}) translate(${(-st.cx).toFixed(1)}px,${(-st.cy).toFixed(1)}px)`
+          : `translate(${ox}px,${H * 0.4}px) perspective(1100px) rotateX(${tilt}deg) rotateZ(${(st.bank + ((st.cx - 450) / 450) * -5).toFixed(2)}deg) scale(${zoom.toFixed(4)}) translate(${(-st.cx).toFixed(1)}px,${(-st.cy).toFixed(1)}px)`;
         windowTo(st.cy, tilt, zoom);
         const D = st.d;
         glow.setAttribute("stroke-dasharray", `${D} ${TOT}`);
