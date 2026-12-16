@@ -210,7 +210,7 @@ export function CrowQuotes() {
                     height={400}
                     className="size-16 rounded-full object-cover grayscale contrast-[1.08] sm:size-20 lg:size-[200px]"
                   />
-                  <div className="lg:mt-5">
+                  <div data-dive-fade className="lg:mt-5">
                     <p className="font-headline text-[17px] font-semibold text-ink lg:text-[19px]">
                       {t.name}
                     </p>

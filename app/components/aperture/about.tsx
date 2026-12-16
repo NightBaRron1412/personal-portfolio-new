@@ -33,20 +33,47 @@ export function ApAbout() {
       const stage = el?.querySelector<HTMLElement>("[data-ab-stage]");
       const pan = el?.querySelector<HTMLElement>("[data-ab-pan]");
       if (reduced || !el || !stage || !pan) return;
-      const move = (p: number) => {
+      // on a phone the scene is taller than the screen: the camera tilts down
+      // it as the backtrace prints, then comes back up to the portrait, whose
+      // eye the dive into Capabilities falls through
+      let p1 = 0;
+      let p2 = 0;
+      const move = () => {
         const over = Math.max(0, pan.offsetHeight - stage.clientHeight);
-        pan.style.transform = over ? `translate3d(0, ${(-over * p).toFixed(1)}px, 0)` : "";
+        if (!over) {
+          pan.style.transform = "";
+          return;
+        }
+        let back = 0;
+        const eye = pan.querySelector<HTMLElement>("[data-eye-portal]");
+        if (eye) {
+          const e = eye.getBoundingClientRect();
+          const at = e.top + e.height / 2 - pan.getBoundingClientRect().top;
+          back = Math.min(over, Math.max(0, at - stage.clientHeight * 0.42));
+        }
+        const t = p2 * p2 * (3 - 2 * p2);
+        const y = -over * p1 * (1 - t) - back * t;
+        pan.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
       };
       const st = ScrollTrigger.create({
         trigger: el,
         start: aboutAt(el, ABOUT_TRACE[0]),
         end: aboutAt(el, ABOUT_TRACE[1]),
         invalidateOnRefresh: true,
-        onUpdate: (self) => move(self.progress),
-        onRefresh: (self) => move(self.progress),
+        onUpdate: (self) => ((p1 = self.progress), move()),
+        onRefresh: (self) => ((p1 = self.progress), move()),
+      });
+      const st2 = ScrollTrigger.create({
+        trigger: el,
+        start: aboutAt(el, ABOUT_TRACE[1] + 0.01),
+        end: aboutAt(el, 1),
+        invalidateOnRefresh: true,
+        onUpdate: (self) => ((p2 = self.progress), move()),
+        onRefresh: (self) => ((p2 = self.progress), move()),
       });
       return () => {
         st.kill();
+        st2.kill();
         pan.style.transform = "";
       };
     },
@@ -63,7 +90,8 @@ export function ApAbout() {
       <div
         data-ab-stage
         data-dive-out
-        data-portal-sel=".ap-bt-caret"
+        data-portal-sel="[data-eye-portal] || .ap-bt-caret"
+        data-portal-solo
         className="group-data-[pin=on]/ab:sticky group-data-[pin=on]/ab:top-0 group-data-[pin=on]/ab:h-svh group-data-[pin=on]/ab:overflow-hidden"
       >
         <div
@@ -85,7 +113,9 @@ export function ApAbout() {
             </div>
 
             <figure data-dive-fade className="order-first lg:order-none lg:col-span-5 lg:group-data-[pin=on]/ab:mx-auto lg:group-data-[pin=on]/ab:w-full lg:group-data-[pin=on]/ab:max-w-[min(100%,calc((100svh_-_260px)*0.75))]">
-              <div className="rounded-bezel border border-hairline bg-shell p-1.5">
+              <div className="relative rounded-bezel border border-hairline bg-shell p-1.5">
+                {/* his left iris, where the Mangekyo wakes: the way on, into Capabilities */}
+                <i data-eye-portal data-portal-round aria-hidden className="pointer-events-none absolute top-[calc(6px+(100%-12px)*0.4468)] left-[calc(6px+(100%-12px)*0.5309)] aspect-square w-[3.6%] -translate-1/2 rounded-full" />
                 <ScanPortrait
                   src="/images/portrait-scan.webp"
                   depth="/images/portrait-depth.png"

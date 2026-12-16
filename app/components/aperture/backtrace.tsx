@@ -104,10 +104,10 @@ export function Backtrace() {
       ref={root}
       className="ap-bt rounded-2xl border border-hairline bg-[#0a0406]/70 px-4 py-3.5 font-mono text-[12.5px] sm:px-5 sm:text-[13.5px]"
     >
-      <p className="text-ink-faint" aria-hidden>
+      <p data-dive-fade className="text-ink-faint" aria-hidden>
         (gdb) bt · thread 1 &quot;amir&quot;
       </p>
-      <ol aria-label="Career, newest first" className="mt-2">
+      <ol data-dive-fade aria-label="Career, newest first" className="mt-2">
         {FRAMES.map((f, i) => (
           <li
             key={f.fn}
@@ -126,7 +126,8 @@ export function Backtrace() {
         ))}
       </ol>
       <p className="mt-2 text-ink-faint" aria-hidden>
-        (gdb) <span className="ap-bt-caret" />
+        <span data-dive-fade>(gdb) </span>
+        <span className="ap-bt-caret" />
       </p>
     </div>
   );

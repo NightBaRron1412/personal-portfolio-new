@@ -57,25 +57,32 @@ function runway(stage: HTMLElement) {
 function pickPortal(out: HTMLElement): HTMLElement | null {
   const W = window.innerWidth;
   const H = window.innerHeight;
-  let el: HTMLElement | null = null;
-  let best = Infinity;
-  out.querySelectorAll<HTMLElement>(out.dataset.portalSel || "[data-portal]").forEach((c) => {
-    const b = c.getBoundingClientRect();
-    if (b.width < 4 || b.height < 4 || b.width > W * 1.2 || b.height > H * 1.2) return;
-    // a stack names its top as the last match
-    if (out.dataset.portalPick === "last") {
-      el = c;
-      return;
-    }
-    const d =
-      (Math.hypot(b.left + b.width / 2 - W / 2, b.top + b.height / 2 - H / 2) + W * 0.1) /
-      Math.sqrt(b.width * b.height);
-    if (d < best) {
-      best = d;
-      el = c;
-    }
-  });
-  return el;
+  // "a || b": try the portals named by a first, then b (an eye where the
+  // portrait is on screen, else the cursor)
+  for (const sel of (out.dataset.portalSel || "[data-portal]").split("||")) {
+    let el: HTMLElement | null = null;
+    let best = Infinity;
+    out.querySelectorAll<HTMLElement>(sel.trim()).forEach((c) => {
+      const b = c.getBoundingClientRect();
+      if (b.width < 4 || b.height < 4 || b.width > W * 1.2 || b.height > H * 1.2) return;
+      // it has to be in view: the camera can't fall into what you can't see
+      if (b.right < 0 || b.left > W || b.bottom < 0 || b.top > H) return;
+      // a stack names its top as the last match
+      if (out.dataset.portalPick === "last") {
+        el = c;
+        return;
+      }
+      const d =
+        (Math.hypot(b.left + b.width / 2 - W / 2, b.top + b.height / 2 - H / 2) + W * 0.1) /
+        Math.sqrt(b.width * b.height);
+      if (d < best) {
+        best = d;
+        el = c;
+      }
+    });
+    if (el) return el;
+  }
+  return null;
 }
 
 /** The stage that follows `out` in the page and is tagged to be dived into. */
@@ -119,34 +126,41 @@ function seam(out: HTMLElement) {
   };
 
   // dive state, set when a dive starts and dropped when it resets
-  let portal: HTMLElement | null = null;
-  let origin: { x: number; y: number } | null = null; // out stage's untransformed corner
-  let start: Box | null = null; // portal where the dive began
-  let last: { z: number; tx: number; ty: number; u: Box } | null = null;
-  let box: Box | null = null; // the next stage, untransformed
+  let portal: Box | null = null; // the portal, measured once as the dive starts
+  let radius = 0; // its corner radius
+  let round = false; // a round portal (a moon, a face, an eye) opens as a circle
+  let origin = { x: 0, y: 0 }; // the scene being left, its untransformed corner
+  let box: Box | null = null; // the next stage, where it pins
   let fades: HTMLElement[] = []; // captions and HUD of the scene being left
+  let was: string[] = []; // their own inline opacity, given back after
   let dirty = false;
+
+  const freeInn = () => {
+    if (!inn) return;
+    inn.style.position = "";
+    inn.style.top = "";
+    inn.style.left = "";
+    inn.style.width = "";
+    inn.style.height = "";
+    inn.style.transform = "";
+    inn.style.transformOrigin = "";
+    inn.style.clipPath = "";
+    inn.style.opacity = "";
+  };
 
   const reset = () => {
     if (!dirty) return;
     dirty = false;
-    fades.forEach((f) => (f.style.opacity = ""));
+    fades.forEach((f, i) => (f.style.opacity = was[i] ?? ""));
     fades = [];
+    was = [];
     portal = null;
-    origin = null;
-    start = null;
-    last = null;
     box = null;
     out.style.transform = "";
     out.style.transformOrigin = "";
     out.style.opacity = "";
     out.style.visibility = "";
-    if (inn) {
-      inn.style.transform = "";
-      inn.style.transformOrigin = "";
-      inn.style.clipPath = "";
-      inn.style.opacity = "";
-    }
+    freeInn();
     if (sky) sky.style.opacity = "0";
   };
 
@@ -207,97 +221,106 @@ function seam(out: HTMLElement) {
       inn.style.opacity = "0";
       return;
     }
+    if (k >= 0.999) {
+      // landed: the next stage is back in the page, pinned where it was
+      // held, and the scene left behind is hidden with its zoom dropped so
+      // no oversized layer lingers (phones count every one of them)
+      portal = null;
+      box = null;
+      freeInn();
+      out.style.transform = "";
+      out.style.visibility = "hidden";
+      if (sky) sky.style.opacity = "0";
+      return;
+    }
+    out.style.visibility = "";
     const W = window.innerWidth;
     const H = window.innerHeight;
     if (!portal) {
+      // everything is measured once, when the dive starts: the scene being
+      // left has finished its story and holds still, so its portal does not
+      // move, and nothing is re-read (re-reading is what made it shake)
       out.style.transform = "";
-      inn.style.transform = "";
-      inn.style.clipPath = "";
-      portal = pickPortal(out);
-      if (!portal) return;
-      fades = Array.from(out.querySelectorAll<HTMLElement>("[data-dive-fade]"));
+      freeInn();
+      const el = pickPortal(out);
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      portal = { cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: r.width, h: r.height };
       const o = out.getBoundingClientRect();
       origin = { x: o.left, y: o.top };
+      radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+      round = el.dataset.portalRound !== undefined || out.dataset.portalRound !== undefined;
+      fades = Array.from(out.querySelectorAll<HTMLElement>("[data-dive-fade]"));
+      // a busy scene (a grid of cards) keeps only the portal: everything
+      // beside it on its way up to the stage fades with the captions
+      if (out.dataset.portalSolo !== undefined) {
+        // a bare marker (an eye drawn on a photo) keeps what it marks
+        const from = el.childElementCount ? el : el.parentElement;
+        for (let a: HTMLElement | null = from; a && a !== out; a = a.parentElement) {
+          for (const sib of a.parentElement?.children ?? []) {
+            if (sib !== a && sib instanceof HTMLElement && !sib.classList.contains("ap-dive-sky")) fades.push(sib);
+          }
+        }
+      }
+      // a portal that is a card opens as a bare window: its own words go too
+      if (out.dataset.portalEmpty !== undefined) {
+        for (const c of el.children) if (c instanceof HTMLElement) fades.push(c);
+      }
+      // nothing that holds the portal fades with it
+      fades = fades.filter((f) => !f.contains(el));
+      was = fades.map((f) => f.style.opacity);
+      // the next stage is lifted out of the scroll for the dive and held
+      // where it will pin, so the page scrolling under it cannot jolt it
       const n = inn.getBoundingClientRect();
-      box = { cx: n.left + n.width / 2, cy: n.height / 2, w: n.width, h: n.height };
+      const top = parseFloat(getComputedStyle(inn).top) || 0;
+      box = { cx: n.left + n.width / 2, cy: top + n.height / 2, w: n.width, h: n.height };
+      inn.style.position = "fixed";
+      inn.style.top = `${top}px`;
+      inn.style.left = `${n.left}px`;
+      inn.style.width = `${n.width}px`;
+      inn.style.height = `${n.height}px`;
     }
-    if (!origin || !box) return;
-    // the next stage rises with its runway until it pins at the top
-    const by = Math.max(0, runway(inn).getBoundingClientRect().top) + box.cy;
-    // where the portal is now, undoing last frame's camera
-    const r = portal.getBoundingClientRect();
-    let u: Box;
-    if (r.width < 1 || r.height < 1) {
-      if (!last) return;
-      u = last.u;
-    } else if (last) {
-      u = {
-        cx: (r.left + r.width / 2 - origin.x - last.tx) / last.z + origin.x,
-        cy: (r.top + r.height / 2 - origin.y - last.ty) / last.z + origin.y,
-        w: r.width / last.z,
-        h: r.height / last.z,
-      };
-    } else {
-      u = { cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: r.width, h: r.height };
-    }
-    if (!start) start = u;
-    const bw = Math.max(box.w, W);
-    const bh = Math.max(box.h, H);
-    // a steady exponential fall until the next scene, fitted inside the
-    // portal, fills the screen
-    // a round portal (a moon, a face) has to cover the corners too
-    const round = out.dataset.portalRound !== undefined;
-    const end = round
-      ? Math.max(1, Math.hypot(bw, bh) / Math.min(u.w, u.h))
-      : Math.max(1, Math.max(bw / u.w, bh / u.h));
-    const z = Math.exp(Math.log(end) * k);
+    if (!box) return;
+    const u = portal;
+    // a steady exponential fall until the portal covers the screen
+    const need = round
+      ? Math.hypot(W, H) / Math.min(u.w, u.h)
+      : Math.max(W / u.w, H / u.h);
+    const end = Math.max(1.01, need * 1.02);
+    // a fast start (a small portal opens quickly) settling into the landing
+    const z = Math.exp(Math.log(end) * Math.pow(k, 0.75));
     // the portal drifts to the middle of the screen as we fall
-    const m = ss(0, 0.75, k);
-    const px = start.cx + (W / 2 - start.cx) * m;
-    const py = start.cy + (H / 2 - start.cy) * m;
-    // screen = origin + (x - origin) * z + t, solved so the portal sits at px, py
+    const m = ss(0, 0.8, k);
+    const px = u.cx + (W / 2 - u.cx) * m;
+    const py = u.cy + (H / 2 - u.cy) * m;
+    // screen = origin + (x - origin) * z + t, solved so the portal sits at p
     const tx = px - origin.x - (u.cx - origin.x) * z;
     const ty = py - origin.y - (u.cy - origin.y) * z;
-    last = { z, tx, ty, u };
     out.style.transformOrigin = "0 0";
-    out.style.opacity = String(1 - ss(0.82, 0.97, k));
-    if (k >= 0.999) {
-      // landed: the scene left behind is hidden, and drops its huge zoom so
-      // no oversized layer lingers (phones count every one of them)
-      out.style.visibility = "hidden";
-      out.style.transform = "";
-      last = null;
-    } else {
-      out.style.visibility = "";
-      out.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${z.toFixed(4)})`;
-    }
+    out.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${z.toFixed(4)})`;
     // words don't survive a fall: the scene's captions go first
-    const fo = String(1 - ss(0, 0.3, k));
-    fades.forEach((f) => (f.style.opacity = fo));
-    // the next scene, whole and small, inside the portal
+    const fo = 1 - ss(0, 0.12, k);
+    fades.forEach((f, i) => (f.style.opacity = String(fo * (was[i] === "" ? 1 : Number(was[i]) || 0))));
+    // the portal is a window: through it the next scene, full size and far
+    // away, comes toward you more slowly than the window opens (depth)
     const pw = u.w * z;
     const ph = u.h * z;
-    const s = round
-      ? Math.min(1, Math.min(pw, ph) / Math.min(bw, bh))
-      : Math.min(1, Math.min(pw / bw, ph / bh));
-    inn.style.opacity = String(ss(0, 0.08, k));
-    if (sky) sky.style.opacity = String(1 - ss(0.9, 1, k));
-    if (k >= 0.999) {
-      inn.style.transform = "";
-      inn.style.clipPath = "";
-      return;
-    }
+    const s = Math.exp(Math.log(0.62) * (1 - ss(0, 1, k)));
+    inn.style.opacity = String(ss(0.02, 0.3, k));
+    if (sky) sky.style.opacity = String(1 - ss(0.85, 1, k));
     inn.style.transformOrigin = "50% 50%";
-    inn.style.transform = `translate3d(${(px - box.cx).toFixed(2)}px, ${(py - by).toFixed(2)}px, 0) scale(${s.toFixed(4)})`;
-    // clipped to the portal (in the stage's own, unscaled units)
+    inn.style.transform = `translate3d(${(px - box.cx).toFixed(2)}px, ${(py - box.cy).toFixed(2)}px, 0) scale(${s.toFixed(4)})`;
+    // clipped to the window, in the stage's own unscaled units
     if (round) {
       inn.style.clipPath = `circle(${(Math.min(pw, ph) / 2 / s).toFixed(1)}px at 50% 50%)`;
       return;
     }
     const ix = (box.w - pw / s) / 2;
     const iy = (box.h - ph / s) / 2;
-    const rad = Math.max(0, 10 * (1 - k)) / s;
-    inn.style.clipPath = `inset(${iy.toFixed(1)}px ${ix.toFixed(1)}px round ${rad.toFixed(1)}px)`;
+    const rad = (radius * z) / s;
+    // rect(), not inset(): once the window outgrows a narrow stage, its sky
+    // must still fill the screen around it
+    inn.style.clipPath = `rect(${iy.toFixed(1)}px ${(box.w - ix).toFixed(1)}px ${(box.h - iy).toFixed(1)}px ${ix.toFixed(1)}px round ${rad.toFixed(1)}px)`;
   };
 
   ScrollTrigger.addEventListener("refreshInit", joint);

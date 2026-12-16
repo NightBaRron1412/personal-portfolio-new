@@ -147,13 +147,16 @@ export function Datasheet({ children }: { children?: ReactNode }) {
           splash.style.transform = `rotate(-8deg) scale(${1 + sp * 1.1})`;
         }
         if (scrim) scrim.style.opacity = String(ss(0.74, 0.8, p));
+        // the last beat: the people side of school, under the prize
+        const co = ss(0.9, 0.97, p);
+        if (coda) coda.style.opacity = String(co);
         if (cap) {
           const cp = ss(0.82, 0.92, p);
-          cap.style.opacity = cp > 0 ? "1" : "0";
+          // where the coda lands on the caption (narrow screens), it takes its place
+          const give = coda && window.innerWidth < 1024 ? co : 0;
+          cap.style.opacity = cp > 0 ? String(1 - give) : "0";
           cap.style.clipPath = `inset(0 ${(1 - cp) * 100}% 0 0)`;
         }
-        // the last beat: the people side of school, under the prize
-        if (coda) coda.style.opacity = String(ss(0.9, 0.97, p));
         hud.textContent =
           p < 0.44 ? (SHEETS[0]?.id ?? "") : p < 0.74 ? (SHEETS[1]?.id ?? "") : "stamped";
       };
@@ -194,7 +197,7 @@ export function Datasheet({ children }: { children?: ReactNode }) {
       className="relative -mx-4 sm:-mx-6 lg:mx-[calc(50%-50vw)]"
       style={{ height: "440svh" }}
     >
-      <div data-stage data-dive-in data-dive-out data-portal-sel="[data-seal]" className="sticky top-0 h-svh overflow-hidden ap-stage-fade">
+      <div data-stage data-dive-in data-dive-out data-portal-sel="[data-seal]" data-portal-solo className="sticky top-0 h-svh overflow-hidden ap-stage-fade">
         <div aria-hidden className="ap-cr-sky" />
         <div className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6 lg:inset-x-10 lg:top-[120px] lg:text-[12.5px]">
           <span>education</span>
