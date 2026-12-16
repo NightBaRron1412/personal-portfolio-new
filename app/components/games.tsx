@@ -349,6 +349,17 @@ function GameVortex() {
         const RR = Math.min(window.innerWidth * 0.3, 360);
         cards.forEach((c, i) => {
           const d = i - pos;
+          // A cover that has flown past the camera is gone. Left in place it
+          // keeps coming closer (translateZ grows toward the 900px perspective)
+          // and its projected size heads for infinity: invisible at opacity 0,
+          // but iOS still allocates a layer that big and kills the tab.
+          if (d < -0.7) {
+            c.style.visibility = "hidden";
+            c.style.transform = "translate3d(0,0,-2000px)";
+            c.style.opacity = "0";
+            return;
+          }
+          c.style.visibility = "";
           const a = i * 1.05 + p * 3.2;
           const r = RR * clamp(Math.abs(d) * 0.9, 0.2, 1);
           c.style.transform = `translate3d(${(Math.cos(a) * r).toFixed(1)}px,${(Math.sin(a) * r * 0.55).toFixed(1)}px,${(-d * 620).toFixed(1)}px) rotateY(${(-Math.cos(a) * 16).toFixed(2)}deg) rotateZ(${(Math.sin(a) * 10).toFixed(2)}deg)`;
@@ -387,6 +398,7 @@ function GameVortex() {
         delete el.dataset.pin;
         cards.forEach((c) => {
           c.style.transform = "";
+          c.style.visibility = "";
           c.style.zIndex = "";
           c.style.opacity = "";
           c.style.filter = "";
