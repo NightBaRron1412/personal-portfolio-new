@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type SyntheticEvent } from "react";
 import { ArrowUpRight, Gamepad2 } from "lucide-react";
 import GAMES from "@/data/games.json";
 import META from "@/data/games.meta.json";
@@ -216,17 +216,23 @@ function GameCard({ game, index }: { game: Game; index: number }) {
  */
 export function Games() {
   const { hydrated, motionEnabled } = useMotionPreference();
+  const hud = (
+    <p className="flex flex-wrap gap-x-6 gap-y-1 font-mono text-[12px] text-ink-faint">
+      <span className="inline-flex items-center gap-2 text-ink">
+        <Gamepad2 className="size-4 text-ember-text" aria-hidden /> PLAYER · NightBaRron1412
+      </span>
+      <HudStat label="Library" value={`${GAMES.length} titles`} />
+      <HudStat label="Platforms" value={PLATFORMS.slice(0, 3).join(" · ")} />
+      {nowPlaying ? <HudStat label="Now playing" value={nowPlaying.title} accent /> : null}
+    </p>
+  );
+  // with motion the player card rides inside the vortex scene, so nothing
+  // scrolls between the scene before and this one
+  if (hydrated && motionEnabled) return <GameVortex hud={hud} />;
   return (
     <div className="space-y-5">
-      <p className="flex flex-wrap gap-x-6 gap-y-1 font-mono text-[12px] text-ink-faint">
-        <span className="inline-flex items-center gap-2 text-ink">
-          <Gamepad2 className="size-4 text-ember-text" aria-hidden /> PLAYER · NightBaRron1412
-        </span>
-        <HudStat label="Library" value={`${GAMES.length} titles`} />
-        <HudStat label="Platforms" value={PLATFORMS.slice(0, 3).join(" · ")} />
-        {nowPlaying ? <HudStat label="Now playing" value={nowPlaying.title} accent /> : null}
-      </p>
-      {hydrated && motionEnabled ? <GameVortex /> : <Shelf />}
+      {hud}
+      <Shelf />
     </div>
   );
 }
@@ -280,7 +286,7 @@ function tomoe(
  * turning three-tomoe iris. Covers stay drained red until they reach you, then
  * show in full colour; the one in front is the one described.
  */
-function GameVortex() {
+function GameVortex({ hud }: { hud: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLUListElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -408,7 +414,10 @@ function GameVortex() {
   const detail = [m.year, ...(m.genres ?? [])].filter(Boolean).join(" · ");
   return (
     <div ref={root} className="relative h-[230vh]">
-      <div data-dive-out data-portal-sel='a[aria-current="true"]' className="sticky top-0 h-svh">
+      <div data-dive-in data-dive-out data-portal-sel='a[aria-current="true"]' className="sticky top-0 h-svh">
+        <div data-dive-fade className="absolute inset-x-0 top-[92px] z-[200] lg:top-[120px]">
+          {hud}
+        </div>
         {/* full-bleed: the iris and its rings must not stop at the content column */}
         <canvas data-free
           ref={canvas}

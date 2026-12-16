@@ -14,6 +14,7 @@ import { Reveal } from "./reveal";
 import { ScrollTrigger } from "@/lib/gsap";
 import { useMotionGSAP } from "./ds/use-motion";
 import { drawCrow, loadCrowAtlas, type Crow } from "./aperture/crow-engine";
+import { storyEnd } from "./aperture/seams";
 
 type FormValues = z.infer<typeof schema>;
 
@@ -78,9 +79,15 @@ export function Contact() {
   ];
 
   return (
-    <div className="space-y-16 sm:space-y-20">
+    <div data-seam-list className="space-y-16 sm:space-y-20">
       <Finale onCopy={copyEmail} />
-      <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
+      {/* on a laptop this is one pinned scene, dived into through the moon;
+          on a phone (where a form and its keyboard need the page) it scrolls */}
+      <div>
+      <div
+        data-dive-in
+        className="grid gap-10 pt-16 lg:sticky lg:top-0 lg:h-svh lg:grid-cols-12 lg:content-center lg:gap-14 lg:pt-20"
+      >
         {/* Left: the invitation and the direct lines */}
         <Reveal className="lg:col-span-5">
           <div className="flex h-full flex-col">
@@ -208,6 +215,7 @@ export function Contact() {
             </div>
           </form>
         </Reveal>
+      </div>
       </div>
     </div>
   );
@@ -337,7 +345,7 @@ function Finale({ onCopy }: { onCopy: () => void }) {
         // starts while the stage is still rising: when it is dived into from
         // the game covers, the moon is already coming up inside the portal
         start: () => `top ${window.innerHeight * 0.85}px`,
-        end: "bottom bottom",
+        end: storyEnd(el),
         invalidateOnRefresh: true,
         onUpdate: (self) => render(self.progress),
         onRefresh: (self) => render(self.progress),
@@ -355,7 +363,7 @@ function Finale({ onCopy }: { onCopy: () => void }) {
 
   return (
     <div ref={root} className="group/fin relative data-[pin=on]:h-[220vh]">
-      <div data-dive-in className="relative grid min-h-[86svh] content-center group-data-[pin=on]/fin:sticky group-data-[pin=on]/fin:top-0 group-data-[pin=on]/fin:h-svh">
+      <div data-dive-in data-dive-out data-portal-sel="[data-moon]" data-portal-round className="relative grid min-h-[86svh] content-center group-data-[pin=on]/fin:sticky group-data-[pin=on]/fin:top-0 group-data-[pin=on]/fin:h-svh">
         {/* the moon, full-bleed behind the line */}
         <div
           aria-hidden

@@ -24,17 +24,17 @@ export function EducationSwitch() {
   if (!(hydrated && motionEnabled && tall)) return <Education />;
   return (
     <>
-      <Datasheet />
-      <div className="panel mt-6 p-5">
-        <div className="mb-4 flex items-center gap-2">
+      <Datasheet>
+      <div className="panel p-4 lg:max-w-md">
+        <div className="mb-2 flex items-center gap-2">
           <Users className="h-4 w-4 text-accent" />
           <h3 className="text-base">Community</h3>
         </div>
-        <ul className="space-y-3">
+        <ul className="space-y-2">
           {profile.community.map((c) => (
             <li
               key={c.organization}
-              className="border-t border-border-subtle pt-3 first:border-t-0 first:pt-0"
+              className="border-t border-border-subtle pt-2 first:border-t-0 first:pt-0"
             >
               <div className="flex items-start justify-between gap-3">
                 <span className="font-medium text-text-primary">{c.role}</span>
@@ -52,6 +52,7 @@ export function EducationSwitch() {
           ))}
         </ul>
       </div>
+      </Datasheet>
     </>
   );
 }

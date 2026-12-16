@@ -5,6 +5,7 @@ import { ScrollTrigger } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 import { useMotionGSAP } from "../ds/use-motion";
 import { drawCrow, loadCrowAtlas, type Crow } from "./crow-engine";
+import { storyEnd } from "./seams";
 
 type HeatDay = { date: string; count: number; level: number };
 type GitHubData = {
@@ -331,7 +332,7 @@ export function CommitSkyline() {
       const st = ScrollTrigger.create({
         trigger: el,
         start: "top top",
-        end: "bottom bottom",
+        end: storyEnd(el),
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           prog.current = self.progress;
@@ -370,7 +371,14 @@ export function CommitSkyline() {
       aria-busy={state === "loading"}
       className="group/sky relative data-[pin=on]:h-[240vh]"
     >
-      <div className="relative h-[78svh] min-h-[460px] group-data-[pin=on]/sky:sticky group-data-[pin=on]/sky:top-0 group-data-[pin=on]/sky:h-svh">
+      <div
+        data-dive-in
+        data-dive-out
+        data-portal-round
+        className="relative h-[78svh] min-h-[460px] group-data-[pin=on]/sky:sticky group-data-[pin=on]/sky:top-0 group-data-[pin=on]/sky:h-svh"
+      >
+        {/* where the moon settles on the canvas: the way on, into References */}
+        <i data-portal aria-hidden className="ap-sky-portal" />
         <canvas data-free
           ref={canvas}
           aria-hidden
@@ -421,7 +429,7 @@ export function CommitSkyline() {
                 : ""}
               .
             </p>
-            <dl className="ap-sky-read absolute bottom-10 left-0 flex flex-wrap gap-x-8 gap-y-3">
+            <dl data-dive-fade className="ap-sky-read absolute bottom-10 left-0 flex flex-wrap gap-x-8 gap-y-3">
               {readouts.map((r) => (
                 <div key={r.l} className="flex flex-col-reverse">
                   <dt className="mt-1.5 font-mono text-[11px] text-ink-faint uppercase">{r.l}</dt>

@@ -19,7 +19,7 @@ import { storyEnd } from "./seams";
  */
 export function ApProjects() {
   return (
-    <div className="space-y-16 sm:space-y-24">
+    <div data-seam-list className="space-y-16 sm:space-y-24">
       <div>
         {caseStudies.map((c, i) => (
           <CaseShot key={c.slug} study={c} index={i} />
@@ -75,7 +75,7 @@ function CaseShot({ study, index }: { study: CaseStudy; index: number }) {
       aria-labelledby={`case-${study.slug}`}
       className="group/shot relative py-10 data-[pin=on]:h-[250vh] data-[pin=on]:py-0 lg:py-14"
     >
-      <div data-dive-in={index === 0 ? "" : undefined} className="grid items-center gap-6 group-data-[pin=on]/shot:sticky group-data-[pin=on]/shot:top-0 group-data-[pin=on]/shot:h-svh group-data-[pin=on]/shot:content-center lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
+      <div data-dive-in data-dive-out data-portal-sel="figure" className="grid items-center gap-6 group-data-[pin=on]/shot:sticky group-data-[pin=on]/shot:top-0 group-data-[pin=on]/shot:h-svh group-data-[pin=on]/shot:content-center lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
         <figure className="relative overflow-hidden rounded-core border border-hairline bg-[radial-gradient(120%_90%_at_75%_10%,rgba(240,24,46,0.10)_0%,transparent_60%)] p-2 sm:p-3">
           <p
             ref={state}
@@ -271,9 +271,41 @@ function Archive() {
       if (r || !ul) return;
       const cards = Array.from(ul.querySelectorAll<HTMLElement>("[data-card] > article"));
       const streaks = Array.from(field.current?.children ?? []);
+      const el = root.current;
+      const stage = el?.querySelector<HTMLElement>("[data-arc-stage]");
+      const fit = el?.querySelector<HTMLElement>("[data-arc-fit]");
+      if (!el || !stage || !fit) return;
+      // the archive is one pinned scene: it holds the screen while the cards
+      // fly in, then the camera dives on into Experience (see Seams)
+      el.dataset.pin = "on";
+      // all of it must fit one screen: a short phone scales the grid down
+      const scale = () => {
+        // a culled section (phones) has no layout to measure: keep the last fit
+        if (el.closest("section[data-cull]")) return;
+        fit.style.transform = "";
+        fit.style.marginBottom = "";
+        const room = stage.clientHeight - 104;
+        const need = fit.offsetHeight;
+        if (need > room) {
+          const k = room / need;
+          fit.style.transformOrigin = "50% 0";
+          fit.style.transform = `scale(${k.toFixed(3)})`;
+          // take up only the scaled height, so the scene centers what is seen
+          fit.style.marginBottom = `${-(need - room).toFixed(1)}px`;
+        }
+      };
+      scale();
+      ScrollTrigger.addEventListener("refreshInit", scale);
       const tl = gsap.timeline({
         defaults: { ease: "none" },
-        scrollTrigger: { trigger: ul, start: "top 92%", end: "top 30%", scrub: 0.5 },
+        scrollTrigger: {
+          trigger: el,
+          // the cards start out of the depth while the scene is still rising
+          // (seen through the portal it is dived into from)
+          start: () => `top ${window.innerHeight * 0.85}px`,
+          end: storyEnd(el),
+          scrub: 0.5,
+        },
       });
       tl.fromTo(
         streaks,
@@ -292,16 +324,28 @@ function Archive() {
         );
       });
       return () => {
+        ScrollTrigger.removeEventListener("refreshInit", scale);
         tl.scrollTrigger?.kill();
         tl.kill();
         gsap.set([...cards, ...streaks], { clearProps: "all" });
+        fit.style.transform = "";
+        fit.style.marginBottom = "";
+        delete el.dataset.pin;
       };
     },
     { scope: root }
   );
 
   return (
-    <div ref={root}>
+    <div ref={root} className="group/arc relative data-[pin=on]:h-[200vh]">
+      <div
+        data-arc-stage
+        data-dive-in
+        data-dive-out
+        data-portal-sel="[data-card]:not(.hidden) > article"
+        className="group-data-[pin=on]/arc:sticky group-data-[pin=on]/arc:top-0 group-data-[pin=on]/arc:grid group-data-[pin=on]/arc:h-svh group-data-[pin=on]/arc:content-center group-data-[pin=on]/arc:overflow-hidden group-data-[pin=on]/arc:pt-20"
+      >
+      <div data-arc-fit>
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <h3 className="font-headline text-[clamp(1.6rem,2.6vw,2.2rem)] leading-tight font-bold tracking-[-0.02em] text-ink">
@@ -380,7 +424,7 @@ function Archive() {
                 >
                   {p.description}
                 </p>
-                <p className="mt-3 font-mono text-[11px] leading-relaxed text-ink-faint sm:mt-4 sm:text-[12px]">
+                <p className="mt-3 hidden font-mono text-[11px] leading-relaxed text-ink-faint sm:mt-4 sm:block sm:text-[12px]">
                   {p.tech.slice(0, 3).join(" · ")}
                 </p>
                 <div className="mt-auto flex gap-4 pt-4 font-body text-[14px] font-semibold sm:gap-5 sm:pt-5">
@@ -409,6 +453,8 @@ function Archive() {
             </li>
           ))}
         </ul>
+      </div>
+      </div>
       </div>
     </div>
   );

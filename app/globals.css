@@ -2732,3 +2732,26 @@ html[data-seams] section[data-dive-b] {
 html[data-seams] [data-dive-in] {
   isolation: isolate;
 }
+/* stages that dive into each other sit back to back */
+html[data-seams] [data-seam-list] > * {
+  margin-block-end: 0;
+}
+/* the skyline's moon once it has risen (commit-skyline.tsx draws it on a
+   full-bleed canvas: R = 0.17 or 0.2 of the short side, at 76% or 68% across
+   and 19% down); an empty box the camera dives into */
+.ap-sky-portal {
+  position: absolute;
+  top: 19%;
+  left: calc(50% + 26vw);
+  width: calc(2 * min(17vw, 17svh));
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+@media (max-width: 639px) {
+  .ap-sky-portal {
+    left: calc(50% + 18vw);
+    width: calc(2 * min(20vw, 20svh));
+  }
+}
