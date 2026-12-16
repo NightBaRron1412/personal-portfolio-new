@@ -2687,3 +2687,36 @@ html[data-force-motion="false"] .ap-bt-caret {
     filter: none;
   }
 }
+
+/* Phones and tablets: the circuit board is one flat plane under the camera.
+   In a preserve-3d scene WebKit has to sort every plane against every other
+   one, splitting planes that cross. Each chip brought eight planes, and the
+   side faces crossed the glow, ring and pin planes of every chip near them, so
+   a fast fling asked iOS for thousands of fragments per frame and Safari
+   killed the page. Flattened, the board is a single projected layer; the lid's
+   height becomes a solid edge drawn under it, which reads the same at this
+   tilt. */
+@media (pointer: coarse) {
+  .ap-cr-board,
+  .ap-cr-chip {
+    transform-style: flat;
+  }
+  .ap-cr-face {
+    display: none;
+  }
+  .ap-cr-rg,
+  .ap-cr-pins {
+    transform: none;
+  }
+  .ap-cr-rg {
+    transform: scale(calc(0.6 + var(--lp, 0) * 2.2));
+  }
+  .ap-cr-lid {
+    transform: translateY(-14px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+      0 14px 0 #0c0708,
+      0 15px 0 #241619;
+  }
+}
