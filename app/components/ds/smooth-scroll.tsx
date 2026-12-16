@@ -65,5 +65,41 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Phones kill a tab that holds too much paint memory. Every pinned stage is
+  // a screen-sized stack of composited layers (3D boards, canvases, filters),
+  // so hide a stage while its runway is more than a screen away: hidden
+  // content keeps its layout (scroll positions stay exact) but drops its
+  // backing stores, and it is shown again well before it scrolls into view.
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          (e.target as HTMLElement).toggleAttribute("data-far", !e.isIntersecting);
+        }
+      },
+      { rootMargin: "120% 0px" }
+    );
+    const seen = new Set<Element>();
+    const scan = () => {
+      document.querySelectorAll("main .sticky").forEach((s) => {
+        const runway = s.parentElement;
+        if (!runway || seen.has(runway)) return;
+        seen.add(runway);
+        runway.setAttribute("data-runway", "");
+        io.observe(runway);
+      });
+    };
+    scan();
+    const t = window.setTimeout(scan, 2500);
+    return () => {
+      window.clearTimeout(t);
+      io.disconnect();
+      seen.forEach((r) => {
+        r.removeAttribute("data-runway");
+        r.removeAttribute("data-far");
+      });
+    };
+  }, []);
+
   return <LenisContext.Provider value={lenis}>{children}</LenisContext.Provider>;
 }

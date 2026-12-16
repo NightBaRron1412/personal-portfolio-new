@@ -2673,3 +2673,9 @@ html[data-force-motion="false"] .ap-bt-caret {
   opacity: 0;
   transform: translateY(6px);
 }
+
+/* A pinned stage far from the viewport keeps its layout but paints nothing,
+   so its layers hold no memory (see SmoothScroll). */
+[data-runway][data-far] > .sticky {
+  visibility: hidden;
+}
