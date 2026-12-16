@@ -331,6 +331,25 @@ export function CircuitRun() {
       const h1 = q<SVGCircleElement>("[data-h1]");
       const h2 = q<SVGCircleElement>("[data-h2]");
       const chips = [...bd.querySelectorAll<HTMLElement>("[data-chip]")];
+      const svg = bd.querySelector<SVGSVGElement>(".ap-cr-svg")!;
+      // The board is 900 x ~5800 and its trace redraws every frame. As one
+      // layer under a 3D camera, a phone has to hold all of it at 3x (well
+      // over 150 MB) and drops the tab on a fast fling. So the SVG only spans
+      // a window around the camera, and chips outside it stop painting.
+      const WIN = Math.min(BH, 2400);
+      let y0 = -1;
+      const windowTo = (cy: number) => {
+        const y = Math.max(0, Math.min(BH - WIN, Math.round((cy - WIN / 2) / 300) * 300));
+        if (y === y0) return;
+        y0 = y;
+        svg.setAttribute("viewBox", `0 ${y} ${BW} ${WIN}`);
+        svg.setAttribute("height", String(WIN));
+        svg.style.top = `${y}px`;
+        chips.forEach((c, k) => {
+          const cyk = CHIPS[k][1];
+          c.style.visibility = cyk > y - CH && cyk < y + WIN + CH ? "" : "hidden";
+        });
+      };
       const st = { d: 0, cx: CHIPS[0][0], cy: 0, bank: 0, z: 0.44, intro: 0, last: 0 };
       let target = 0;
       let introT = 0;
@@ -369,6 +388,7 @@ export function CircuitRun() {
         const tilt = lerp(24, 52, st.intro);
         const zoom = st.z * (wide ? 1.15 : 1);
         bd.style.transform = `translate(${ox}px,${H * 0.4}px) perspective(1100px) rotateX(${tilt}deg) rotateZ(${(st.bank + ((st.cx - 450) / 450) * -5).toFixed(2)}deg) scale(${zoom.toFixed(4)}) translate(${(-st.cx).toFixed(1)}px,${(-st.cy).toFixed(1)}px)`;
+        windowTo(st.cy);
         const D = st.d;
         glow.setAttribute("stroke-dasharray", `${D} ${TOT}`);
         core.setAttribute("stroke-dasharray", `${D} ${TOT}`);
@@ -424,6 +444,10 @@ export function CircuitRun() {
       return () => {
         trig.kill();
         cancelAnimationFrame(raf);
+        svg.setAttribute("viewBox", `0 0 ${BW} ${BH}`);
+        svg.setAttribute("height", String(BH));
+        svg.style.top = "";
+        chips.forEach((c) => (c.style.visibility = ""));
       };
     },
     { scope: root }
