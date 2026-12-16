@@ -23,10 +23,17 @@ type SectionProps = {
  */
 export function Section({ id, index, title, meta, lead, children, className }: SectionProps) {
   return (
-    <section id={id} className={cn("py-10 sm:py-20 lg:py-24", className)}>
+    <section
+      id={id}
+      data-shot={index}
+      data-shot-title={title}
+      data-shot-lead={lead}
+      className={cn("ap-shot-section py-10 sm:py-20 lg:py-24", className)}
+    >
       {/* section separator — a faint fading rule for rhythm between sections */}
       <div
         aria-hidden
+        data-section-rule
         className="mb-8 h-px w-full bg-linear-to-r from-transparent via-border-strong/60 to-transparent sm:mb-16"
       />
       {/* jumps land here (see anchorFor): html scroll-padding clears the fixed nav, scroll-mt adds a little air */}

@@ -5,6 +5,7 @@ import { ApertureHero } from "./components/aperture/hero";
 import { Boot } from "./components/aperture/boot";
 import { GenjutsuTransition } from "./components/aperture/genjutsu";
 import { Hud } from "./components/aperture/hud";
+import { ShotCuts } from "./components/aperture/shot-cuts";
 import { GenjutsuWorld } from "./components/aperture/genjutsu-world";
 import { SmoothScroll } from "./components/ds/smooth-scroll";
 import { WorkedAt } from "./components/worked-at";
@@ -127,6 +128,7 @@ export default function HomePage() {
       </main>
       <SpotifyWidget />
       <BackToTop />
+      <ShotCuts />
       <Hud />
       <Terminal />
       <Secrets />
