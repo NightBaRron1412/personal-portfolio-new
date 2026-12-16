@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 
 const GITHUB_USERNAME = "NightBaRron1412";
+/** Days in the heatmap: 52 full weeks, matching the profile graph's year. */
+const HEATMAP_DAYS = 364;
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN; // optional, for higher rate limits
 
 async function githubFetch(url: string) {
@@ -113,7 +115,7 @@ export async function GET() {
     const now = new Date();
     const todayUTC = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
     const fromDate = new Date(todayUTC);
-    fromDate.setUTCDate(fromDate.getUTCDate() - 181);
+    fromDate.setUTCDate(fromDate.getUTCDate() - (HEATMAP_DAYS - 1));
     const fromISO = `${fromDate.toISOString().slice(0, 10)}T00:00:00Z`;
     const toISO = `${todayUTC.toISOString().slice(0, 10)}T23:59:59Z`;
 
@@ -199,9 +201,9 @@ export async function GET() {
       }
     }
 
-    // Generate the last 182 days (~6 months) for the heatmap.
+    // One day per cell for the last 52 weeks, the same year GitHub's profile graph shows.
     const days: { date: string; count: number; level: number }[] = [];
-    for (let i = 181; i >= 0; i--) {
+    for (let i = HEATMAP_DAYS - 1; i >= 0; i--) {
       const d = new Date(todayUTC);
       d.setUTCDate(d.getUTCDate() - i);
       const dateStr = d.toISOString().slice(0, 10);
