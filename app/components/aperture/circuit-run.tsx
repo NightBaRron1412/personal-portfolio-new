@@ -482,6 +482,7 @@ export function CircuitRun() {
       </ol>
       <div
         data-stage
+        data-dive-in
         data-dive-out
         data-portal-sel="[data-chip] .ap-cr-lid"
         aria-hidden

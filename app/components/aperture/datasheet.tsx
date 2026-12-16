@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef } from "react";
+import { type ReactNode, useRef } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { profile } from "@/data/profile";
 import { useMotionGSAP } from "../ds/use-motion";
+import { storyEnd } from "./seams";
 
 const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ss = (a: number, b: number, x: number) => {
@@ -57,7 +58,7 @@ const PRIZE = awards.find((a) => a.issuer === "HUAWEI");
  * HUAWEI global first prize is stamped onto the page as a hanko seal and its
  * title wipes in below. Everything is scrubbed by the scroll.
  */
-export function Datasheet() {
+export function Datasheet({ children }: { children?: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
 
   useMotionGSAP(
@@ -77,6 +78,7 @@ export function Datasheet() {
       const splash = el.querySelector<HTMLElement>("[data-splash]");
       const scrim = el.querySelector<HTMLElement>("[data-scrim]");
       const cap = el.querySelector<HTMLElement>("[data-cap]");
+      const coda = el.querySelector<HTMLElement>("[data-coda]");
       const hud = el.querySelector<HTMLElement>("[data-hud]")!;
       const [a, b] = sheets;
       // the first sheet rises while the section scrolls into view, so the
@@ -150,6 +152,8 @@ export function Datasheet() {
           cap.style.opacity = cp > 0 ? "1" : "0";
           cap.style.clipPath = `inset(0 ${(1 - cp) * 100}% 0 0)`;
         }
+        // the last beat: the people side of school, under the prize
+        if (coda) coda.style.opacity = String(ss(0.9, 0.97, p));
         hud.textContent =
           p < 0.44 ? (SHEETS[0]?.id ?? "") : p < 0.74 ? (SHEETS[1]?.id ?? "") : "stamped";
       };
@@ -157,7 +161,8 @@ export function Datasheet() {
       run(0);
       const enter = ScrollTrigger.create({
         trigger: el,
-        start: "top 80%",
+        // begun before the dive into it starts, so the portal is never an empty box
+        start: "top 110%",
         end: "top top",
         onUpdate: (self) => {
           pre = self.progress;
@@ -171,7 +176,7 @@ export function Datasheet() {
       const st = ScrollTrigger.create({
         trigger: el,
         start: "top top",
-        end: "bottom bottom",
+        end: storyEnd(el),
         onUpdate: (self) => run(self.progress),
         onRefresh: (self) => run(self.progress),
       });
@@ -189,7 +194,7 @@ export function Datasheet() {
       className="relative -mx-4 sm:-mx-6 lg:mx-[calc(50%-50vw)]"
       style={{ height: "440svh" }}
     >
-      <div data-stage data-dive-in className="sticky top-0 h-svh overflow-hidden ap-stage-fade">
+      <div data-stage data-dive-in data-dive-out data-portal-sel="[data-seal]" className="sticky top-0 h-svh overflow-hidden ap-stage-fade">
         <div aria-hidden className="ap-cr-sky" />
         <div className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6 lg:inset-x-10 lg:top-[120px] lg:text-[12.5px]">
           <span>education</span>
@@ -265,11 +270,20 @@ export function Datasheet() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/images/seal-first-prize.webp" alt="" width={400} height={400} />
             </div>
-            <div data-cap className="ap-ds-cap" style={{ opacity: 0 }}>
-              <b>First Prize, Global</b>
-              <span>{PRIZE.title.replace(/[()]/g, "")} · Cloud track · Shenzhen</span>
+            <div data-dive-fade className="pointer-events-none absolute inset-0">
+              <div data-cap className="ap-ds-cap" style={{ opacity: 0 }}>
+                <b>First Prize, Global</b>
+                <span>{PRIZE.title.replace(/[()]/g, "")} · Cloud track · Shenzhen</span>
+              </div>
             </div>
           </>
+        ) : null}
+        {children ? (
+          <div data-dive-fade className="pointer-events-none absolute inset-x-4 bottom-6 z-20 sm:inset-x-6 lg:inset-x-10 lg:bottom-10">
+            <div data-coda className="pointer-events-auto" style={{ opacity: 0 }}>
+              {children}
+            </div>
+          </div>
         ) : null}
       </div>
     </div>

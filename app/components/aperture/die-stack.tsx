@@ -401,14 +401,16 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
           ))}
         </div>
 
-        <div
-          data-final
-          className="pointer-events-none absolute inset-x-4 top-[62%] z-10 text-center opacity-0 lg:top-1/2 lg:right-[120px] lg:left-[54%] lg:-translate-y-1/2 lg:text-left"
-        >
-          <p className="font-headline text-[clamp(2rem,9vw,3rem)] lg:text-[clamp(3rem,5vw,4.5rem)] leading-none font-extrabold tracking-[-0.03em] text-ink [font-stretch:112%]">
-            Silicon to model.
-          </p>
-          <p className="mt-3 font-mono text-[12px] text-ink-muted">From GPU drivers to LLMs</p>
+        <div data-dive-fade className="pointer-events-none absolute inset-0 z-10">
+          <div
+            data-final
+            className="absolute inset-x-4 top-[62%] text-center opacity-0 lg:top-1/2 lg:right-[120px] lg:left-[54%] lg:-translate-y-1/2 lg:text-left"
+          >
+            <p className="font-headline text-[clamp(2rem,9vw,3rem)] lg:text-[clamp(3rem,5vw,4.5rem)] leading-none font-extrabold tracking-[-0.03em] text-ink [font-stretch:112%]">
+              Silicon to model.
+            </p>
+            <p className="mt-3 font-mono text-[12px] text-ink-muted">From GPU drivers to LLMs</p>
+          </div>
         </div>
       </div>
     </div>

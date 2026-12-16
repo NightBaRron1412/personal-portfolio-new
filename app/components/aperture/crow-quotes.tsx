@@ -6,6 +6,7 @@ import { profile } from "@/data/profile";
 import { ScrollTrigger } from "@/lib/gsap";
 import { useMotionGSAP } from "../ds/use-motion";
 import { drawCrow, loadCrowAtlas, type Crow } from "./crow-engine";
+import { storyEnd } from "./seams";
 
 const PEOPLE = profile.testimonials;
 
@@ -118,7 +119,7 @@ export function CrowQuotes() {
       const st = ScrollTrigger.create({
         trigger: el,
         start: "top top",
-        end: "bottom bottom",
+        end: storyEnd(el),
         invalidateOnRefresh: true,
         onUpdate: (self) => render(self.progress),
         onRefresh: (self) => render(self.progress),
@@ -185,7 +186,14 @@ export function CrowQuotes() {
         className="hidden group-data-[pin=on]/cq:block"
         style={{ height: `calc(${PEOPLE.length} * 80svh + 100svh)` }}
       >
-        <div className="sticky top-0 h-svh">
+        <div
+          data-dive-in
+          data-dive-out
+          data-portal-sel="[data-slide] img"
+          data-portal-pick="last"
+          data-portal-round
+          className="sticky top-0 h-svh"
+        >
           {PEOPLE.map((t, i) => {
             const ws = t.pull.split(" ");
             return (
@@ -211,7 +219,7 @@ export function CrowQuotes() {
                     </p>
                   </div>
                 </div>
-                <div className="min-w-0">
+                <div data-dive-fade className="min-w-0">
                   <p className="font-mono text-[12px] text-ink-faint">
                     <span className="text-ember-text">{String(i + 1).padStart(2, "0")}</span> /{" "}
                     {String(PEOPLE.length).padStart(2, "0")}
