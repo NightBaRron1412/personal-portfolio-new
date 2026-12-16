@@ -2679,3 +2679,11 @@ html[data-force-motion="false"] .ap-bt-caret {
 [data-runway][data-far] > .sticky {
   visibility: hidden;
 }
+
+/* Phones: the drifting mists are already soft gradients; a live 40px blur
+   on two screen-sized layers costs iOS memory it cannot spare. */
+@media (pointer: coarse) {
+  .ap-mist {
+    filter: none;
+  }
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { canvasDpr } from "@/lib/canvas-dpr";
 import { ScrollTrigger } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 import { useMotionGSAP } from "../ds/use-motion";
@@ -56,7 +57,7 @@ function loadMoon(done: () => void) {
 function draw(cv: HTMLCanvasElement, scene: Scene, p: number) {
   const r = cv.getBoundingClientRect();
   if (!r.width || !r.height) return;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const dpr = canvasDpr();
   const w = Math.round(r.width * dpr);
   const h = Math.round(r.height * dpr);
   if (cv.width !== w || cv.height !== h) {
