@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { canvasDpr } from "@/lib/canvas-dpr";
 import { gsap, SplitText } from "@/lib/gsap";
 import { useMotionPreference } from "../../motion-provider";
 import { useMotionGSAP } from "../ds/use-motion";
@@ -161,7 +160,7 @@ export function Arrival() {
     if (!hydrated || !motionEnabled || !cv || !el) return;
     const ctx = cv.getContext("2d");
     if (!ctx) return;
-    const dpr = canvasDpr();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     let w = 0;
     let h = 0;
     type Spark = { x: number; y: number; r: number; v: number; d: number; a: number };
