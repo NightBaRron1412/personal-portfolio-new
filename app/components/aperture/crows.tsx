@@ -1,6 +1,7 @@
 "use client";
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { canvasDpr } from "@/lib/canvas-dpr";
 import { useReducedMotion } from "../ds/use-motion";
 import { CrowBurst, CrowSky, loadCrowAtlas } from "./crow-engine";
 
@@ -30,7 +31,7 @@ function useCanvasScene(scene: Scene) {
     ctx.current = el.getContext("2d");
     const fit = () => {
       const { width, height } = el.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = canvasDpr();
       el.width = Math.max(1, Math.round(width * dpr));
       el.height = Math.max(1, Math.round(height * dpr));
       ctx.current?.setTransform(dpr, 0, 0, dpr, 0, 0);

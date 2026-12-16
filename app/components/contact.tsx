@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { canvasDpr } from "@/lib/canvas-dpr";
 import { useForm } from "react-hook-form";
 import { contactSchema as schema } from "@/lib/contact";
 import type { z } from "zod";
@@ -300,7 +301,7 @@ function Finale({ onCopy }: { onCopy: () => void }) {
         }
         if (!ctx) return;
         const r = cv.getBoundingClientRect();
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const dpr = canvasDpr();
         const W = r.width;
         const H = r.height;
         if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {

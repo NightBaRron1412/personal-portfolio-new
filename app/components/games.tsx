@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from "react";
+import { canvasDpr } from "@/lib/canvas-dpr";
 import { ArrowUpRight, Gamepad2 } from "lucide-react";
 import GAMES from "@/data/games.json";
 import META from "@/data/games.meta.json";
@@ -297,11 +298,12 @@ function GameVortex() {
       const n = cards.length;
       const ctx = cv.getContext("2d");
       const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+      const touch = window.matchMedia("(pointer: coarse)").matches;
 
       const eye = (p: number) => {
         if (!ctx) return;
         const r = cv.getBoundingClientRect();
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const dpr = canvasDpr();
         const W = r.width;
         const H = r.height;
         if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
@@ -357,8 +359,13 @@ function GameVortex() {
           );
           c.style.zIndex = String(100 - Math.round(Math.abs(d) * 10));
           const red = clamp(Math.abs(d) * 1.6);
-          c.style.filter =
-            red > 0.02
+          // phones skip the filter chain (each filtered cover is one more offscreen
+          // surface on iOS) and drain the cover by dimming alone
+          c.style.filter = touch
+            ? red > 0.02
+              ? `brightness(${(1 - 0.55 * red).toFixed(2)})`
+              : ""
+            : red > 0.02
               ? `grayscale(${red.toFixed(2)}) sepia(${red.toFixed(2)}) hue-rotate(${(-50 * red).toFixed(1)}deg) saturate(${(1 + 2.5 * red).toFixed(2)}) brightness(${(1 - 0.45 * red).toFixed(2)})`
               : "";
         });

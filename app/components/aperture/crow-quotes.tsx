@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { canvasDpr } from "@/lib/canvas-dpr";
 import { Fragment, useRef } from "react";
 import { profile } from "@/data/profile";
 import { ScrollTrigger } from "@/lib/gsap";
@@ -40,6 +41,7 @@ export function CrowQuotes() {
       const slides = [...el.querySelectorAll<HTMLElement>("[data-slide]")];
       const words = slides.map((s) => [...s.querySelectorAll<HTMLElement>("[data-w]")]);
       const n = slides.length;
+      const touch = window.matchMedia("(pointer: coarse)").matches;
       const ctx = cv.getContext("2d");
 
       const render = (p: number) => {
@@ -56,7 +58,7 @@ export function CrowQuotes() {
             return;
           }
           s.style.opacity = String(inn);
-          s.style.filter = inn < 0.99 ? `blur(${(1 - inn) * 14}px)` : "";
+          s.style.filter = inn < 0.99 && !touch ? `blur(${(1 - inn) * 14}px)` : "";
           const who = s.querySelector<HTMLElement>("[data-who]");
           if (who) who.style.opacity = String(i === n - 1 ? 1 : 1 - ss(0.74, 0.9, t));
         });
@@ -71,7 +73,7 @@ export function CrowQuotes() {
         // the flock: each word becomes a crow that grows, beats its wings and scatters
         if (!ctx) return;
         const r = cv.getBoundingClientRect();
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const dpr = canvasDpr();
         const W = r.width;
         const H = r.height;
         if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
