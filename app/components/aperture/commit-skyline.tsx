@@ -372,7 +372,7 @@ export function CommitSkyline() {
       className="group/sky relative data-[pin=on]:h-[240vh]"
     >
       <div className="relative h-[78svh] min-h-[460px] group-data-[pin=on]/sky:sticky group-data-[pin=on]/sky:top-0 group-data-[pin=on]/sky:h-svh">
-        <canvas
+        <canvas data-free
           ref={canvas}
           aria-hidden
           className="absolute inset-y-0 left-1/2 block h-full w-screen -translate-x-1/2"

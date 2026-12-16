@@ -49,19 +49,29 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   useEffect(() => {
     let last = document.documentElement.scrollHeight;
     let timer = 0;
-    const ro = new ResizeObserver(() => {
+    // never remeasure mid-fling: a refresh redraws every stage at once, and on
+    // a phone that burst during momentum scrolling is what runs out of memory
+    let scrolledAt = 0;
+    const onScroll = () => {
+      scrolledAt = performance.now();
+    };
+    const settle = () => {
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
+        if (performance.now() - scrolledAt < 400) return settle();
         const h = document.documentElement.scrollHeight;
         if (Math.abs(h - last) < 2) return;
         ScrollTrigger.refresh();
         last = document.documentElement.scrollHeight;
       }, 180);
-    });
+    };
+    const ro = new ResizeObserver(settle);
     ro.observe(document.body);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.clearTimeout(timer);
       ro.disconnect();
+      window.removeEventListener("scroll", onScroll);
     };
   }, []);
 
@@ -74,7 +84,22 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
-          (e.target as HTMLElement).toggleAttribute("data-far", !e.isIntersecting);
+          const runway = e.target as HTMLElement;
+          const far = !e.isIntersecting;
+          if (far === runway.hasAttribute("data-far")) continue;
+          runway.toggleAttribute("data-far", far);
+          if (far) {
+            // a hidden canvas still holds its full bitmap: give it back
+            runway.querySelectorAll<HTMLCanvasElement>("canvas[data-free]").forEach((c) => {
+              c.width = 0;
+              c.height = 0;
+            });
+          } else {
+            // coming back: let this stage's triggers redraw at the current scroll
+            ScrollTrigger.getAll()
+              .filter((st) => st.trigger instanceof Element && runway.contains(st.trigger))
+              .forEach((st) => st.refresh());
+          }
         }
       },
       { rootMargin: "120% 0px" }
