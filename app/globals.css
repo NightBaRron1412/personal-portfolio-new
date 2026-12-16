@@ -2674,19 +2674,7 @@ html[data-force-motion="false"] .ap-bt-caret {
   transform: translateY(6px);
 }
 
-/* A pinned stage far from the viewport keeps its layout but paints nothing,
-   so its layers hold no memory (see SmoothScroll). */
-[data-runway][data-far] > .sticky {
-  visibility: hidden;
-}
 
-/* Phones: the drifting mists are already soft gradients; a live 40px blur
-   on two screen-sized layers costs iOS memory it cannot spare. */
-@media (pointer: coarse) {
-  .ap-mist {
-    filter: none;
-  }
-}
 /* Touch devices: a section far from the viewport renders nothing but its
    heading (anchor jumps still land), and no layer is promoted ahead of time.
    iOS 26 keeps backing stores for will-change and animated layers off screen,
