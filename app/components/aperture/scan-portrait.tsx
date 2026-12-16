@@ -6,6 +6,7 @@ import { useMotionPreference } from "../../motion-provider";
 import { cn } from "@/lib/utils";
 import { findSecret, type SecretId } from "@/lib/secrets";
 import { EYES_EVENT } from "./backtrace";
+import { ABOUT_SCAN, aboutAt, aboutRunway } from "./about-story";
 
 const VERT = `
 attribute vec2 aPos;
@@ -641,8 +642,47 @@ export function ScanPortrait({
         sweep.kill();
       };
     };
-    mm.add("(max-width: 1023px)", () => scrubs(true));
-    mm.add("(min-width: 1024px)", () => scrubs(false));
+    // inside the pinned About scene the scan is the scene's first beat: the
+    // points gather as the scene rises, the sweep runs once it holds
+    const about = aboutRunway(frame);
+    const inScene = (r: HTMLElement) => {
+      const gather = gsap.fromTo(
+        state,
+        { prog: 0 },
+        {
+          prog: GATHER,
+          ease: "none",
+          scrollTrigger: { trigger: r, start: "top bottom", end: "top top", scrub: 0.4, invalidateOnRefresh: true },
+        }
+      );
+      const sweep = gsap.fromTo(
+        state,
+        { prog: GATHER },
+        {
+          prog: 1,
+          ease: "none",
+          immediateRender: false,
+          scrollTrigger: {
+            trigger: r,
+            start: "top top",
+            end: aboutAt(r, ABOUT_SCAN[1]),
+            scrub: 0.5,
+            invalidateOnRefresh: true,
+          },
+        }
+      );
+      return () => {
+        gather.scrollTrigger?.kill();
+        gather.kill();
+        sweep.scrollTrigger?.kill();
+        sweep.kill();
+      };
+    };
+    if (about) mm.add("all", () => inScene(about));
+    else {
+      mm.add("(max-width: 1023px)", () => scrubs(true));
+      mm.add("(min-width: 1024px)", () => scrubs(false));
+    }
     ScrollTrigger.refresh();
 
     const local = (e: PointerEvent) => {
