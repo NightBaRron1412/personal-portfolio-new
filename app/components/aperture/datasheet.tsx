@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { profile } from "@/data/profile";
 import { useMotionGSAP } from "../ds/use-motion";
+import { debugFlag } from "@/lib/debug-flags";
 
 const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ss = (a: number, b: number, x: number) => {
@@ -85,7 +86,13 @@ export function Datasheet() {
       let lastP = 0;
 
       // a sheet rises out of the desk in 3D, then prints top to bottom under a scan line
+      const flat = debugFlag("ds2d");
       const pose = (el: HTMLElement, rise: number, away: number) => {
+        if (flat) {
+          el.style.transform = `translate3d(0,${(1 - rise) * 90}px,0) scale(${1 - (1 - rise) * 0.12 - away * 0.12})`;
+          el.style.opacity = String(rise * (1 - away));
+          return;
+        }
         el.style.transform = `perspective(1400px) translate3d(0,${(1 - rise) * 90}px,${-(1 - rise) * 260 - away * 420}px) rotateX(${(1 - rise) * 34 - away * 8}deg)`;
         el.style.opacity = String(rise * (1 - away));
       };
@@ -112,13 +119,13 @@ export function Datasheet() {
           pose(a.el, in1, back);
           // slow camera push while it holds the screen
           const d1 = ss(0.04, 0.42, p);
-          a.el.style.transform += ` rotateY(${lerp(-6, 5, d1)}deg) scale(${1 + d1 * 0.05})`;
+          if (!flat) a.el.style.transform += ` rotateY(${lerp(-6, 5, d1)}deg) scale(${1 + d1 * 0.05})`;
           print(a, Math.max(ss(0.3, 1, pre), ss(0, 0.12, p)));
         }
         if (b) {
           pose(b.el, in2, 0);
           const d2 = ss(0.46, 0.7, p);
-          b.el.style.transform += ` rotateY(${lerp(-6, 4, d2) * (1 - lift)}deg) translateY(${-lift * 40}px) scale(${(1 + d2 * 0.04 - lift * 0.14) * (1 - hit * 0.025)})`;
+          if (!flat) b.el.style.transform += ` rotateY(${lerp(-6, 4, d2) * (1 - lift)}deg) translateY(${-lift * 40}px) scale(${(1 + d2 * 0.04 - lift * 0.14) * (1 - hit * 0.025)})`;
           b.el.style.opacity = String(in2 * (1 - lift * 0.35));
           print(b, ss(0.42, 0.54, p));
         }
