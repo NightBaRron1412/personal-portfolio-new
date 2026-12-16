@@ -171,6 +171,8 @@ test.describe("Portfolio", () => {
   });
 
   test("game covers finish loading before their cards reveal", async ({ page }) => {
+    // a reload plus a held cover: on a cold CI runner this alone can pass 30s
+    test.setTimeout(60000);
     let releaseCover!: () => void;
     const coverHeld = new Promise<void>((resolve) => {
       releaseCover = resolve;
