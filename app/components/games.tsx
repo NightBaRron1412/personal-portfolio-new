@@ -404,7 +404,7 @@ function GameVortex() {
     <div ref={root} className="relative h-[230vh]">
       <div className="sticky top-0 h-svh">
         {/* full-bleed: the iris and its rings must not stop at the content column */}
-        <canvas
+        <canvas data-free
           ref={canvas}
           aria-hidden
           className="absolute inset-y-0 left-1/2 block h-full w-screen -translate-x-1/2"

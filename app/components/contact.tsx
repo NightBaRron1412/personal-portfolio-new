@@ -365,7 +365,7 @@ function Finale({ onCopy }: { onCopy: () => void }) {
             className="ap-fin-moon absolute top-1/2 left-1/2 aspect-square w-[min(130vw,1300px)] rounded-full"
             style={{ transform: "translate(-50%, -50%) scale(0.62)" }}
           />
-          <canvas ref={canvas} className="absolute inset-0 block h-full w-full" />
+          <canvas data-free ref={canvas} className="absolute inset-0 block h-full w-full" />
         </div>
 
         <h3 className="relative font-headline text-[clamp(2rem,8.6vw,8.25rem)] lg:text-[clamp(2.6rem,7.4vw,8.25rem)] leading-[0.92] font-extrabold tracking-[-0.05em] text-ink [text-shadow:0_6px_40px_rgba(0,0,0,0.6)]">

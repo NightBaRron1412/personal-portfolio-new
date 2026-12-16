@@ -237,7 +237,7 @@ export function CrowQuotes() {
               </div>
             );
           })}
-          <canvas
+          <canvas data-free
             ref={canvas}
             className="pointer-events-none absolute inset-y-0 left-1/2 block h-full w-screen -translate-x-1/2"
           />
