@@ -185,7 +185,9 @@ test.describe("Portfolio", () => {
 
     const games = page.locator("#games");
     const firstCard = games.locator(".game-reveal").first();
-    await firstCard.scrollIntoViewIfNeeded();
+    // scroll with the DOM call: Playwright's helper first waits for the box to
+    // hold still, and on a slow runner the page above is still settling
+    await firstCard.evaluate((el) => el.scrollIntoView({ block: "center" }));
     await expect(firstCard).toHaveAttribute("data-reveal", "");
 
     releaseCover();
