@@ -334,20 +334,30 @@ export function CircuitRun() {
       const svg = bd.querySelector<SVGSVGElement>(".ap-cr-svg")!;
       // The board is 900 x ~5800 and its trace redraws every frame. As one
       // layer under a 3D camera, a phone has to hold all of it at 3x (well
-      // over 150 MB) and drops the tab on a fast fling. So the SVG only spans
-      // a window around the camera, and chips outside it stop painting.
-      const WIN = Math.min(BH, 2400);
+      // over 150 MB), so the SVG only spans a window around the camera, and
+      // chips outside it are taken out of the render tree.
+      // The window is lopsided on purpose: the board tilts toward the viewer
+      // below the camera, and anything that comes near the 1100px perspective
+      // distance projects toward infinity. iOS sizes a layer by its projected
+      // bounds, so a chip there asks for a giant backing store and the tab is
+      // killed. Below the camera the window stops where the board is still
+      // at most half way to the eye (and long after the bottom of the screen).
+      const ABOVE = 1500;
       let y0 = -1;
-      const windowTo = (cy: number) => {
-        const y = Math.max(0, Math.min(BH - WIN, Math.round((cy - WIN / 2) / 300) * 300));
-        if (y === y0) return;
-        y0 = y;
-        svg.setAttribute("viewBox", `0 ${y} ${BW} ${WIN}`);
-        svg.setAttribute("height", String(WIN));
-        svg.style.top = `${y}px`;
+      let y1 = -1;
+      const windowTo = (cy: number, tilt: number, zoom: number) => {
+        const below = Math.min(2400, 550 / Math.max(0.05, Math.sin((tilt * Math.PI) / 180) * zoom));
+        const top = Math.max(0, Math.floor((cy - ABOVE) / 300) * 300);
+        const bot = Math.min(BH, Math.max(top + 300, Math.floor((cy + below) / 150) * 150));
+        if (top === y0 && bot === y1) return;
+        y0 = top;
+        y1 = bot;
+        svg.setAttribute("viewBox", `0 ${top} ${BW} ${bot - top}`);
+        svg.setAttribute("height", String(bot - top));
+        svg.style.top = `${top}px`;
         chips.forEach((c, k) => {
           const cyk = CHIPS[k][1];
-          c.style.visibility = cyk > y - CH && cyk < y + WIN + CH ? "" : "hidden";
+          c.style.display = cyk + CH / 2 > top && cyk + CH / 2 < bot ? "" : "none";
         });
       };
       const st = { d: 0, cx: CHIPS[0][0], cy: 0, bank: 0, z: 0.44, intro: 0, last: 0 };
@@ -388,7 +398,7 @@ export function CircuitRun() {
         const tilt = lerp(24, 52, st.intro);
         const zoom = st.z * (wide ? 1.15 : 1);
         bd.style.transform = `translate(${ox}px,${H * 0.4}px) perspective(1100px) rotateX(${tilt}deg) rotateZ(${(st.bank + ((st.cx - 450) / 450) * -5).toFixed(2)}deg) scale(${zoom.toFixed(4)}) translate(${(-st.cx).toFixed(1)}px,${(-st.cy).toFixed(1)}px)`;
-        windowTo(st.cy);
+        windowTo(st.cy, tilt, zoom);
         const D = st.d;
         glow.setAttribute("stroke-dasharray", `${D} ${TOT}`);
         core.setAttribute("stroke-dasharray", `${D} ${TOT}`);
@@ -447,7 +457,7 @@ export function CircuitRun() {
         svg.setAttribute("viewBox", `0 0 ${BW} ${BH}`);
         svg.setAttribute("height", String(BH));
         svg.style.top = "";
-        chips.forEach((c) => (c.style.visibility = ""));
+        chips.forEach((c) => (c.style.display = ""));
       };
     },
     { scope: root }
