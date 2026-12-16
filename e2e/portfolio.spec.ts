@@ -187,14 +187,18 @@ test.describe("Portfolio", () => {
     const firstCard = games.locator(".game-reveal").first();
     // scroll with the DOM call: Playwright's helper first waits for the box to
     // hold still, and on a slow runner the page above is still settling
+    await expect(firstCard).toBeAttached({ timeout: 20000 });
     await firstCard.evaluate((el) => el.scrollIntoView({ block: "center" }));
     await expect(firstCard).toHaveAttribute("data-reveal", "");
 
     releaseCover();
-    await expect(firstCard.locator('img[alt="The Witcher 3: Wild Hunt cover"]')).toHaveJSProperty(
-      "complete",
-      true
-    );
+    // the page above can still grow and push the card off screen (its lazy
+    // cover then never starts), so keep it in view until the cover is in
+    const cover = firstCard.locator('img[alt="The Witcher 3: Wild Hunt cover"]');
+    await expect(async () => {
+      await firstCard.evaluate((el) => el.scrollIntoView({ block: "center" }));
+      await expect(cover).toHaveJSProperty("complete", true, { timeout: 2000 });
+    }).toPass({ timeout: 20000 });
     await expect(firstCard).toHaveAttribute("data-reveal", "in");
     await expect
       .poll(() => firstCard.evaluate((card) => Number(getComputedStyle(card).opacity)))
