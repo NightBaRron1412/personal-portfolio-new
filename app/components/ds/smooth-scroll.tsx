@@ -65,13 +65,20 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
         last = document.documentElement.scrollHeight;
       }, 180);
     };
+    // any remeasure, whoever asked for it (the seams join late stages with
+    // one), already saw the page at its height: don't follow it with another
+    const measured = () => {
+      last = document.documentElement.scrollHeight;
+    };
     const ro = new ResizeObserver(settle);
     ro.observe(document.body);
     window.addEventListener("scroll", onScroll, { passive: true });
+    ScrollTrigger.addEventListener("refresh", measured);
     return () => {
       window.clearTimeout(timer);
       ro.disconnect();
       window.removeEventListener("scroll", onScroll);
+      ScrollTrigger.removeEventListener("refresh", measured);
     };
   }, []);
 

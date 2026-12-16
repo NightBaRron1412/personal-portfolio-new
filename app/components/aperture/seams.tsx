@@ -510,7 +510,7 @@ export function Seams() {
         if (performance.now() - scrolledAt < 400) return rejoin();
         build();
         ScrollTrigger.refresh();
-      }, 120);
+      }, 300);
     };
     const mo = new MutationObserver(rejoin);
     const main = document.querySelector("main");
