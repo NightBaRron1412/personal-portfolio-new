@@ -285,7 +285,7 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
       <div
         data-dive-in
         data-dive-out
-        data-portal-sel="[data-plate] .ap-die-face" data-portal-pick="last"
+        data-portal-sel="[data-plate] .ap-die-face" data-portal-pick="last" data-portal-round
         className="sticky top-0 h-svh overflow-hidden ap-stage-fade"
       >
         <div aria-hidden className="ap-die-sky" />

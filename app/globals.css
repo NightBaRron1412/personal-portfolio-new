@@ -2755,3 +2755,17 @@ html[data-seams] [data-seam-list] > * {
     width: calc(2 * min(20vw, 20svh));
   }
 }
+/* the portal opening during a dive (seams.tsx): the portal's shape, filled
+   with the night, scaled by the camera until it covers the screen. Only its
+   transform changes, so the GPU moves it without a repaint. */
+.ap-dive-iris {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 50% 50%;
+  background:
+    radial-gradient(closest-side, transparent 72%, rgba(120, 8, 26, 0.38) 100%),
+    var(--color-obsidian, #070506);
+}

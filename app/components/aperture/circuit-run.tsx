@@ -485,6 +485,7 @@ export function CircuitRun() {
         data-dive-in
         data-dive-out
         data-portal-sel="[data-chip] .ap-cr-lid"
+        data-portal-round
         aria-hidden
         className="sticky top-0 h-svh overflow-hidden ap-stage-fade"
       >

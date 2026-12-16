@@ -1,6 +1,8 @@
 "use client";
 
 import { ScrollTrigger, gsap } from "@/lib/gsap";
+import { useEffect, useRef } from "react";
+import { useLenis } from "../ds/smooth-scroll";
 import { useMotionGSAP } from "../ds/use-motion";
 
 /**
@@ -85,6 +87,49 @@ function pickPortal(out: HTMLElement): HTMLElement | null {
   return null;
 }
 
+/**
+ * Where a portal really is on screen. getBoundingClientRect is wrong in
+ * Safari for anything inside a 3D scene (the die face, a chip lid on the
+ * tilted board, a cover in the vortex: off by a third of the screen on an
+ * iPhone), which sent the camera diving at the wrong spot. Hit-testing is
+ * right everywhere, so the box is refined by probing a grid around it.
+ */
+function where(el: HTMLElement): Box {
+  const r = el.getBoundingClientRect();
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const x0 = Math.max(0, r.left - r.width);
+  const x1 = Math.min(W - 1, r.right + r.width);
+  const y0 = Math.max(0, r.top - r.height * 1.5);
+  const y1 = Math.min(H - 1, r.bottom + r.height * 1.5);
+  const N = 14;
+  let l = Infinity;
+  let t = Infinity;
+  let rr = -Infinity;
+  let b = -Infinity;
+  let hits = 0;
+  for (let i = 0; i <= N; i++) {
+    for (let j = 0; j <= N; j++) {
+      const x = x0 + ((x1 - x0) * i) / N;
+      const y = y0 + ((y1 - y0) * j) / N;
+      // the whole stack under the point: captions often lie over the portal
+      if (!document.elementsFromPoint(x, y).some((h) => el.contains(h))) continue;
+      hits++;
+      l = Math.min(l, x);
+      rr = Math.max(rr, x);
+      t = Math.min(t, y);
+      b = Math.max(b, y);
+    }
+  }
+  if (hits >= 6) {
+    // the probes land inside the edges: widen by half a step
+    const sx = (x1 - x0) / N / 2;
+    const sy = (y1 - y0) / N / 2;
+    return { cx: (l + rr) / 2, cy: (t + b) / 2, w: rr - l + 2 * sx, h: b - t + 2 * sy };
+  }
+  return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: r.width, h: r.height };
+}
+
 /** The stage that follows `out` in the page and is tagged to be dived into. */
 function nextIn(out: HTMLElement): HTMLElement | null {
   for (const c of document.querySelectorAll<HTMLElement>("main [data-dive-in]")) {
@@ -109,7 +154,7 @@ function pullOf(out: HTMLElement, inRunway: HTMLElement) {
  */
 function seam(out: HTMLElement) {
   let inn: HTMLElement | null = null;
-  let sky: HTMLElement | null = null;
+  let iris: HTMLElement | null = null; // the portal opening, under the next stage
   let joined = false;
   // layout changes made while joined, with the inline values they replaced
   const saved: [HTMLElement, "height" | "marginTop" | "zIndex" | "position", string][] = [];
@@ -137,6 +182,8 @@ function seam(out: HTMLElement) {
 
   const freeInn = () => {
     if (!inn) return;
+    const held = inn.hasAttribute("data-dive-held");
+    inn.removeAttribute("data-dive-held");
     inn.style.position = "";
     inn.style.top = "";
     inn.style.left = "";
@@ -146,6 +193,15 @@ function seam(out: HTMLElement) {
     inn.style.transformOrigin = "";
     inn.style.clipPath = "";
     inn.style.opacity = "";
+    // a section that came back into view while its stage was held put off
+    // remeasuring its scenes (smooth-scroll.tsx): do it now
+    const sec = inn.closest<HTMLElement>("section[data-refresh-later]");
+    if (held && sec) {
+      delete sec.dataset.refreshLater;
+      ScrollTrigger.getAll()
+        .filter((t) => t.trigger instanceof Element && sec.contains(t.trigger) && t.trigger !== runway(out))
+        .forEach((t) => t.refresh());
+    }
   };
 
   const reset = () => {
@@ -161,22 +217,44 @@ function seam(out: HTMLElement) {
     out.style.opacity = "";
     out.style.visibility = "";
     freeInn();
-    if (sky) sky.style.opacity = "0";
+    if (iris) {
+      iris.style.opacity = "0";
+      iris.style.transform = "";
+    }
   };
 
   // join only where the runways meet: the out stage's runway ends right where
   // the in stage's runway starts. Checked on every refresh, since stages
   // grow once their motion starts.
+  // a section culled to save phone memory has no layout to read: open it
+  // for the measurement, then lock it again at its new height, so the page
+  // is the same length whether a section is culled or not (a page that grew
+  // as you scrolled is what made it jump)
   const joint = () => {
-    // a culled section (phones) has no layout to read: keep what we had
-    if (out.closest("section[data-cull]") || inn?.closest("section[data-cull]")) return;
+    const next = nextIn(out);
+    const shut = [out, next]
+      .map((e) => e?.closest<HTMLElement>("section[data-cull]"))
+      .filter((sec, i, all): sec is HTMLElement => !!sec && all.indexOf(sec) === i);
+    shut.forEach((sec) => {
+      sec.removeAttribute("data-cull");
+      sec.style.height = "";
+    });
+    try {
+      join();
+    } finally {
+      shut.forEach((sec) => {
+        sec.style.height = `${sec.offsetHeight}px`;
+        sec.setAttribute("data-cull", "");
+      });
+    }
+  };
+  const join = () => {
     reset();
     restore();
     joined = false;
     const next = nextIn(out);
     if (next !== inn) {
-      sky?.remove();
-      sky = null;
+      iris?.remove();
       inn = next;
     }
     if (!inn) return;
@@ -201,14 +279,12 @@ function seam(out: HTMLElement) {
     set(pull, "marginTop", `${-H * (1 + LEAD)}px`);
     if (getComputedStyle(pull).position === "static") set(pull, "position", "relative");
     set(pull, "zIndex", "20");
-    if (!sky) {
-      // the next scene's own sky, so the scene being left never shows
-      // through it; it hands over to the real sky as the dive lands
-      sky = document.createElement("div");
-      sky.className = "ap-dive-sky";
-      sky.setAttribute("aria-hidden", "true");
-      inn.prepend(sky);
+    if (!iris) {
+      iris = document.createElement("div");
+      iris.className = "ap-dive-iris";
+      iris.setAttribute("aria-hidden", "true");
     }
+    ri.prepend(iris);
   };
 
   const apply = (k: number) => {
@@ -230,7 +306,7 @@ function seam(out: HTMLElement) {
       freeInn();
       out.style.transform = "";
       out.style.visibility = "hidden";
-      if (sky) sky.style.opacity = "0";
+        if (iris) iris.style.opacity = "0";
       return;
     }
     out.style.visibility = "";
@@ -244,8 +320,7 @@ function seam(out: HTMLElement) {
       freeInn();
       const el = pickPortal(out);
       if (!el) return;
-      const r = el.getBoundingClientRect();
-      portal = { cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: r.width, h: r.height };
+      portal = where(el);
       const o = out.getBoundingClientRect();
       origin = { x: o.left, y: o.top };
       radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
@@ -274,53 +349,57 @@ function seam(out: HTMLElement) {
       const n = inn.getBoundingClientRect();
       const top = parseFloat(getComputedStyle(inn).top) || 0;
       box = { cx: n.left + n.width / 2, cy: top + n.height / 2, w: n.width, h: n.height };
+      inn.setAttribute("data-dive-held", "");
       inn.style.position = "fixed";
       inn.style.top = `${top}px`;
       inn.style.left = `${n.left}px`;
       inn.style.width = `${n.width}px`;
       inn.style.height = `${n.height}px`;
     }
-    if (!box) return;
+    if (!box || !iris) return;
     const u = portal;
     // a steady exponential fall until the portal covers the screen
     const need = round
       ? Math.hypot(W, H) / Math.min(u.w, u.h)
       : Math.max(W / u.w, H / u.h);
-    const end = Math.max(1.01, need * 1.02);
-    // a fast start (a small portal opens quickly) settling into the landing
-    const z = Math.exp(Math.log(end) * Math.pow(k, 0.75));
+    const end = Math.max(1.01, need * 1.04);
+    // f: how far the fall has gone, in zoom (0 at the portal, 1 covering);
+    // a fast start so a small portal opens quickly, settling into the landing
+    const f = Math.pow(k, 0.75);
+    const z = Math.exp(Math.log(end) * f);
     // the portal drifts to the middle of the screen as we fall
     const m = ss(0, 0.8, k);
     const px = u.cx + (W / 2 - u.cx) * m;
     const py = u.cy + (H / 2 - u.cy) * m;
-    // screen = origin + (x - origin) * z + t, solved so the portal sits at p
+    // the scene being left: the camera falls toward its portal. Only a
+    // transform moves, so the GPU does it without repainting anything.
     const tx = px - origin.x - (u.cx - origin.x) * z;
     const ty = py - origin.y - (u.cy - origin.y) * z;
     out.style.transformOrigin = "0 0";
-    out.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${z.toFixed(4)})`;
+    if (f > 0.93) {
+      // covered by the iris: drop the huge layer
+      out.style.visibility = "hidden";
+      out.style.transform = "";
+    } else {
+      out.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${z.toFixed(4)})`;
+    }
     // words don't survive a fall: the scene's captions go first
     const fo = 1 - ss(0, 0.12, k);
-    fades.forEach((f, i) => (f.style.opacity = String(fo * (was[i] === "" ? 1 : Number(was[i]) || 0))));
-    // the portal is a window: through it the next scene, full size and far
-    // away, comes toward you more slowly than the window opens (depth)
-    const pw = u.w * z;
-    const ph = u.h * z;
-    const s = Math.exp(Math.log(0.62) * (1 - ss(0, 1, k)));
-    inn.style.opacity = String(ss(0.02, 0.3, k));
-    if (sky) sky.style.opacity = String(1 - ss(0.85, 1, k));
+    fades.forEach((el, i) => (el.style.opacity = String(fo * (was[i] === "" ? 1 : Number(was[i]) || 0))));
+    // the iris: the portal's own shape, filled with the night, opening with
+    // the camera until it is the whole screen (a pupil dilating)
+    // once the scene left behind is gone, the night hands over to the sky
+    iris.style.opacity = String(ss(0, 0.06, k) * (1 - ss(0.94, 1, f)));
+    iris.style.borderRadius = round ? "50%" : `${radius}px`;
+    iris.style.width = `${u.w}px`;
+    iris.style.height = `${u.h}px`;
+    iris.style.transform = `translate3d(${(px - u.w / 2).toFixed(2)}px, ${(py - u.h / 2).toFixed(2)}px, 0) scale(${z.toFixed(4)})`;
+    // the next scene comes up out of the dark as the iris fills the screen,
+    // settling from slightly close
+    const e = ss(0.78, 0.99, f);
+    inn.style.opacity = String(e);
     inn.style.transformOrigin = "50% 50%";
-    inn.style.transform = `translate3d(${(px - box.cx).toFixed(2)}px, ${(py - box.cy).toFixed(2)}px, 0) scale(${s.toFixed(4)})`;
-    // clipped to the window, in the stage's own unscaled units
-    if (round) {
-      inn.style.clipPath = `circle(${(Math.min(pw, ph) / 2 / s).toFixed(1)}px at 50% 50%)`;
-      return;
-    }
-    const ix = (box.w - pw / s) / 2;
-    const iy = (box.h - ph / s) / 2;
-    const rad = (radius * z) / s;
-    // rect(), not inset(): once the window outgrows a narrow stage, its sky
-    // must still fill the screen around it
-    inn.style.clipPath = `rect(${iy.toFixed(1)}px ${(box.w - ix).toFixed(1)}px ${(box.h - iy).toFixed(1)}px ${ix.toFixed(1)}px round ${rad.toFixed(1)}px)`;
+    inn.style.transform = `scale(${(1.06 - 0.06 * e).toFixed(4)})`;
   };
 
   ScrollTrigger.addEventListener("refreshInit", joint);
@@ -347,42 +426,106 @@ function seam(out: HTMLElement) {
     dirty = true;
     reset();
     restore();
-    sky?.remove();
+    iris?.remove();
   };
 }
 
+/** The section under the top edge of the screen, and where it sits. Pulled
+ * sections overlap the one before, so the last one that has reached the top
+ * is the one in view. */
+function anchorNow() {
+  let el: HTMLElement | null = null;
+  let top = 0;
+  for (const s of document.querySelectorAll<HTMLElement>("main section[id]")) {
+    if (s.parentElement?.closest("section")) continue;
+    const t = s.getBoundingClientRect().top;
+    if (t > 1) break;
+    el = s;
+    top = t;
+  }
+  return el ? { el, top } : null;
+}
+
 export function Seams() {
+  const lenis = useLenis();
+  const lenisRef = useRef(lenis);
+  useEffect(() => {
+    lenisRef.current = lenis;
+  }, [lenis]);
+
   useMotionGSAP(({ reduced }) => {
     if (reduced) return;
     const html = document.documentElement;
     html.setAttribute("data-seams", "");
 
+    // A remeasure rebuilds every seam, and a seam that joins or lets go
+    // moves everything below it by up to a screen. Whatever you were looking
+    // at stays where it was: note the section at the top edge before any
+    // seam lets go (this listener is added before theirs), and scroll it back
+    // under you once the page is measured again.
+    let anchor: ReturnType<typeof anchorNow> = null;
+    const note = () => {
+      anchor = anchorNow();
+    };
+    const keep = () => {
+      const a = anchor;
+      anchor = null;
+      if (!a || !a.el.isConnected) return;
+      const d = a.el.getBoundingClientRect().top - a.top;
+      if (Math.abs(d) < 1) return;
+      const y = window.scrollY + d;
+      const l = lenisRef.current;
+      if (l) l.scrollTo(y, { immediate: true, force: true });
+      else window.scrollTo(0, y);
+    };
+    ScrollTrigger.addEventListener("refreshInit", note);
+    ScrollTrigger.addEventListener("refresh", keep);
+
     let outs: HTMLElement[] = [];
     let cleanups: (() => void)[] = [];
+    const same = () => {
+      const now = document.querySelectorAll<HTMLElement>("main [data-dive-out]");
+      return now.length === outs.length && outs.every((o, i) => o === now[i]);
+    };
     const build = () => {
       cleanups.forEach((c) => c());
       outs = Array.from(document.querySelectorAll<HTMLElement>("main [data-dive-out]"));
       cleanups = outs.map(seam);
     };
     build();
-    // sections that mount late bring stages of their own: rebuild then
-    let raf2 = 0;
-    const check = () => {
-      const now = document.querySelectorAll<HTMLElement>("main [data-dive-out]");
-      if (now.length === outs.length && outs.every((o, i) => o === now[i])) return;
-      cancelAnimationFrame(raf2);
-      raf2 = requestAnimationFrame(() => {
+    // Sections that mount late (Signals, Contact) bring stages of their own.
+    // Join them as soon as they appear, not on whatever remeasure comes next:
+    // left for later, that join happened as you scrolled into them, and the
+    // page lurched by a screen. Never mid-fling, though (see smooth-scroll).
+    let scrolledAt = 0;
+    const onScroll = () => {
+      scrolledAt = performance.now();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    let timer = 0;
+    const rejoin = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (same()) return;
+        if (performance.now() - scrolledAt < 400) return rejoin();
         build();
         ScrollTrigger.refresh();
-      });
+      }, 120);
     };
-    ScrollTrigger.addEventListener("refresh", check);
+    const mo = new MutationObserver(rejoin);
+    const main = document.querySelector("main");
+    if (main) mo.observe(main, { childList: true, subtree: true });
+    ScrollTrigger.addEventListener("refresh", rejoin);
 
     const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
     return () => {
       cancelAnimationFrame(raf);
-      cancelAnimationFrame(raf2);
-      ScrollTrigger.removeEventListener("refresh", check);
+      window.clearTimeout(timer);
+      mo.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      ScrollTrigger.removeEventListener("refresh", rejoin);
+      ScrollTrigger.removeEventListener("refreshInit", note);
+      ScrollTrigger.removeEventListener("refresh", keep);
       cleanups.forEach((c) => c());
       html.removeAttribute("data-seams");
       requestAnimationFrame(() => ScrollTrigger.refresh());
