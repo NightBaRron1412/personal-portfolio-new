@@ -384,7 +384,7 @@ export function CommitSkyline() {
           aria-hidden
           className="absolute inset-y-0 left-1/2 block h-full w-screen -translate-x-1/2"
         />
-        <p className="absolute top-[92px] left-0 font-mono text-[11.5px] text-ink-faint lg:top-[120px] lg:text-[12.5px]">
+        <p data-dive-fade className="absolute top-[92px] left-0 font-mono text-[11.5px] text-ink-faint lg:top-[120px] lg:text-[12.5px]">
           <a
             href={`https://github.com/${data?.user.login ?? LOGIN}`}
             target="_blank"

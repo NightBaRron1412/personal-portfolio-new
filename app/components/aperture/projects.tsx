@@ -343,6 +343,8 @@ function Archive() {
         data-dive-in
         data-dive-out
         data-portal-sel="[data-card]:not(.hidden) > article"
+        data-portal-solo
+        data-portal-empty
         className="group-data-[pin=on]/arc:sticky group-data-[pin=on]/arc:top-0 group-data-[pin=on]/arc:grid group-data-[pin=on]/arc:h-svh group-data-[pin=on]/arc:content-center group-data-[pin=on]/arc:overflow-hidden group-data-[pin=on]/arc:pt-20"
       >
       <div data-arc-fit>
