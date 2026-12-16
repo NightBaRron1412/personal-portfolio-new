@@ -8,7 +8,6 @@ import { Hud } from "./components/aperture/hud";
 import { Seams } from "./components/aperture/seams";
 import { GenjutsuWorld } from "./components/aperture/genjutsu-world";
 import { SmoothScroll } from "./components/ds/smooth-scroll";
-import { WorkedAt } from "./components/worked-at";
 import { Arrival } from "./components/aperture/arrival";
 import { Section } from "./components/section";
 import { sectionIndex } from "./components/nav-data";
@@ -47,8 +46,6 @@ export default function HomePage() {
           <Section id="about" index={sectionIndex("about")} title="About" meta="profile">
             <ApAbout />
           </Section>
-
-          <WorkedAt />
 
           <Section id="skills" index={sectionIndex("skills")} title="Capabilities" meta="stack">
             <ApCapabilities />

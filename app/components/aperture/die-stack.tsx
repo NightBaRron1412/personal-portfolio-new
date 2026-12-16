@@ -283,6 +283,7 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
       style={{ height: `${n * 85 + 70}svh` }}
     >
       <div
+        data-dive-in
         data-dive-out
         data-portal-sel="[data-plate] .ap-die-face" data-portal-pick="last"
         className="sticky top-0 h-svh overflow-hidden ap-stage-fade"

@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { useMotionGSAP } from "../ds/use-motion";
+import { ABOUT_TRACE, aboutAt, aboutRunway } from "./about-story";
 
 type Frame = { fn: string; at: string; when: string; proof: string };
 
@@ -58,10 +59,14 @@ export function Backtrace() {
           window.dispatchEvent(new CustomEvent(EYES_EVENT, { detail: wake }));
         }
       };
+      // inside the pinned About scene the trace prints over its beat of the
+      // scene's story; on its own, as it rises through the screen
+      const about = aboutRunway(el);
       const st = ScrollTrigger.create({
-        trigger: el,
-        start: "top 85%",
-        end: "bottom 85%",
+        trigger: about ?? el,
+        start: about ? aboutAt(about, ABOUT_TRACE[0]) : "top 85%",
+        end: about ? aboutAt(about, ABOUT_TRACE[1] - 0.06) : "bottom 85%",
+        invalidateOnRefresh: true,
         onUpdate: (self) => set(Math.min(n, Math.floor(self.progress * (n + 0.6)))),
         onLeaveBack: () => set(0),
       });
