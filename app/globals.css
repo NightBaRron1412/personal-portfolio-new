@@ -2720,3 +2720,18 @@ html[data-force-motion="false"] .ap-bt-caret {
       0 15px 0 #241619;
   }
 }
+
+/* Touch devices: a section far from the viewport renders nothing but its
+   heading (anchor jumps still land), and no layer is promoted ahead of time.
+   iOS 26 keeps backing stores for will-change and animated layers off screen,
+   and together they pushed the tab past its 2 GB limit (see SmoothScroll). */
+@media (pointer: coarse) {
+  section[data-cull] > :not([data-section-head]) {
+    display: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    will-change: auto !important;
+  }
+}
