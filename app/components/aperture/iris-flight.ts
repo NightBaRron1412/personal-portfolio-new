@@ -1,5 +1,7 @@
+import { PUPIL_CLOSED } from "./about-story";
+
 type Point = { x: number; y: number };
-type Grain = Point & { seed: number; ink: number };
+type Grain = Point & { distance: number; seed: number; ink: number };
 const tau = Math.PI * 2;
 function smooth(a: number, b: number, p: number) {
   const t = Math.max(0, Math.min(1, (p - a) / (b - a)));
@@ -26,9 +28,21 @@ export function portraitGrains(photo: HTMLImageElement) {
     if (value < 22 || Math.hypot(x * 2, y * 2.2) > 0.96) continue;
     const seed = (i * 0.6180339) % 1;
     const ink = pixels[i * 4 + 1] < value * 0.6 ? 0 : value > 140 ? 2 : 1;
-    grains.push({ x, y: y * 4 / 3, ink, seed });
+    grains.push({ x, y: y * 4 / 3, distance: Math.hypot(x, y * 4 / 3), ink, seed });
   }
   return grains;
+}
+
+// Radius in portrait widths. The CSS feather and the sampled grains
+// share the same front, so intact skin stays clear even in reverse.
+function front(p: number) {
+  return 0.76 * (1 - smooth(0.16, PUPIL_CLOSED, p));
+}
+
+export function portraitMask(width: number, p: number) {
+  const r = front(p) * width;
+  const feather = Math.min(width * 0.12, r * 0.65);
+  return `radial-gradient(circle at 53.09% 44.68%, black ${r - feather}px, transparent ${r + feather}px)`;
 }
 
 // Travel along the optic axis. The portrait dissolves inward, then the
@@ -45,7 +59,7 @@ export function irisFlight(
   const w = ctx.canvas.width / a;
   const h = ctx.canvas.height / d;
   const portraitWidth = origin.size / 0.036;
-  const travel = smooth(0.44, 0.62, p);
+  const travel = smooth(PUPIL_CLOSED, 0.65, p);
   const x = origin.x + (target.x - origin.x) * travel;
   const y = origin.y + (target.y - origin.y) * travel;
   ctx.clearRect(0, 0, w, h);
@@ -55,11 +69,17 @@ export function irisFlight(
 
   // Break the scan into flecks from the outside in. The bridge of the
   // glasses and the highlights in the eyes are the last points to leave.
-  if (p < 0.58) {
+  if (p < PUPIL_CLOSED) {
+    const radius = front(p);
     const pitch = portraitWidth / 84;
+    const close = smooth(0.44, PUPIL_CLOSED, p);
+    const ink = 1 - smooth(0.49, PUPIL_CLOSED, p);
     for (const g of grains) {
-      const start = 0.24 - 0.33 * Math.hypot(g.x, g.y) + g.seed * 0.13;
-      const age = smooth(start, start + 0.21, p);
+      const edge = g.distance - radius;
+      if (edge < -0.13) continue;
+      const scatter = smooth(-0.13, 0.02, edge);
+      const drift = smooth(-0.09 + g.seed * 0.08, 0.22 + g.seed * 0.16, edge);
+      const age = drift + (1 - drift) * close;
       if (age >= 1) continue;
       const curl = age * (1.6 + g.seed * 1.9);
       const co = Math.cos(curl), si = Math.sin(curl);
@@ -67,15 +87,15 @@ export function irisFlight(
       const dx = (g.x * co - g.y * si) * k + (g.seed - 0.5) * pitch * 0.77;
       const dy = (g.y * co + g.x * si) * k;
       const size = Math.max(0.8, pitch * (0.51 - age * 0.3));
-      ctx.globalAlpha = (0.42 + g.seed * 0.58) * (1 - age);
+      ctx.globalAlpha = scatter * ink * (0.42 + g.seed * 0.58) * (1 - age);
       ctx.fillStyle = age > 0.16 || g.ink === 0 ? "#fc1232" : g.ink === 2 ? "#ffe1dc" : "#af4852";
       ctx.fillRect(dx - size / 2, dy - size / 2, size, size);
     }
   }
 
   const enter = smooth(0.21, 0.54, p);
-  const exit = smooth(0.58, 0.8, p);
-  const drive = enter;
+  const exit = smooth(0.65, 0.83, p);
+  const drive = enter * (0.32 + 0.68 * smooth(0.41, PUPIL_CLOSED, p));
   const lens = Math.min(w, h) * 0.28;
   const light = ctx.createRadialGradient(0, 0, 0, 0, 0, lens * 2.4);
   light.addColorStop(0, "#15000800");
@@ -146,9 +166,20 @@ export function irisFlight(
       ctx.stroke();
     }
   }
+  // Keep the pupil itself visible through the converging light.
+  if (drive > 0 && p < PUPIL_CLOSED) {
+    const clear = origin.size * 1.4 * (1 - smooth(0.42, PUPIL_CLOSED, p));
+    const lens = ctx.createRadialGradient(0, 0, 0, 0, 0, clear);
+    lens.addColorStop(0.25, "#000");
+    lens.addColorStop(1, "#0000");
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = lens;
+    ctx.fillRect(-clear, -clear, clear * 2, clear * 2);
+  }
   // A single aperture edge separates the streaks from the live die.
   // Neither layer is crossfaded over the other.
-  if (p > 0.58) {
+  if (p > 0.65) {
     ctx.globalCompositeOperation = "destination-out";
     ctx.globalAlpha = 1;
     ctx.fillStyle = "#000";
@@ -160,5 +191,5 @@ export function irisFlight(
 }
 
 export function apertureRadius(w: number, h: number, p: number) {
-  return Math.hypot(w, h) * smooth(0.58, 0.82, p) ** 1.6;
+  return Math.hypot(w, h) * smooth(0.65, 0.82, p) ** 1.6;
 }

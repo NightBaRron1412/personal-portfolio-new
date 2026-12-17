@@ -6,7 +6,7 @@ import { useMotionPreference } from "../../motion-provider";
 import { cn } from "@/lib/utils";
 import { findSecret, type SecretId } from "@/lib/secrets";
 import { EYES_EVENT } from "./backtrace";
-import { ABOUT_SCAN, aboutAt, aboutRunway, eyeDive } from "./about-story";
+import { ABOUT_SCAN, aboutAt, aboutRunway, eyeDive, PUPIL_CLOSED } from "./about-story";
 
 const VERT = `
 attribute vec2 aPos;
@@ -518,7 +518,7 @@ export function ScanPortrait({
       // The passage has covered the portrait. Avoid shading invisible
       // pixels on a fling, and resume from the current playhead on reverse.
       const dive = portrait ? eyeDive.get(portrait) ?? 0 : 0;
-      if (dive >= 0.37) return;
+      if (dive >= PUPIL_CLOSED) return;
       const s = (now - t0) / 1000;
       // on touch, or when the pointer rests, the head drifts on its own
       if (now - lastMove > 1500) {

@@ -4,8 +4,8 @@ import { useRef } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { useMotionGSAP } from "../ds/use-motion";
 import { passage } from "./passage";
-import { apertureRadius, irisFlight, portraitGrains } from "./iris-flight";
-import { eyeDive } from "./about-story";
+import { apertureRadius, irisFlight, portraitGrains, portraitMask } from "./iris-flight";
+import { eyeDive, PUPIL_CLOSED } from "./about-story";
 
 // The last small viewport of every story belongs to the shared iris.
 // Match h-svh even as Safari retracts its toolbar.
@@ -141,7 +141,7 @@ export function Seams() {
         }
         const arrive =
           i === 1 || last ? 1 : ss(0, 0.16, enter);
-        const depart = throughEye ? ss(0.12, 0.39, leave)
+        const depart = throughEye ? Number(leave >= PUPIL_CLOSED)
           : scenes[i] === "games" ? ss(0.21, 0.63, leave)
           : ss(0.78, 1, leave);
         const alpha = arrive * (1 - depart);
@@ -158,6 +158,7 @@ export function Seams() {
           } else stage.style.removeProperty("--die-read");
         }
         if (throughEye && !diving) {
+          portrait.style.removeProperty("--iris-mask");
           if (leave === 1) eyeDive.set(portrait, 1);
           else eyeDive.delete(portrait);
           stage.style.removeProperty("--about-ink");
@@ -172,6 +173,9 @@ export function Seams() {
 
           if (throughEye) {
             eyeDive.set(portrait, leave);
+            if (leave > 0.16 && leave < PUPIL_CLOSED) {
+              portrait.style.setProperty("--iris-mask", portraitMask(origin.size / 0.036, leave));
+            } else portrait.style.removeProperty("--iris-mask");
             stage.style.setProperty("--about-ink", String(1 - ss(0, 0.17, leave)));
             if (light) irisFlight(light, origin, dieCenter, grains, leave);
             iris.style.opacity = String(ss(0.07, 0.22, leave) * (1 - ss(0.79, 0.95, leave)));
@@ -260,6 +264,7 @@ export function Seams() {
       }
       if (portrait) {
         eyeDive.delete(portrait);
+        portrait.style.removeProperty("--iris-mask");
         stages[0]?.style.removeProperty("--about-ink");
       }
       if (ridge) {

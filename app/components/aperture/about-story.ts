@@ -23,3 +23,6 @@ export function aboutAt(runway: HTMLElement, f: number, desktop = f) {
 // Shared by the DOM framing and the existing WebGL portrait. Nothing is
 // uploaded or read back from the canvas as the camera enters the pupil.
 export const eyeDive = new WeakMap<HTMLElement, number>();
+
+// The camera stays on the pupil until the last photo pixels have closed.
+export const PUPIL_CLOSED = 0.54;
