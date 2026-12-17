@@ -452,7 +452,7 @@ export function ScanPortrait({
     let pressEye = false;
     let tsuAt = -1e9;
     // the About backtrace has reached #0: the eyes answer with the Mangekyō
-    let woken = false;
+    let woken = !!el.closest("[data-about-runway]")?.querySelector("[data-frame]:first-child[data-cur]");
     const t0 = performance.now();
 
     const cover = () => {
@@ -724,7 +724,7 @@ export function ScanPortrait({
           scrollTrigger: {
             trigger: r,
             start: "top top",
-            end: aboutAt(r, ABOUT_SCAN[1]),
+            end: aboutAt(r, ABOUT_SCAN[1], 0.92),
             scrub: true,
             invalidateOnRefresh: true,
           },
