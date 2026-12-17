@@ -31,12 +31,10 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     instance.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => instance.raf(time * 1000);
     gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
     setLenis(instance);
 
     return () => {
       gsap.ticker.remove(tick);
-      gsap.ticker.lagSmoothing(500, 33);
       instance.destroy();
       setLenis(null);
     };

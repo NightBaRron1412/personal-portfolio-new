@@ -23,6 +23,9 @@ export function registerGsap() {
   // Sticky scenes use svh. Retracting mobile browser chrome changes
   // innerHeight without changing the story geometry.
   ScrollTrigger.config({ ignoreMobileResize: true });
+  // Keep navigation on elapsed time on touch devices too. Otherwise a slow
+  // frame stretches the iris indefinitely while the destination waits.
+  gsap.ticker.lagSmoothing(0);
   CustomEase.create("spring", `M0,0 C${EASE.spring.join(",")} 1,1`);
   CustomEase.create("outExpo", `M0,0 C${EASE.outExpo.join(",")} 1,1`);
   gsap.defaults({ ease: "spring", duration: 0.72 });
