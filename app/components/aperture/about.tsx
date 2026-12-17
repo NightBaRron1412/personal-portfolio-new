@@ -22,7 +22,7 @@ export function ApAbout() {
     <div
       data-about-runway
       data-pin={pinned ? "on" : undefined}
-      className="group/ab relative data-[pin=on]:h-[330svh] lg:data-[pin=on]:h-[152svh]"
+      className="group/ab relative data-[pin=on]:h-[216svh] lg:data-[pin=on]:h-[152svh]"
     >
       <div className="ap-track">
         <div
