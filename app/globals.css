@@ -1269,123 +1269,10 @@ button:focus-visible {
   --ap-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
-/* Live dot: the one ambient loop allowed outside the hero. */
-@keyframes ap-live-pulse {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.55;
-    transform: scale(0.84);
-  }
-}
-.ap-live-dot {
-  animation: ap-live-pulse 2.4s ease-in-out infinite;
-  box-shadow: 0 0 10px currentColor;
-}
 /* SplitText line masks: keep descenders visible while lines slide up. */
 .ap-split-line {
   padding-bottom: 0.08em;
   margin-bottom: -0.08em;
-}
-
-/* ──────────────────────────────────────────────────────────────
-   APERTURE: boot overlay, tomoe cursor
-   ────────────────────────────────────────────────────────────── */
-@property --ap-eye-w {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 0px;
-}
-@property --ap-eye-h {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 0px;
-}
-/* The intro: an almond-shaped opening in the dark, rimmed in crimson. */
-.ap-boot {
-  position: fixed;
-  inset: 0;
-  z-index: 110;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse var(--ap-eye-w) var(--ap-eye-h) at 50% 50%,
-    transparent 0 88%,
-    rgba(255, 70, 90, 0.95) 94%,
-    rgba(120, 6, 20, 0.9) 97%,
-    #050304 100%
-  );
-  animation: ap-eye-open 1.35s cubic-bezier(0.76, 0, 0.24, 1) 0.1s both;
-}
-.ap-boot-glow {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 70vw;
-  height: 2px;
-  translate: -50% -50%;
-  background: radial-gradient(
-    closest-side,
-    rgba(255, 90, 110, 1),
-    rgba(240, 24, 46, 0.6) 60%,
-    transparent
-  );
-  filter: blur(6px);
-  animation: ap-eye-glow 1.35s ease-out 0.1s both;
-}
-@keyframes ap-eye-open {
-  0% {
-    --ap-eye-w: 0px;
-    --ap-eye-h: 1px;
-  }
-  32% {
-    --ap-eye-w: 76vw;
-    --ap-eye-h: 3px;
-  }
-  44% {
-    --ap-eye-w: 80vw;
-    --ap-eye-h: 6px;
-  }
-  99% {
-    --ap-eye-w: 220vmax;
-    --ap-eye-h: 200vmax;
-    visibility: visible;
-  }
-  100% {
-    --ap-eye-w: 220vmax;
-    --ap-eye-h: 200vmax;
-    visibility: hidden;
-  }
-}
-@keyframes ap-eye-glow {
-  0% {
-    opacity: 0;
-    scale: 0 1;
-  }
-  30% {
-    opacity: 1;
-    scale: 1 1;
-  }
-  50% {
-    opacity: 1;
-    scale: 1.05 4;
-  }
-  80%,
-  100% {
-    opacity: 0;
-    scale: 1.4 30;
-  }
-}
-.ap-skip-boot .ap-boot,
-[data-force-motion="false"] .ap-boot {
-  display: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  html:not([data-force-motion="true"]) .ap-boot {
-    display: none;
-  }
 }
 
 /* Cursor: Bibata Original (GPL-3.0, public/cursors/LICENSE) recolored to ink and crimson.
@@ -1453,8 +1340,7 @@ button:focus-visible {
   inset: 0;
   width: 100%;
   height: 100%;
-  /* a touch of atmosphere: soften the limb so it never reads as a cut-out disc */
-  filter: blur(0.3px) saturate(1.05);
+
   mask-image: radial-gradient(closest-side, #000 93%, transparent 100%);
 }
 .ap-moon-halo {
@@ -1467,15 +1353,13 @@ button:focus-visible {
     rgba(160, 12, 30, 0.12) 55%,
     transparent 75%
   );
-  filter: blur(8px);
 }
 .ap-mist {
   position: absolute;
   width: 90vmax;
   height: 40vmax;
   border-radius: 999px;
-  filter: blur(40px);
-  opacity: 0.55;
+  opacity: 0.48;
 }
 .ap-mist-a {
   left: -30vmax;
@@ -1590,14 +1474,20 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
     radial-gradient(90% 60% at 10% 110%, rgba(90, 6, 20, 0.28), transparent 65%),
     var(--color-obsidian, #070506);
 }
-.ap-world-moon {
+.ap-lunar-disc {
   position: absolute;
-  top: -14vmin;
-  right: -16vmin;
-  width: 46vmin;
-  height: 46vmin;
-  /* hidden while the Arrival's moon is up: that moon morphs into this one (--ap-world-moon) */
-  opacity: calc(0.2 * var(--ap-world-moon, 1));
+  left: 50%;
+  top: 50%;
+  width: min(88vw, 58svh);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+html[data-seams] .ap-lunar-disc {
+  position: fixed;
+  left: var(--ap-moon-x, 50vw);
+  top: var(--ap-moon-y, 48svh);
+  width: var(--ap-moon-d, 80vw);
+  opacity: var(--ap-moon-o, 0);
 }
 .ap-world-mist {
   opacity: 0.32;
@@ -2746,7 +2636,7 @@ html[data-seams] [data-portrait] {
   padding: 0;
   border: 0;
   background: transparent;
-  mask-image: radial-gradient(ellipse 50% 46% at 50% 45%, black 58%, transparent 99%);
+  mask-image: radial-gradient(ellipse 50% 46% at 50% 45%, black 69%, transparent 100%);
 }
 html[data-seams] [data-ab-stage] :is([data-reel-window], figcaption, [data-portrait] canvas ~ *) {
   opacity: var(--about-ink, 1);
@@ -2779,24 +2669,24 @@ html[data-seams] [data-ab-stage] .ap-bt-frame {
   }
   html[data-seams] [data-ab-pan] > figure {
     position: absolute;
-    width: min(108vw, 86svh);
+    width: min(108vw, 72svh);
     left: 50%;
     top: 31%;
-    translate: -53.09% -44.68%;
+    translate: -50% -44.68%;
   }
   html[data-seams] [data-ab-pan] figcaption {
     display: none;
   }
   html[data-seams] [data-reel-window] {
     position: absolute;
-    inset: 44% 0 0;
+    inset: 55% 0 0;
     padding-inline: max(1.25rem, (100vw - 34rem) / 2);
     overflow: hidden;
     background: linear-gradient(transparent, #060406ef 12%, #060406 70%);
     mask-image: linear-gradient(transparent, black 13%, black 90%, transparent);
   }
   html[data-seams] [data-reel] {
-    padding-top: 11svh;
+    padding-top: 6svh;
   }
   html[data-seams] [data-credits] {
     position: static;
@@ -2855,7 +2745,10 @@ html[data-seams] .ap-ridge {
   position: sticky;
   top: 0;
   height: 92svh;
-  background: url("/images/moon-ridge.webp") 28% center / cover no-repeat;
+  background: url("/images/ridge-ascii.svg"), linear-gradient(#11030766, #060406bb), url("/images/moon-ridge.webp");
+  background-position: 28% center;
+  background-size: cover;
+  background-repeat: no-repeat;
   mask-image: linear-gradient(transparent, #000 13%, #000 64%, transparent);
 }
 .ap-signoff {
@@ -2887,9 +2780,28 @@ html[data-seams] .ap-ridge {
   .ap-contact {
     padding: min(48svh, 26rem) 0.5rem 2rem;
   }
+  /* Release the landscape with the headline, before the form crosses it. */
+  .ap-ridge {
+    bottom: auto;
+    height: min(82svh, 46rem);
+  }
+  html[data-seams] .ap-ridge {
+    height: calc(100svh + min(82svh, 46rem));
+  }
   .ap-ridge > div {
     height: min(82svh, 46rem);
     background-position: 12% top;
     mask-image: linear-gradient(transparent, #000 17%, #000 49%, transparent 86%);
   }
+}
+
+.ap-index-entry {
+  height: clamp(44px, 8svh, 72px);
+}
+@media (min-width: 1024px) {
+  .ap-index-entry { height: clamp(72px, 12svh, 115px); }
+}
+.ap-index { grid-template-rows: repeat(8, clamp(44px, 8svh, 72px)); }
+@media (min-width: 1024px) {
+  .ap-index { grid-template-rows: repeat(4, clamp(72px, 12svh, 115px)); }
 }
