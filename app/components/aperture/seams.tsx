@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { useMotionGSAP } from "../ds/use-motion";
-import { TomoeMark } from "./tomoe";
+import { eyeDive } from "./about-story";
 
 // The last small viewport of every story belongs to the shared iris.
 // Match h-svh even as Safari retracts its toolbar.
@@ -92,15 +92,16 @@ export function Seams() {
         if (diving) active = true;
         if (previous.get(stage) === key) return;
         previous.set(stage, key);
-        const alpha = ss(0.08, 0.59, enter) * (1 - ss(0.17, 0.91, leave));
+        const throughEye = i === 0 && portrait;
+        const alpha =
+          (i === 1 ? ss(0.47, 0.72, enter) : ss(0.08, 0.59, enter)) *
+          (1 - (throughEye ? ss(0.62, 0.99, leave) : ss(0.23, 0.94, leave)));
         stage.style.opacity = alpha === 1 ? "" : String(alpha);
         stage.style.pointerEvents = enter < 0.5 || leave > 0.5 ? "none" : "";
-        if (i === 0 && portrait) {
-          // Enlarge only the portrait pixels. Keep the eye marker and
-          // canvas backing dimensions stationary, including on reversal.
-          const zoom = 1 + 4 * ss(0, 0.7, leave) ** 2;
-          if (diving) portrait.style.setProperty("--eye-scale", String(zoom));
-          else portrait.style.removeProperty("--eye-scale");
+        if (throughEye && !diving) {
+          eyeDive.delete(portrait);
+          portrait.style.transform = "";
+          stage.style.removeProperty("--about-ink");
         }
         if (!diving) {
           if (stages[i + 1]) stages[i + 1].style.clipPath = "";
@@ -114,13 +115,24 @@ export function Seams() {
           const h = cuts[i].end - cuts[i].start;
           const w = window.innerWidth;
           const t = ss(0, 1, leave);
-          const travel = ss(0.14, 0.95, leave);
+          const travel = throughEye ? ss(0, 0.56, leave) : ss(0.14, 0.95, leave);
           const x = origin.x + (w / 2 - origin.x) * travel;
           const y = origin.y + (h / 2 - origin.y) * travel;
           const start = Math.min(64, origin.size / 2);
-          const radius = start + Math.hypot(w, h) * 0.62 * t ** 2;
+          if (throughEye) {
+            eyeDive.set(portrait, leave);
+            stage.style.setProperty("--about-ink", String(1 - ss(0, 0.26, leave)));
+            const scale =
+              1 +
+              (Math.max(2.6, (w / Math.max(1, origin.size / 0.036)) * 1.35) - 1) *
+                ss(0, 0.7, leave);
+            portrait.style.transform = `translate3d(${x - origin.x}px,${y - origin.y}px,0) scale(${scale})`;
+          }
+          const radius = throughEye
+            ? Math.hypot(w, h) * 0.6 * ss(0.46, 1, leave) ** 1.65
+            : start + Math.hypot(w, h) * 0.62 * t ** 2;
           const intensity = ss(0, 0.18, leave) * (1 - ss(0.55, 0.96, leave));
-          iris.style.opacity = String(intensity);
+          iris.style.opacity = throughEye ? "0" : String(intensity);
           iris.style.transform = `translate3d(${x - 128}px,${y - 128}px,0) scale(${radius / 80}) rotate(${t * 120}deg)`;
           // The contact form stays in normal flow for the mobile keyboard.
           if (next.hasAttribute("data-dive-out")) {
@@ -134,6 +146,7 @@ export function Seams() {
 
     const nextWidth = new Map<HTMLElement, number>();
     const measure = () => {
+      if (portrait) portrait.style.transform = "";
       origins.clear();
       previous.clear();
       for (const stage of stages) nextWidth.set(stage, stage.offsetWidth);
@@ -168,15 +181,15 @@ export function Seams() {
       for (const stage of stages) {
         stage.style.opacity = stage.style.clipPath = stage.style.pointerEvents = "";
       }
-      portrait?.style.removeProperty("--eye-scale");
+      if (portrait) {
+        eyeDive.delete(portrait);
+        portrait.style.transform = "";
+        stages[0]?.style.removeProperty("--about-ink");
+      }
       iris.style.opacity = "";
       html.removeAttribute("data-seams");
     };
   });
 
-  return (
-    <div ref={ring} className="ap-dive-iris" aria-hidden>
-      <TomoeMark ring={false} />
-    </div>
-  );
+  return <div ref={ring} className="ap-dive-iris" aria-hidden />;
 }

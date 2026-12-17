@@ -1,6 +1,6 @@
 /** The share of About's pinned story each beat takes (the rest is the hold at the end). */
 export const ABOUT_SCAN = [0, 0.3] as const;
-export const ABOUT_TRACE = [0.3, 0.8] as const;
+export const ABOUT_TRACE = [0.3, 0.86] as const;
 
 /** About's runway, when About is one pinned scene (motion on). */
 export function aboutRunway(el: Element) {
@@ -18,3 +18,7 @@ export function aboutAt(runway: HTMLElement, f: number) {
     return `top ${(-f * story).toFixed(0)}px`;
   };
 }
+
+// Shared by the DOM framing and the existing WebGL portrait. Nothing is
+// uploaded or read back from the canvas as the camera enters the pupil.
+export const eyeDive = new WeakMap<HTMLElement, number>();
