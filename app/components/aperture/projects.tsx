@@ -267,7 +267,7 @@ function Archive() {
                     className={cn("ap-index-entry", tag !== "All" && p.tag !== tag && "hidden")}
                   >
                     <article className="flex h-full items-center gap-3 border-t border-hairline sm:gap-6">
-                      <span aria-hidden className="font-mono text-xs text-ember-text">
+                      <span aria-hidden data-seam-copy className="font-mono text-xs text-ember-text">
                         0{index + 1}
                       </span>
                       <div className="min-w-0 flex-1">
