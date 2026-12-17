@@ -1322,19 +1322,6 @@ button:focus-visible {
   }
 }
 
-/* Hero atmosphere: blood moon, mist, crows crossing. Sits above the opaque eye canvas in screen blend. */
-.ap-atmo {
-  mix-blend-mode: screen;
-}
-.ap-moon {
-  position: absolute;
-  top: calc(1% - 12vmin);
-  right: -30vmin;
-  width: 70vmin;
-  height: 70vmin;
-  opacity: 0.55;
-  animation: ap-moon-breathe 9s ease-in-out infinite alternate;
-}
 .ap-moon-img {
   position: absolute;
   inset: 0;
@@ -1372,21 +1359,6 @@ button:focus-visible {
   top: 8vmax;
   background: radial-gradient(closest-side, rgba(90, 6, 18, 0.6), transparent);
   animation: ap-mist-drift 34s ease-in-out -12s infinite alternate-reverse;
-}
-@media (min-width: 640px) {
-  .ap-moon {
-    top: calc(2% - 20vmin);
-    right: -32vmin;
-    width: 90vmin;
-    height: 90vmin;
-    opacity: 0.7;
-  }
-}
-@keyframes ap-moon-breathe {
-  to {
-    opacity: 0.85;
-    transform: scale(1.02);
-  }
 }
 @keyframes ap-mist-drift {
   to {
@@ -2821,4 +2793,37 @@ html[data-seams] .ap-ridge {
   html[data-seams] .ap-bt-proof {
     font-size: 1rem;
   }
+}
+
+.ap-sound-cue {
+  position: absolute;
+  bottom: calc(100% + clamp(1rem, 4svh, 3rem));
+  left: 50%;
+  translate: -50% 0;
+}
+.ap-sound-invite {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font: 500 0.6875rem/1 var(--font-jetbrains), monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: #ff8793;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+html[data-sound-invite][data-seams] .ap-sound-invite {
+  opacity: 1;
+}
+@media (min-width: 768px) {
+  .ap-sound-cue {
+    bottom: 100%;
+    left: auto;
+    right: 2rem;
+    translate: none;
+  }
+}
+@media (prefers-reduced-motion: reduce), (max-height: 560px) {
+  .ap-sound-cue { display: none; }
 }
