@@ -177,9 +177,13 @@ export function ApertureHero() {
         ref={section}
         id="home"
         aria-label="Intro"
-        className="relative z-0 h-svh min-h-[600px] w-full overflow-hidden text-ink"
+        className="relative z-0 h-lvh min-h-[600px] w-full overflow-hidden text-ink"
       >
+        {/* The hero fills the large viewport so the pinned dive reaches under
+            iPhone Safari's retracting toolbar. The eye keeps its first-screen
+            framing inside a small-viewport frame. */}
         <div ref={scene} className="absolute inset-0 bg-obsidian">
+          <div className="absolute inset-x-0 top-0 h-svh min-h-[600px]">
           {/* Keep the eye and name on separate lines of sight. */}
           <div
             ref={stage}
@@ -199,6 +203,7 @@ export function ApertureHero() {
           </div>
 
           <HeroAtmosphere />
+          </div>
 
           {/* vertical Sharingan lettering on the right edge */}
           <div
@@ -216,13 +221,13 @@ export function ApertureHero() {
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-linear-to-t from-obsidian via-obsidian/65 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[calc(62%+100lvh-100svh)] bg-linear-to-t from-obsidian via-obsidian/65 to-transparent"
           />
         </div>
 
         <div
           ref={copy}
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 mx-auto max-w-6xl px-5 pb-10 sm:px-8 sm:pb-14 lg:pb-16"
+          className="pointer-events-none absolute inset-x-0 bottom-[calc(100lvh-100svh)] z-10 mx-auto max-w-6xl px-5 pb-10 sm:px-8 sm:pb-14 lg:pb-16"
         >
           <h1
             ref={name}
@@ -269,7 +274,7 @@ export function ApertureHero() {
 
         <div
           ref={cue}
-          className="absolute right-5 bottom-10 z-10 hidden flex-col items-end gap-3 font-mono text-[11px] tracking-[0.14em] text-ink-faint uppercase sm:right-8 sm:bottom-14 md:flex lg:bottom-16"
+          className="absolute right-5 bottom-[calc(2.5rem+100lvh-100svh)] z-10 hidden flex-col items-end gap-3 font-mono text-[11px] tracking-[0.14em] text-ink-faint uppercase sm:right-8 sm:bottom-[calc(3.5rem+100lvh-100svh)] md:flex lg:bottom-[calc(4rem+100lvh-100svh)]"
         >
           {stillEye ? null : (
             <>

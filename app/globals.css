@@ -2595,16 +2595,18 @@ html[data-seams] [data-seam-list] > * {
 .ap-track {
   display: contents;
 }
+/* The tracks overlap by one stage, and a stage is the large viewport so it
+   reaches under a retracting iPhone toolbar instead of leaving a band. */
 html[data-seams] .ap-track {
   display: block;
   position: relative;
-  top: -100svh;
-  height: calc(100% + 200svh);
+  top: -100lvh;
+  height: calc(100% + 200lvh);
   pointer-events: none;
 }
 html[data-seams] [data-about-runway] > .ap-track {
   top: 0;
-  height: calc(100% + 100svh);
+  height: calc(100% + 100lvh);
 }
 html[data-seams] .ap-track > * {
   pointer-events: auto;
