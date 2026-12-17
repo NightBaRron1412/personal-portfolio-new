@@ -20,7 +20,9 @@ import { cn } from "@/lib/utils";
 const SRC = "/audio/senya.mp3";
 const LS_KEY = "music-on";
 // No keydown (a screen reader's first Tab would start audio) and no touchend (fires on scroll).
-const GESTURES = ["click"] as const;
+// Mobile Safari can suppress clicks on a noninteractive part of the sky.
+// Native scrolling cancels the pointer before pointerup.
+const GESTURES = ["pointerup", "click"] as const;
 
 // localStorage throws when the browser blocks site data; never let that crash the page.
 const saved = () => {
@@ -162,7 +164,11 @@ export function MusicPlayer({ className }: { className?: string }) {
 
     const onGesture = (event: MouseEvent) => {
       // A scroll, keyboard action or explicit mute must never start the track.
-      if (!event.detail || (event.target instanceof Element && event.target.closest("[data-music]"))) return;
+      if (event.target instanceof Element && event.target.closest("[data-music]")) return;
+      if (event.type === "pointerup") {
+        const pointer = event as PointerEvent;
+        if (pointer.pointerType !== "touch" || !pointer.isPrimary) return;
+      } else if (!event.detail || wantRef.current) return;
       play();
     };
     const onArcade = () => {
