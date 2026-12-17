@@ -3,8 +3,7 @@
  *
  * Flight alternates flapping and gliding with a wandering climb and dive, birds
  * travel in loose groups, and now and then one dissolves into drifting feathers
- * and embers, like Itachi's crow genjutsu. The canvas carries a crimson
- * drop-shadow in CSS that rims every silhouette in one pass.
+ * and embers, like Itachi's crow genjutsu.
  */
 
 /**
@@ -17,7 +16,18 @@ const ATLAS_SRC = "/crows/crow-atlas.webp";
 const ATLAS = { w: 264, h: 370, frames: 25, ax: 131, ay: 208 } as const;
 const LENGTH = 258;
 /** Frame with the wings held out level, used while gliding. */
-const GLIDE_FRAME = 8;
+const GLIDE_FRAME = 7;
+const tau = Math.PI * 2;
+const spread = (GLIDE_FRAME + 0.5) / ATLAS.frames;
+
+// Three wingbeats and a coast. Sampling by distance makes the same pose
+// reappear when the reader reverses scroll, even during a held glide.
+export function wingStroke(beats: number, seed: number) {
+  const cycle = 4.2 + 0.5 * Math.sin(seed * 7.13);
+  const t = (beats * (1 + 0.14 * Math.cos(seed * 2.1)) + seed * 1.618) % cycle;
+  const glide = clamp(Math.min(t - 3, cycle - t) * 5, 0, 1);
+  return { phase: tau * (spread + Math.min(3, t)), glide };
+}
 
 /** A loose feather: "duck feather" by weirdybeardy (OpenGameArt, CC0), tinted ink-dark. */
 const FEATHER_SRC = "/crows/feather.webp";
@@ -97,16 +107,19 @@ export function drawCrow(ctx: CanvasRenderingContext2D, c: Crow) {
   if (!atlas) return;
   const r = ATLAS;
   const turn = (((c.phase / (Math.PI * 2)) % 1) + 1) % 1;
-  const frame = c.glide > 0.55 ? GLIDE_FRAME : Math.floor(turn * r.frames) % r.frames;
+  const frame = Math.floor(turn * r.frames);
   const facing = c.vx >= 0 ? 1 : -1;
   const pitch = clamp(Math.atan2(c.vy, Math.abs(c.vx) + 1e-3), -0.5, 0.5) * 0.7;
   // size is pixels per body unit; the bird is about 1.45 units beak to tail
   const k = (c.size * 1.45) / LENGTH;
   ctx.save();
   ctx.globalAlpha = c.alpha;
-  ctx.translate(c.x, c.y);
+  const bank = Math.sin(c.seed * 3.7 + c.x * 0.009) * (0.11 + 0.16 * c.glide);
+  const lift = Math.cos(c.phase - 0.45) * c.size * 0.055 * (1 - c.glide);
+  ctx.translate(c.x, c.y + lift);
   ctx.scale(facing * k, k);
-  ctx.rotate(pitch);
+  ctx.rotate(pitch + bank * 0.46);
+  ctx.transform(1, 0, bank, 1 - Math.abs(bank) * 0.55, 0, 0);
   ctx.drawImage(atlas, frame * r.w, 0, r.w, r.h, -r.ax, -r.ay, r.w, r.h);
   ctx.restore();
 }
@@ -201,8 +214,13 @@ export function stepCrow(c: Crow, dt: number, t: number, speed: number) {
     c.gliding = !c.gliding;
     c.modeLeft = c.gliding ? rand(0.7, 1.8) : rand(1.1, 2.8);
   }
-  c.glide = clamp(c.glide + (c.gliding ? dt * 2.2 : -dt * 3), 0, 1);
-  c.phase += dt * Math.PI * 2 * c.hz * (1 - c.glide * 0.92);
+  // Finish the current stroke before locking the wings at full extension.
+  const remaining = (spread + 1 - ((c.phase / tau) % 1)) % 1;
+  const step = dt * c.hz;
+  const hold = c.gliding && (c.glide > 0 || remaining <= step);
+  if (!hold) c.phase += tau * step;
+  else c.phase = spread * tau;
+  c.glide = hold ? Math.min(1, c.glide + dt * 3) : 0;
 
   const dir = c.vx >= 0 ? 1 : -1;
   const wander = Math.sin(t * 0.45 + c.seed) * 0.16 + Math.sin(t * 1.1 + c.seed * 3) * 0.06;
@@ -312,82 +330,6 @@ export class CrowSky {
   draw(ctx: CanvasRenderingContext2D) {
     ctx.clearRect(0, 0, this.w, this.h);
     const live = this.crows.filter((c) => !c.wait || c.wait <= 0).sort((a, b) => a.depth - b.depth);
-    for (const c of live) drawCrow(ctx, c);
-    for (const f of this.feathers) drawFeather(ctx, f);
-  }
-}
-
-/** A murder of crows scattering out of a point, flying past the viewer and breaking into feathers. */
-export class CrowBurst {
-  private crows: Crow[] = [];
-  private feathers: Feather[] = [];
-  private w = 0;
-  private h = 0;
-
-  resize(w: number, h: number) {
-    this.w = w;
-    this.h = h;
-  }
-
-  get active() {
-    return this.crows.length > 0 || this.feathers.length > 0;
-  }
-
-  burst(fx: number, fy: number, count: number) {
-    const ox = fx * this.w;
-    const oy = fy * this.h;
-    const unit = clamp(this.w / 1400, 0.6, 1.2);
-    this.feathers = [];
-    this.crows = Array.from({ length: count }, (_, i) => {
-      const angle = (i / count) * Math.PI * 2 + rand(-0.3, 0.3);
-      const speed = rand(260, 520) * unit;
-      return {
-        x: ox + rand(-20, 20),
-        y: oy + rand(-14, 14),
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed * 0.65 - 60,
-        size: rand(5, 9) * unit,
-        depth: rand(0, 1),
-        alpha: 0,
-        phase: rand(0, Math.PI * 2),
-        hz: rand(4.2, 5.4),
-        glide: 0,
-        gliding: false,
-        modeLeft: 99,
-        seed: rand(0, 100),
-        age: -rand(0, 0.25),
-        life: rand(1.1, 1.6),
-        grow: rand(55, 110) * unit,
-      };
-    });
-  }
-
-  step(dt: number) {
-    for (const c of this.crows) {
-      c.age += dt;
-      if (c.age < 0) continue;
-      const k = c.age / (c.life ?? 1);
-      c.vx *= 1 + dt * 0.9;
-      c.vy = c.vy * (1 + dt * 0.9) - dt * 40;
-      c.x += c.vx * dt;
-      c.y += c.vy * dt;
-      c.phase += dt * Math.PI * 2 * c.hz;
-      c.size = lerp(c.size, c.grow ?? 80, Math.min(1, dt * 1.6));
-      c.alpha = Math.min(1, k / 0.15);
-      if (k >= 1) {
-        // the genjutsu breaks: each bird scatters into feathers
-        dissolve(c, this.feathers, 6);
-        c.dead = true;
-      }
-    }
-    this.crows = this.crows.filter((c) => !c.dead);
-    for (const f of this.feathers) stepFeather(f, dt);
-    this.feathers = this.feathers.filter((f) => f.age < f.life);
-  }
-
-  draw(ctx: CanvasRenderingContext2D) {
-    ctx.clearRect(0, 0, this.w, this.h);
-    const live = this.crows.filter((c) => c.age >= 0).sort((a, b) => a.size - b.size);
     for (const c of live) drawCrow(ctx, c);
     for (const f of this.feathers) drawFeather(ctx, f);
   }

@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 type EyebrowProps = {
   children: ReactNode;
-  /** live: pulsing ember dot (current, happening now). idle: static grey dot (past). */
+  /** live: ember tick (current, happening now). idle: static grey dot (past). */
   dot?: "live" | "idle" | "none";
   className?: string;
 };
@@ -18,7 +18,7 @@ export function Eyebrow({ children, dot = "none", className }: EyebrowProps) {
       )}
     >
       {dot === "live" ? (
-        <span aria-hidden className="ap-live-dot size-1.5 shrink-0 rounded-full bg-ember text-ember" />
+        <span aria-hidden className="h-px w-3 shrink-0 bg-ember" />
       ) : null}
       {dot === "idle" ? <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-ink-faint" /> : null}
       <span>{children}</span>

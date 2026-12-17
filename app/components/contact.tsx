@@ -2,20 +2,14 @@
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { contactSchema as schema } from "@/lib/contact";
+import type { contactSchema as schema } from "@/lib/contact";
 import type { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { Ridge } from "./aperture/ridge";
 import toast from "react-hot-toast";
-import { Copy, Github, Linkedin, Mail, Send } from "lucide-react";
+import { ArrowUpRight, Copy, Send } from "lucide-react";
 import { profile } from "@/data/profile";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
-import { Reveal } from "./reveal";
-import { ShinyButton } from "@/components/ui/shiny-button";
-import { WorldMap } from "./world-map";
-
-
-
 type FormValues = z.infer<typeof schema>;
 
 const email = profile.contact.email;
@@ -28,7 +22,19 @@ export function Contact() {
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<FormValues>({ resolver: zodResolver(schema) });
+  } = useForm<FormValues>({
+    async resolver(...args) {
+      const modules = await Promise.all([
+        import("@/lib/contact"),
+        import("@hookform/resolvers/zod"),
+      ]).catch(() => null);
+      if (!modules) {
+        return { values: {}, errors: { root: { type: "load", message: "Couldn’t load the form. Try again or email me." } } };
+      }
+      const [{ contactSchema }, { zodResolver }] = modules;
+      return zodResolver(contactSchema)(...args);
+    },
+  });
 
   const onSubmit = async (values: FormValues) => {
     setLoading(true);
@@ -42,14 +48,16 @@ export function Contact() {
       });
       if (res.status === 429) {
         const seconds = Math.max(1, Number(res.headers.get("Retry-After")) || 60);
-        setFeedback(`Please wait ${seconds} seconds before trying again. Your message is still here.`);
+        setFeedback(
+          `Please wait ${seconds} seconds before trying again. Your message is still here.`
+        );
         return;
       }
       if (!res.ok) throw new Error("Failed");
-      setFeedback("Message sent, thank you. I’ll get back to you soon.");
+      setFeedback("Message sent. Thanks for writing.");
       reset();
     } catch {
-      setFeedback("Couldn’t send your message. Your draft is still here; try again or use the email link.");
+      setFeedback("Couldn’t send your message. Your draft is safe. Try again or email me.");
     } finally {
       setLoading(false);
     }
@@ -65,136 +73,127 @@ export function Contact() {
   };
 
   const links = [
-    { icon: Mail, label: email, href: `mailto:${email}` },
-    { icon: Github, label: "github.com/NightBaRron1412", href: profile.social.github },
-    { icon: Github, label: "github.com/ashetaia-amd · AMD", href: profile.social.githubAmd },
-    { icon: Linkedin, label: "linkedin.com/in/ashetaia", href: profile.social.linkedin },
+    ["GitHub", profile.social.github],
+    ["AMD GitHub", profile.social.githubAmd],
+    ["LinkedIn", profile.social.linkedin],
   ];
 
   return (
-    <div className="grid gap-4 lg:grid-cols-12">
-      {/* Left — invitation + direct */}
-      <Reveal className="lg:col-span-5">
-        <div className="panel ticks relative flex h-full flex-col overflow-hidden p-6">
-          <p className="font-display text-2xl leading-tight text-text-primary">
-            Have a hard systems problem?
+    <div data-dive-in className="ap-contact relative isolate">
+      <Ridge />
+      <div className="ap-signoff-track">
+        <div className="ap-signoff">
+          <h3 className="font-headline text-[min(18cqi,7.25rem)] whitespace-nowrap leading-[0.91] font-extrabold tracking-[-0.055em] text-ink">
+            Send me
+            <br />
+            the <span className="text-ember-text">trace.</span>
+          </h3>
+          <p className="mt-5 max-w-[36ch] text-base leading-relaxed text-ink-muted">
+            A stubborn bug, a performance puzzle, or an idea you want to build. I read every message.
           </p>
-          <p className="mt-3 text-sm leading-relaxed text-text-secondary">
-            Drivers, performance, reproducibility, verification, or just want to
-            compare notes. I read every message and reply within a day or two.
-          </p>
-
-          <div className="mt-6 space-y-2">
-            {links.map((l) => {
-              const Icon = l.icon;
-              const external = l.href.startsWith("http");
-              return (
-                <div key={l.label} className="flex items-center gap-3">
-                  <a
-                    href={l.href}
-                    {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="group flex min-w-0 flex-1 items-center gap-3 rounded-lg border border-border-subtle bg-surface px-3 py-2.5 transition-colors hover:border-accent"
-                  >
-                    <Icon className="h-4 w-4 shrink-0 text-text-secondary transition-colors group-hover:text-accent" />
-                    <span className="mono truncate text-xs text-text-secondary group-hover:text-text-primary">
-                      {l.label}
-                    </span>
-                  </a>
-                  {l.icon === Mail ? (
-                    <button
-                      onClick={copyEmail}
-                      aria-label="Copy email"
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-subtle text-text-secondary transition-colors hover:border-accent hover:text-accent"
-                    >
-                      <Copy className="h-3.5 w-3.5" />
-                    </button>
-                  ) : null}
-                </div>
-              );
-            })}
+          <div className="mt-4 flex items-center gap-2">
+            <a
+              href={`mailto:${email}`}
+              className="font-headline text-[clamp(1.15rem,2vw,1.7rem)] font-semibold tracking-tight text-ink underline decoration-ember/70 underline-offset-8 hover:text-ember-text"
+            >
+              {email}
+            </a>
+            <button
+              type="button"
+              onClick={copyEmail}
+              aria-label="Copy email"
+              className="grid size-11 place-items-center text-ink-muted hover:text-ember-text"
+            >
+              <Copy aria-hidden size={16} />
+            </button>
           </div>
-
-          <div className="mono mt-5 flex items-center gap-2 text-xs text-text-faint">
-            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
-            based in Ontario, Canada · open to interesting work
-          </div>
-
-          {/* dotted world map — the places I've worked from */}
-          <div className="relative mt-6 flex-1">
-            <WorldMap className="opacity-90" />
-          </div>
+          <ul className="mt-3 flex flex-wrap gap-x-5 font-mono text-[12px] text-ink-muted">
+            {links.map(([label, href]) => (
+              <li key={href}>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-1 hover:text-ember-text"
+                >
+                  {label}
+                  <ArrowUpRight aria-hidden size={13} />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
-      </Reveal>
-
-      {/* Right — form */}
-      <Reveal delay={90} className="lg:col-span-7">
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          aria-busy={loading}
-          noValidate
-          className="panel space-y-4 p-6"
-          suppressHydrationWarning
-        >
-          {/* honeypot */}
-          <input
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden
-            className="hidden"
-            {...register("website")}
-          />
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="cf-name" label="Name" error={errors.name?.message}>
-              <Input
-                id="cf-name"
-                autoComplete="name"
-                maxLength={80}
-                placeholder="Your name"
-                aria-invalid={!!errors.name}
-                aria-describedby={errors.name ? "cf-name-error" : undefined}
-                {...register("name")}
-              />
-            </Field>
-            <Field id="cf-email" label="Email" error={errors.email?.message}>
-              <Input
-                id="cf-email"
-                autoComplete="email"
-                maxLength={200}
-                type="email"
-                placeholder="you@example.com"
-                aria-invalid={!!errors.email}
-                aria-describedby={errors.email ? "cf-email-error" : undefined}
-                {...register("email")}
-              />
-            </Field>
-          </div>
-          <Field id="cf-message" label="Message" error={errors.message?.message}>
-            <Textarea
-              id="cf-message"
-              maxLength={5000}
-              rows={6}
-              placeholder="What are you working on?"
-              aria-invalid={!!errors.message}
-              aria-describedby={errors.message ? "cf-message-error" : undefined}
-              {...register("message")}
+      </div>
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        aria-busy={loading}
+        noValidate
+        className="space-y-7"
+        suppressHydrationWarning
+      >
+        {/* honeypot */}
+        <input
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden
+          className="hidden"
+          {...register("website")}
+        />
+        <div className="grid gap-7 sm:grid-cols-2">
+          <Field id="cf-name" label="Name" error={errors.name?.message}>
+            <Input
+              id="cf-name"
+              autoComplete="name"
+              maxLength={80}
+              placeholder="Your name"
+              aria-invalid={!!errors.name}
+              aria-describedby={errors.name ? "cf-name-error" : undefined}
+              {...register("name")}
             />
           </Field>
-
-          <ShinyButton
+          <Field id="cf-email" label="Email" error={errors.email?.message}>
+            <Input
+              id="cf-email"
+              autoComplete="email"
+              maxLength={200}
+              type="email"
+              placeholder="you@example.com"
+              aria-invalid={!!errors.email}
+              aria-describedby={errors.email ? "cf-email-error" : undefined}
+              {...register("email")}
+            />
+          </Field>
+        </div>
+        <Field id="cf-message" label="Message" error={errors.message?.message}>
+          <Textarea
+            id="cf-message"
+            maxLength={5000}
+            rows={4}
+            placeholder="What are you working on?"
+            aria-invalid={!!errors.message}
+            aria-describedby={errors.message ? "cf-message-error" : undefined}
+            {...register("message")}
+          />
+        </Field>
+        <div className="flex flex-wrap items-center gap-4">
+          <button
             type="submit"
             disabled={loading}
-            className="h-11 w-full disabled:opacity-60"
+            className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-[#d81428] px-6 font-body text-[15px] font-semibold text-white transition-[background-color,box-shadow] duration-300 hover:bg-[#ef1a31] hover:shadow-[0_0_30px_rgba(240,24,46,0.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember-text disabled:opacity-60"
           >
-            <span className="inline-flex items-center gap-2">
-              {loading ? "Sending…" : "Send message"}
-              {!loading ? <Send className="h-4 w-4" /> : null}
-            </span>
-          </ShinyButton>
-          <p role="status" aria-live="polite" className="min-h-5 text-sm leading-relaxed text-text-secondary">{feedback}</p>
-        </form>
-      </Reveal>
+            {loading ? "Sending…" : "Send message"}
+            {!loading ? <Send aria-hidden className="size-4" /> : null}
+          </button>
+          <p
+            role="status"
+            aria-live="polite"
+            className="min-h-5 flex-1 font-body text-[14px] leading-relaxed text-ink-muted"
+          >
+            {errors.root?.message ?? feedback}
+          </p>
+        </div>
+      </form>
     </div>
   );
 }
@@ -212,7 +211,10 @@ function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="eyebrow block">
+      <label
+        htmlFor={id}
+        className="block font-mono text-[11px] tracking-[0.14em] text-ink-muted uppercase"
+      >
         {label}
       </label>
       {children}

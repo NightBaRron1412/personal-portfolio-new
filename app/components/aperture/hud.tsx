@@ -1,15 +1,31 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { NAV_LINKS } from "../nav-data";
+import { SECTIONS as PAGE_SECTIONS } from "../nav-data";
+import { SECRETS, foundSecrets } from "@/lib/secrets";
+import { cn } from "@/lib/utils";
+import { useDocksHidden } from "../ds/use-docks";
 
-const SECTIONS = [{ id: "home", label: "Intro" }, ...NAV_LINKS];
+const SECTIONS = [{ id: "home", label: "Intro" }, ...PAGE_SECTIONS];
 
 /** Corner readout on large screens: Toronto time, current section, scroll depth. */
 export function Hud() {
   const [time, setTime] = useState("");
   const [section, setSection] = useState(0);
   const [depth, setDepth] = useState(0);
+  const [secrets, setSecrets] = useState(0);
+  const docksHidden = useDocksHidden();
+
+  useEffect(() => {
+    const sync = () => setSecrets(foundSecrets().length);
+    sync();
+    window.addEventListener("secret:found", sync);
+    window.addEventListener("secrets:reset", sync);
+    return () => {
+      window.removeEventListener("secret:found", sync);
+      window.removeEventListener("secrets:reset", sync);
+    };
+  }, []);
 
   useEffect(() => {
     const fmt = new Intl.DateTimeFormat("en-CA", {
@@ -26,38 +42,47 @@ export function Hud() {
   }, []);
 
   useEffect(() => {
-    let frame = 0;
+    let height = 1;
+    let tops: number[] = [];
     const update = () => {
-      frame = 0;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setDepth(max > 0 ? Math.round((window.scrollY / max) * 100) : 0);
+      const y = window.scrollY;
+      setDepth(Math.min(100, Math.max(0, Math.round(y * 100 / height))));
+      setSection(Math.max(0, tops.filter((top) => top <= y).length - 1));
+    };
+    const measure = () => {
       const probe = window.innerHeight * 0.45;
-      let current = 0;
-      SECTIONS.forEach((s, i) => {
-        const el = document.getElementById(s.id);
-        if (el && el.getBoundingClientRect().top <= probe) current = i;
+      height = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      tops = SECTIONS.map(({ id }) => {
+        const node = document.getElementById(id);
+        return node ? window.scrollY + node.getBoundingClientRect().top - probe : Infinity;
       });
-      setSection(current);
+      update();
     };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    const resize = new ResizeObserver(measure);
+    resize.observe(document.body);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", measure);
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      resize.disconnect();
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", measure);
     };
   }, []);
 
   return (
     <div
       aria-hidden
-      className="pointer-events-none fixed right-24 bottom-7 z-40 hidden items-center gap-4 font-mono text-[10.5px] tracking-[0.16em] text-ink-faint uppercase tabular-nums lg:flex"
+      className={cn(
+        "pointer-events-none fixed right-20 bottom-6 z-40 hidden items-center gap-4 px-3.5 py-2 font-mono text-[10.5px] tracking-[0.16em] text-ink-faint uppercase tabular-nums [text-shadow:0_1px_5px_black] transition-[opacity,transform] duration-500 lg:flex",
+        docksHidden && "translate-y-3 opacity-0"
+      )}
     >
-      <span>TOR {time}</span>
+      {secrets > 0 && (
+        <span className="hidden min-[1680px]:inline">
+          Secrets {secrets}/{SECRETS.length}
+        </span>
+      )}
+      <span className="hidden min-[1680px]:inline">TOR {time}</span>
       <span className="text-ember-text">
         {String(section).padStart(2, "0")} / {String(SECTIONS.length - 1).padStart(2, "0")} ·{" "}
         {SECTIONS[section].label}

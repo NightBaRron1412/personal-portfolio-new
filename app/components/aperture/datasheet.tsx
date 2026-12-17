@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { profile } from "@/data/profile";
 import { useMotionGSAP } from "../ds/use-motion";
+import { storyEnd } from "./seams";
 
 const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ss = (a: number, b: number, x: number) => {
@@ -52,8 +53,8 @@ const SHEETS: Sheet[] = degrees
 const PRIZE = awards.find((a) => a.issuer === "HUAWEI");
 
 /**
- * Education as two part datasheets. The section pins; the first sheet slides
- * in and its GPA gauge fills, the second sheet covers it and fills, then the
+ * Education as two datasheets. The section pins; the first sheet slides
+ * in and its final GPA prints, then the second sheet replaces it, then the
  * HUAWEI global first prize is stamped onto the page as a hanko seal and its
  * title wipes in below. Everything is scrubbed by the scroll.
  */
@@ -64,21 +65,18 @@ export function Datasheet() {
     () => {
       const el = root.current;
       if (!el) return;
-      const stage = el.querySelector<HTMLElement>("[data-stage]")!;
-      const sheets = [...el.querySelectorAll<HTMLElement>("[data-sheet]")].map((s, i) => ({
+      const sheets = [...el.querySelectorAll<HTMLElement>("[data-sheet]")].map((s) => ({
         el: s,
-        arc: s.querySelector<SVGCircleElement>("[data-arc]")!,
-        val: s.querySelector<HTMLElement>("[data-val]")!,
+        window: s.parentElement!,
         body: s.querySelector<HTMLElement>("[data-print]")!,
         scan: s.querySelector<HTMLElement>("[data-scan]")!,
-        d: SHEETS[i],
       }));
+      const reader = el.querySelector<HTMLElement>("[data-reader]")!;
       const seal = el.querySelector<HTMLElement>("[data-seal]");
       const splash = el.querySelector<HTMLElement>("[data-splash]");
       const scrim = el.querySelector<HTMLElement>("[data-scrim]");
       const cap = el.querySelector<HTMLElement>("[data-cap]");
       const hud = el.querySelector<HTMLElement>("[data-hud]")!;
-      const ghost = el.querySelector<HTMLElement>("[data-ghost]");
       const [a, b] = sheets;
       // the first sheet rises while the section scrolls into view, so the
       // stage is never empty when it pins
@@ -86,9 +84,9 @@ export function Datasheet() {
       let lastP = 0;
 
       // a sheet rises out of the desk in 3D, then prints top to bottom under a scan line
-      const pose = (el: HTMLElement, rise: number, away: number) => {
-        el.style.transform = `perspective(1400px) translate3d(0,${(1 - rise) * 90}px,${-(1 - rise) * 260 - away * 420}px) rotateX(${(1 - rise) * 34 - away * 8}deg)`;
-        el.style.opacity = String(rise * (1 - away));
+      const pose = (el: HTMLElement, rise: number) => {
+        el.style.transform = `perspective(1400px) translate3d(0,${(1 - rise) * 90}px,${-(1 - rise) * 260}px) rotateX(${(1 - rise) * 34}deg)`;
+        el.style.opacity = String(rise);
       };
       const print = (s: (typeof sheets)[number], f: number) => {
         s.body.style.clipPath = f >= 1 ? "" : `inset(0 0 ${((1 - f) * 100).toFixed(2)}% 0)`;
@@ -96,74 +94,62 @@ export function Datasheet() {
         s.scan.style.opacity = f > 0 && f < 1 ? "1" : "0";
       };
 
-      // gauges count up as each sheet lands, so a reader never catches a low GPA mid-count
-      const fill1 = (p: number) => Math.max(ss(0.45, 1, pre), ss(0, 0.08, p));
-      const fill2 = (p: number) => ss(0.48, 0.58, p);
-
       const run = (p: number) => {
         lastP = p;
-        const in1 = Math.max(ss(0, 1, pre), ss(0, 0.08, p));
-        const back = ss(0.36, 0.48, p);
-        const in2 = ss(0.4, 0.5, p);
+        const in1 = Math.max(ss(0, 0.42, pre), ss(0, 0.08, p));
+        // A single scan across both viewport-sized windows. Neither
+        // degree can bleed through the other, even when their heights differ.
+        const scan = ss(0.35, 0.54, p);
+        const edge = (scan * 100).toFixed(3) + "%";
+        reader.style.top = edge;
+        reader.style.opacity = String(ss(0.06, 0.19, scan) * (1 - ss(0.76, 0.9, scan)));
         const lift = ss(0.68, 0.74, p);
         const stamp = ss(0.72, 0.78, p);
         const hit = ss(0.78, 0.83, p) * (1 - ss(0.83, 0.88, p));
         if (a) {
-          pose(a.el, in1, back);
+          pose(a.el, in1);
+          // Retire all old credentials together before the reader prints
+          // a new school. A stopped scan must never pair it with the old GPA.
+          a.body.style.opacity = String(1 - ss(0.07, 0.21, scan));
+          a.window.style.clipPath = scan ? `inset(${edge} 0 0)` : "";
           // slow camera push while it holds the screen
           const d1 = ss(0.04, 0.42, p);
           a.el.style.transform += ` rotateY(${lerp(-6, 5, d1)}deg) scale(${1 + d1 * 0.05})`;
-          print(a, Math.max(ss(0.3, 1, pre), ss(0, 0.12, p)));
+          print(a, Math.max(ss(0, 0.49, pre), ss(0, 0.12, p)));
         }
         if (b) {
-          pose(b.el, in2, 0);
+          b.body.style.opacity = String(ss(0.21, 0.3, scan));
+          b.window.style.clipPath = scan < 1 ? `inset(0 0 calc(100% - ${edge}))` : "";
+          pose(b.el, 1);
           const d2 = ss(0.46, 0.7, p);
           b.el.style.transform += ` rotateY(${lerp(-6, 4, d2) * (1 - lift)}deg) translateY(${-lift * 40}px) scale(${(1 + d2 * 0.04 - lift * 0.14) * (1 - hit * 0.025)})`;
-          b.el.style.opacity = String(in2 * (1 - lift * 0.35));
-          print(b, ss(0.42, 0.54, p));
+          b.el.style.opacity = String(1 - lift * 0.62);
         }
-        if (ghost) {
-          const second = p >= 0.45;
-          const g = second ? fill2(p) : fill1(p);
-          const d = SHEETS[second ? 1 : 0];
-          if (d) ghost.textContent = (g * d.value).toFixed(2);
-          ghost.style.opacity = String(
-            0.9 * (second ? in2 : in1) * (1 - ss(0.72, 0.78, p)) * (second ? 1 : 1 - back)
-          );
-          ghost.style.transform = `translate(-50%,-50%) translateY(${(0.5 - p) * 120}px)`;
-        }
-        sheets.forEach((s, i) => {
-          const f = i === 0 ? fill1(p) : fill2(p);
-          s.arc.setAttribute("stroke-dasharray", `${((f * s.d.value) / s.d.max) * 100} 100`);
-          s.val.textContent = (f * s.d.value).toFixed(2);
-        });
         if (seal) {
           seal.style.opacity = String(stamp);
-          seal.style.transform = `scale(${lerp(3.4, 1, stamp)}) rotate(${lerp(-26, -8, stamp)}deg)`;
+          seal.style.transform = `scale(${lerp(1.65, 1, stamp)}) rotate(${lerp(-26, -8, stamp)}deg)`;
         }
-        stage.style.transform =
-          hit > 0.001
-            ? `translate(${Math.sin(p * 900) * hit * 5}px,${Math.cos(p * 700) * hit * 4}px)`
-            : "";
         if (splash) {
           const sp = ss(0.78, 0.9, p);
           splash.style.opacity = String((stamp > 0.99 ? 1 : 0) * (1 - sp) * 0.9);
           splash.style.transform = `rotate(-8deg) scale(${1 + sp * 1.1})`;
         }
         if (scrim) scrim.style.opacity = String(ss(0.74, 0.8, p));
+        // The seal and its caption stay together through the handoff.
         if (cap) {
-          const cp = ss(0.82, 0.92, p);
-          cap.style.opacity = cp > 0 ? "1" : "0";
+          const cp = ss(0.76, 0.93, p);
+          cap.style.opacity = String(ss(0, 0.26, cp));
           cap.style.clipPath = `inset(0 ${(1 - cp) * 100}% 0 0)`;
         }
         hud.textContent =
-          p < 0.44 ? (SHEETS[0]?.id ?? "") : p < 0.74 ? (SHEETS[1]?.id ?? "") : "stamped";
+          scan <= 0.21 ? (SHEETS[0]?.id ?? "") : p < 0.74 ? (SHEETS[1]?.id ?? "") : "stamped";
       };
 
       run(0);
       const enter = ScrollTrigger.create({
         trigger: el,
-        start: "top 80%",
+        // begun before the dive into it starts, so the portal is never an empty box
+        start: "top 110%",
         end: "top top",
         onUpdate: (self) => {
           pre = self.progress;
@@ -177,7 +163,7 @@ export function Datasheet() {
       const st = ScrollTrigger.create({
         trigger: el,
         start: "top top",
-        end: "bottom bottom",
+        end: storyEnd(el),
         onUpdate: (self) => run(self.progress),
         onRefresh: (self) => run(self.progress),
       });
@@ -193,9 +179,10 @@ export function Datasheet() {
     <div
       ref={root}
       className="relative -mx-4 sm:-mx-6 lg:mx-[calc(50%-50vw)]"
-      style={{ height: "440svh" }}
+      style={{ height: "335svh" }}
     >
-      <div data-stage className="sticky top-0 h-svh overflow-hidden ap-stage-fade">
+      <div className="ap-track">
+      <div data-stage data-dive-in data-dive-out data-portal-sel="[data-seal]" className="sticky top-0 h-svh overflow-hidden ap-stage-fade">
         <div aria-hidden className="ap-cr-sky" />
         <div className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6 lg:inset-x-10 lg:top-[120px] lg:text-[12.5px]">
           <span>education</span>
@@ -203,69 +190,69 @@ export function Datasheet() {
             {SHEETS[0]?.id}
           </span>
         </div>
-        <div data-ghost aria-hidden className="ap-ds-ghost">
-          0.00
-        </div>
         {SHEETS.map((s) => (
-          <article key={s.id} data-sheet className="ap-ds" style={{ opacity: 0 }}>
-            <i data-scan aria-hidden className="ap-ds-scan" />
-            <div data-print className="ap-ds-body">
-              <div className="ap-ds-pn flex justify-between font-mono text-[11px] text-ink-faint">
-                <span>
-                  {s.id} · {s.school}
-                </span>
-                <span>{s.year}</span>
-              </div>
-              <h3 className="ap-ds-h">{s.degree}</h3>
-              <div className="ap-ds-gg">
-                <svg viewBox="0 0 112 112" aria-hidden>
-                  <circle cx="56" cy="56" r="46" fill="none" stroke="#2a1d20" strokeWidth="8" />
-                  <circle
-                    data-arc
-                    cx="56"
-                    cy="56"
-                    r="46"
-                    fill="none"
-                    stroke="#f0283c"
-                    strokeWidth="8"
-                    pathLength="100"
-                    strokeDasharray="0 100"
-                    transform="rotate(-90 56 56)"
-                  />
-                  {Array.from({ length: 20 }, (_, i) => (
-                    <path
-                      key={i}
-                      d="M56 4v6"
-                      stroke="#0c0809"
-                      strokeWidth="1.5"
-                      transform={`rotate(${i * 18} 56 56)`}
+          <div key={s.id} className="absolute inset-0 pointer-events-none">
+            <article data-sheet className="ap-ds" style={{ opacity: 0 }}>
+              <i data-scan aria-hidden className="ap-ds-scan" />
+              <div data-print className="ap-ds-body">
+                <div className="ap-ds-pn flex justify-between font-mono text-[11px] text-ink-faint">
+                  <span>
+                    {s.id} · {s.school}
+                  </span>
+                  <span>{s.year}</span>
+                </div>
+                <h3 className="ap-ds-h">{s.degree}</h3>
+                <div className="ap-ds-gg">
+                  <svg viewBox="0 0 112 112" aria-hidden>
+                    <circle cx="56" cy="56" r="46" fill="none" stroke="#2a1d20" strokeWidth="8" />
+                    <circle
+                      data-arc
+                      cx="56"
+                      cy="56"
+                      r="46"
+                      fill="none"
+                      stroke="#f0283c"
+                      strokeWidth="8"
+                      pathLength="100"
+                      strokeDasharray={`${(s.value / s.max) * 100} 100`}
+                      transform="rotate(-90 56 56)"
                     />
-                  ))}
-                </svg>
-                <div>
-                  <div className="font-mono text-[11px] text-ink-faint lg:text-[13px]">GPA</div>
-                  <div className="ap-ds-v">
-                    <span data-val aria-hidden>
-                      0.00
-                    </span>
-                    <span className="sr-only">{s.value.toFixed(2)}</span>
-                    <small> / {s.max.toFixed(1)}</small>
+                    {Array.from({ length: 20 }, (_, i) => (
+                      <path
+                        key={i}
+                        d="M56 4v6"
+                        stroke="#0c0809"
+                        strokeWidth="1.5"
+                        transform={`rotate(${i * 18} 56 56)`}
+                      />
+                    ))}
+                  </svg>
+                  <div>
+                    <div className="font-mono text-[11px] text-ink-faint lg:text-[13px]">GPA</div>
+                    <div className="ap-ds-v">
+                      <span data-val data-lit aria-hidden>
+                        {s.value.toFixed(2)}
+                      </span>
+                      <span className="sr-only">{s.value.toFixed(2)}</span>
+                      <small> / {s.max.toFixed(1)}</small>
+                    </div>
                   </div>
                 </div>
+                <table className="ap-ds-t">
+                  <tbody>
+                    {s.rows.map(([k, v]) => (
+                      <tr key={k + v}>
+                        <td>{k}</td>
+                        <td>{v}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-              <table className="ap-ds-t">
-                <tbody>
-                  {s.rows.map(([k, v]) => (
-                    <tr key={k + v}>
-                      <td>{k}</td>
-                      <td>{v}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </article>
+            </article>
+          </div>
         ))}
+        <i data-reader aria-hidden className="ap-ds-scan mx-auto max-w-[min(560px,94vw)] lg:max-w-[min(1080px,84vw)]" />
         {PRIZE ? (
           <>
             <div data-scrim aria-hidden className="ap-ds-scrim" />
@@ -274,12 +261,16 @@ export function Datasheet() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/images/seal-first-prize.webp" alt="" width={400} height={400} />
             </div>
-            <div data-cap className="ap-ds-cap" style={{ opacity: 0 }}>
-              <b>First Prize, Global</b>
-              <span>{PRIZE.title.replace(/[()]/g, "")} · Cloud track · Shenzhen</span>
+            <div className="pointer-events-none absolute inset-0">
+              <div data-cap className="ap-ds-cap" style={{ opacity: 0 }}>
+                <b>Global First Prize</b>
+                <span>Huawei ICT Competition · Cloud Track<br />Shenzhen, {PRIZE.year}</span>
+              </div>
             </div>
           </>
         ) : null}
+
+      </div>
       </div>
     </div>
   );

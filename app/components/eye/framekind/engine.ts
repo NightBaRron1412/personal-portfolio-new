@@ -463,6 +463,10 @@ export class FramekindEyeEngine {
   private opts: Required<Omit<EyeEngineOptions, "onEyeChange">> &
     Pick<EyeEngineOptions, "onEyeChange">;
   private renderScale = 1;
+  private maxDimension = 2160;
+  private stalledFrames = 0;
+  private smoothFrames = 0;
+  private pendingFrame: WebGLSync | null = null;
   private slowFrames = 0;
   private sampledFrames = 0;
 
@@ -558,9 +562,20 @@ export class FramekindEyeEngine {
       stencil: false,
       preserveDrawingBuffer: false,
       powerPreference: "high-performance",
+      failIfMajorPerformanceCaveat: true,
     });
     if (!gl) throw new Error("WebGL2 unavailable");
     this.gl = gl;
+    // Software rasterizers can queue seconds of work before the adaptive
+    // scaler gets its first timing sample. Bound every pass from frame one.
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    if (info && /swiftshader|llvmpipe|softpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))) {
+      this.maxDimension = 384;
+    } else if (this.opts.adaptiveQuality && Math.max(canvas.clientWidth, canvas.clientHeight) > 1200) {
+      // The hero extends beyond the viewport. Start large moving surfaces
+      // conservatively until the driver has presented several timely frames.
+      this.maxDimension = 640;
+    }
 
     this.hasColorFloat = Boolean(gl.getExtension("EXT_color_buffer_float"));
     gl.getExtension("OES_texture_float_linear");
@@ -773,14 +788,12 @@ export class FramekindEyeEngine {
   /** Magnify the eye around its center (1 = normal). Glyphs keep their size. */
   setZoom(z: number) {
     this.zoom = Math.max(1, z);
-    if (!this.running) this.renderStill();
   }
 
   /** Fade an image into the dark of the eye (the pupil once zoomed in). size is its radius in eye units. */
   setMoon(mix: number, size = this.moonSize) {
     this.moonMix = Math.min(1, Math.max(0, mix));
     this.moonSize = size;
-    if (!this.running) this.renderStill();
   }
 
   /** Load the image that setMoon fades in. */
@@ -850,15 +863,14 @@ export class FramekindEyeEngine {
   }
 
   resize() {
-    const rect = this.canvas.getBoundingClientRect();
-    const vw = Math.max(240, Math.round(rect.width) || 240);
-    const vh = Math.max(240, Math.round(rect.height) || 240);
+    const vw = Math.max(240, this.canvas.clientWidth);
+    const vh = Math.max(240, this.canvas.clientHeight);
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5) * this.renderScale;
     let rw = Math.round(vw * dpr);
     let rh = Math.round(vh * dpr);
     const maxDim = Math.max(rw, rh);
-    if (maxDim > 2160) {
-      const k = 2160 / maxDim;
+    if (maxDim > this.maxDimension) {
+      const k = this.maxDimension / maxDim;
       rw = Math.round(rw * k);
       rh = Math.round(rh * k);
     }
@@ -883,7 +895,7 @@ export class FramekindEyeEngine {
     this.fboAscii = this.makeFBO(this.W, this.H);
     this.fboBloomA = this.makeFBO(Math.max(64, this.W >> 1), Math.max(64, this.H >> 1));
     this.fboBloomB = this.makeFBO(Math.max(64, this.W >> 1), Math.max(64, this.H >> 1));
-    if (!this.running) this.renderStill();
+    if (!this.running && this.atlasTex) this.renderStill();
   }
 
   dispose() {
@@ -894,6 +906,7 @@ export class FramekindEyeEngine {
     this.cleanup = [];
     const gl = this.gl;
     if (!gl.isContextLost()) {
+      if (this.pendingFrame) gl.deleteSync(this.pendingFrame);
       this.destroyFBO(this.fboScene);
       this.destroyFBO(this.fboAscii);
       this.destroyFBO(this.fboBloomA);
@@ -1274,6 +1287,19 @@ export class FramekindEyeEngine {
   /** Step the render scale down (1, 0.75, 0.5) when most recent frames take over 40 ms. */
   private adaptQuality(frameSec: number) {
     if (this.renderScale <= 0.5) return;
+    if (this.maxDimension === 640) {
+      this.smoothFrames = frameSec < 0.042 ? this.smoothFrames + 1 : 0;
+      if (this.smoothFrames === 4) {
+        this.maxDimension = 2160;
+        this.resize();
+      }
+    }
+    this.stalledFrames = frameSec > 0.16 ? this.stalledFrames + 1 : 0;
+    if (this.stalledFrames === 3 && this.maxDimension > 384) {
+      // Some software renderers mask their identity. Require sustained stalls.
+      this.maxDimension = 384;
+      this.resize();
+    }
     if (frameSec > 0.25) return; // tab switch or hitch, not a real frame time
     this.sampledFrames++;
     if (frameSec > 0.04) this.slowFrames++;
@@ -1369,8 +1395,14 @@ export class FramekindEyeEngine {
       st.activeShocks[1] = { age: this.fxShock.age, str: 1.0, tint: this.fxShock.tint };
     }
 
-    this.renderState(st);
-    this.report();
+    // Keep at most one frame in flight. Scroll and input still advance above.
+    const gl = this.gl;
+    if (!this.pendingFrame || gl.clientWaitSync(this.pendingFrame, 0, 0) !== gl.TIMEOUT_EXPIRED) {
+      if (this.pendingFrame) gl.deleteSync(this.pendingFrame);
+      this.renderState(st);
+      this.pendingFrame = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      this.report();
+    }
     this.raf = requestAnimationFrame(this.tick);
   };
 }

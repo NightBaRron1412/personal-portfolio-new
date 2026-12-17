@@ -20,7 +20,9 @@ import { cn } from "@/lib/utils";
 const SRC = "/audio/senya.mp3";
 const LS_KEY = "music-on";
 // No keydown (a screen reader's first Tab would start audio) and no touchend (fires on scroll).
-const GESTURES = ["pointerdown", "pointerup", "click"] as const;
+// Mobile Safari can suppress clicks on a noninteractive part of the sky.
+// Native scrolling cancels the pointer before pointerup.
+const GESTURES = ["pointerup", "click"] as const;
 
 // localStorage throws when the browser blocks site data; never let that crash the page.
 const saved = () => {
@@ -50,7 +52,29 @@ export function MusicPlayer({ className }: { className?: string }) {
 
   const [available, setAvailable] = useState(true);
   const [playing, setPlaying] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    const doc = document.documentElement;
+    if (mounted && available && !startedRef.current && saved() !== "false") {
+      doc.setAttribute("data-sound-invite", "");
+    }
+    // Keep the speaker available beyond the opening scene.
+    const away = () => {
+      if (window.scrollY > window.innerHeight * 0.5) {
+        doc.removeAttribute("data-sound-invite");
+        window.removeEventListener("scroll", away);
+      }
+    };
+    window.addEventListener("scroll", away, { passive: true });
+    away();
+    return () => {
+      window.removeEventListener("scroll", away);
+      doc.removeAttribute("data-sound-invite");
+    };
+  }, [mounted, available, playing]);
 
   const buildGraph = useCallback((): AudioContext | null => {
     if (ctxRef.current) return ctxRef.current;
@@ -84,8 +108,13 @@ export function MusicPlayer({ className }: { className?: string }) {
   const loadBuffer = useCallback(() => {
     if (bufRef.current || !ctxRef.current) return;
     if (!loadRef.current) {
+      setFailed(false);
+      setPending(true);
       loadRef.current = fetch(SRC)
-        .then((r) => r.arrayBuffer())
+        .then((r) => {
+          if (!r.ok) throw new Error("Sound unavailable");
+          return r.arrayBuffer();
+        })
         .then((ab) => ctxRef.current!.decodeAudioData(ab))
         .then((buf) => {
           bufRef.current = buf;
@@ -101,7 +130,14 @@ export function MusicPlayer({ className }: { className?: string }) {
             detachRef.current();
           }
         })
-        .catch(() => {});
+        .catch(() => {
+          loadRef.current = null;
+          wantRef.current = false;
+          if (aliveRef.current) setFailed(true);
+        })
+        .finally(() => {
+          if (aliveRef.current) setPending(false);
+        });
     }
   }, [startSource]);
 
@@ -122,6 +158,7 @@ export function MusicPlayer({ className }: { className?: string }) {
         /* ignore */
       }
     }
+    if (loadRef.current && !bufRef.current) setPending(true);
     if (bufRef.current) startSource();
     else loadBuffer();
     ctx
@@ -146,7 +183,15 @@ export function MusicPlayer({ className }: { className?: string }) {
     aliveRef.current = true;
     let wasPlaying = false;
 
-    const onGesture = () => play();
+    const onGesture = (event: MouseEvent) => {
+      // A scroll, keyboard action or explicit mute must never start the track.
+      if (event.target instanceof Element && event.target.closest("[data-music], [data-sound-start]")) return;
+      if (event.type === "pointerup") {
+        const pointer = event as PointerEvent;
+        if (pointer.pointerType !== "touch" || !pointer.isPrimary) return;
+      } else if (!event.detail || wantRef.current) return;
+      play();
+    };
     const onArcade = () => {
       save("true"); // Konami easter egg starts it
       play();
@@ -171,29 +216,10 @@ export function MusicPlayer({ className }: { className?: string }) {
 
     window.addEventListener("arcade-music", onArcade);
     document.addEventListener("visibilitychange", onVisibility);
-    // Music starts on the visitor's first tap or click (browsers block sound
-    // before any interaction), unless they muted it before. Arm now (not behind
-    // the HEAD check) so a slow mobile connection can't let the first tap slip
-    // by unarmed. Listeners persist until the loop is actually running.
-    if (saved() !== "false") {
-      wantRef.current = true;
-      arm();
-    }
-
-    // Confirm the track exists (hide control if not) and preload + decode it.
-    fetch(SRC, { method: "HEAD" })
-      .then((res) => {
-        if (!aliveRef.current) return;
-        if (!res.ok) {
-          setAvailable(false);
-          return;
-        }
-        buildGraph();
-        loadBuffer();
-      })
-      .catch(() => {
-        if (aliveRef.current) setAvailable(false);
-      });
+    // Unlock synchronously on the first tap. Delay the 2 MB download and
+    // decoded audio buffer until then, keeping initial paint free of audio work.
+    if (!(window.AudioContext || "webkitAudioContext" in window)) setAvailable(false);
+    else if (saved() !== "false") arm();
 
     return () => {
       aliveRef.current = false;
@@ -204,12 +230,15 @@ export function MusicPlayer({ className }: { className?: string }) {
       ctxRef.current = null;
       if (ctx) void ctx.close().catch(() => {});
     };
-  }, [play, buildGraph, loadBuffer]);
+  }, [play]);
 
   const toggle = () => {
-    if (playing) {
+    if (playing || pending) {
+      detachRef.current();
       pause();
+      setPending(false);
       save("false");
+      document.documentElement.removeAttribute("data-sound-invite");
     } else {
       save("true");
       play();
@@ -217,16 +246,18 @@ export function MusicPlayer({ className }: { className?: string }) {
   };
 
   if (!available) return null;
+  const label = !mounted ? "Toggle music" : pending ? "Cancel music" : playing ? "Mute music" : "Play sound";
 
   return (
     <button
       type="button"
+      data-music
       onClick={toggle}
-      aria-label={mounted ? (playing ? "Mute music" : "Play music") : "Toggle music"}
+      aria-label={label}
       aria-pressed={mounted ? playing : undefined}
-      title={mounted ? (playing ? "Mute music" : "Play music") : undefined}
+      title={mounted ? label : undefined}
       className={cn(
-        "inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-text-secondary transition-colors hover:border-accent hover:text-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent",
+        "relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-text-secondary transition-colors hover:border-accent hover:text-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent",
         playing && "border-accent/40 text-accent",
         className
       )}
@@ -236,6 +267,14 @@ export function MusicPlayer({ className }: { className?: string }) {
       ) : (
         <VolumeX className="h-[18px] w-[18px]" />
       )}
+      <span className="ap-sound-reminder" data-sound-start aria-hidden>
+        <svg viewBox="0 0 38 24" width="38" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+          <path d="M1 12h3m4-3v6m4-10v14m4-17v20m4-14v8m4-11v14m4-9v4m4-2h5" />
+        </svg>
+        {failed ? "Retry music" : pending ? "Loading music" : (
+          <span><span className="ap-sound-touch">Tap</span><span className="ap-sound-mouse">Click</span> for music</span>
+        )}
+      </span>
     </button>
   );
 }

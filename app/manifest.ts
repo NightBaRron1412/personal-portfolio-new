@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next/types";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Amir Shetaia — Senior Software Engineer @ AMD",
+    name: "Amir Shetaia · Senior Software Engineer @ AMD",
     short_name: "Amir Shetaia",
     description:
       "Senior Software Engineer at AMD developing GPU drivers for the ROCm platform. HPC, ML systems, and formal verification.",

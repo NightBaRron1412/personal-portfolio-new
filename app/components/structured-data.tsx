@@ -11,7 +11,7 @@ import { profile } from "@/data/profile";
  * characters, so rendering as script children is safe (no dangerous innerHTML).
  */
 export function StructuredData() {
-  const siteUrl = process.env.SITE_URL || "https://amirshetaia.com";
+  const siteUrl = process.env.SITE_URL || "https://www.amirshetaia.com";
   const email = profile.social.email.replace(/^mailto:/, "");
   const personId = `${siteUrl}/#person`;
   const siteId = `${siteUrl}/#website`;
@@ -72,7 +72,7 @@ export function StructuredData() {
         "@type": "ProfilePage",
         "@id": `${siteUrl}/#profile`,
         url: siteUrl,
-        name: "Amir Shetaia — Senior Software Engineer @ AMD",
+        name: "Amir Shetaia · Senior Software Engineer @ AMD",
         isPartOf: { "@id": siteId },
         about: { "@id": personId },
         mainEntity: { "@id": personId },
