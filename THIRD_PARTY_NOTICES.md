@@ -76,3 +76,5 @@ Spotify mark from [Simple Icons 13.21.0](https://github.com/simple-icons/simple-
 ## ApertureName
 
 The hero name uses a static subset of [Hubot Sans](https://github.com/github/hubot-sans) at weight 800 and width 112, renamed ApertureName. [Copyright and SIL Open Font License 1.1](public/licenses/hero-name.txt).
+
+The phone display faces ApertureText (width 100, weights 400 through 900) and ApertureWide (width 112, weight 800) are renamed subsets of the same font under the [SIL Open Font License 1.1](public/licenses/hero-name.txt).

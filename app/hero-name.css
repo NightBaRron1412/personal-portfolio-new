@@ -9,3 +9,24 @@
 #home h1 {
   font-family: ApertureName, var(--font-hubot), sans-serif;
 }
+
+/* Keep the full family for desktop. Both phone faces share its metrics. */
+@media (max-width: 767px) {
+  @font-face {
+    font-family: ApertureDisplay;
+    src: url("/fonts/ApertureText.woff2") format("woff2");
+    font-weight: 400 900;
+    font-stretch: 100%;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: ApertureDisplay;
+    src: url("/fonts/ApertureWide.woff2") format("woff2");
+    font-weight: 800;
+    font-stretch: 112%;
+    font-display: swap;
+  }
+  html:root {
+    --font-hubot: ApertureDisplay;
+  }
+}
