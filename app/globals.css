@@ -2847,26 +2847,37 @@ html[data-seams] .ap-signoff {
    visitor plays or mutes the soundtrack. Clicking it is clicking the button. */
 .ap-sound-reminder {
   position: absolute;
-  top: calc(100% + 0.625rem);
-  right: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  top: calc(100% + 0.75rem);
+  left: 50%;
+  translate: -50% 0;
   white-space: nowrap;
   font: 600 0.6875rem/1 var(--font-jetbrains), monospace;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #ff8897;
-  /* a small dark plate: it sits over page content once the nav goes clear */
-  padding: 0.375rem 0.625rem;
-  border: 1px solid #ff455b33;
+  color: #ffd9de;
+  /* a small dark plate centered under the speaker, its notch pointing up at
+     the button; it sits over page content once the nav goes clear */
+  padding: 0.4375rem 0.75rem;
+  border: 1px solid #ff455b66;
   border-radius: 999px;
-  background: #070506e6;
+  background: #0b0608f2;
   opacity: 0;
   visibility: hidden;
   transition: opacity 240ms ease, visibility 0s 240ms;
 }
-.ap-sound-reminder svg { color: #ff455b; flex: none; }
+.ap-sound-reminder::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  translate: -50% 50%;
+  rotate: 45deg;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-top: 1px solid #ff455b66;
+  border-left: 1px solid #ff455b66;
+  background: #0b0608;
+}
 html[data-sound-invite] .ap-sound-reminder {
   visibility: visible;
   opacity: 1;
