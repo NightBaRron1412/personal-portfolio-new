@@ -2824,3 +2824,54 @@ html[data-sound-invite][data-seams] .ap-sound-invite {
 @media (prefers-reduced-motion: reduce), (max-height: 560px) {
   .ap-sound-cue { display: none; }
 }
+
+/* Three experiments, with the same optical center across each cut. */
+.ap-instrument {
+  background: radial-gradient(ellipse at 50% 46%, #a20e231c, transparent 68%);
+}
+.ap-case-track {
+  width: 3.5rem;
+  height: 1px;
+  background: #ffffff36;
+}
+.ap-case-track::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--ap-ember-text);
+  transform-origin: left;
+  transform: scaleX(var(--case-progress, 1));
+}
+.ap-case-line { color: var(--ap-ink); }
+@supports (background-clip: text) {
+  @media (forced-colors: none) {
+    [data-pin="on"] [data-phrase] {
+      background: linear-gradient(96deg, #fff8f8 calc(var(--read, 120%) - 14%), #ff909c var(--read, 120%), #aaa3ab calc(var(--read, 120%) + 14%));
+      background-clip: text;
+      color: transparent;
+    }
+  }
+}
+@media (max-width: 1023px) {
+  [data-case] {
+    width: min(100%, 32rem);
+    margin-inline: auto;
+  }
+  [data-pin="on"] [data-case] {
+    gap: clamp(1rem, 3svh, 2rem);
+    padding-top: 3rem;
+  }
+  [data-pin="on"] .ap-instrument svg {
+    height: min(64vw, 36svh);
+  }
+}
+@media (max-height: 740px) and (max-width: 1023px) {
+  [data-pin="on"] .ap-instrument svg { height: 30svh; }
+  [data-pin="on"] .ap-case-copy :is(dl,div.mt-5) { margin-top: 0.8rem; }
+  [data-pin="on"] .ap-case-line { font-size: 1rem; }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  [data-pin="on"] [data-case] { width: 100%; grid-template-columns: 1fr 1fr; }
+  [data-pin="on"] .ap-instrument svg { height: 54svh; }
+  [data-pin="on"] .ap-case-copy h3 { font-size: 2rem; }
+}
