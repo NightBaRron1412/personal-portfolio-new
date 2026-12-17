@@ -42,6 +42,32 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     };
   }, [hydrated, motionEnabled]);
 
+  // A browser resolves #work against the unpinned server layout. Restore
+  // that section once the story heights and font metrics are available.
+  // Never take the camera back after a visitor has started navigating.
+  useEffect(() => {
+    if (!hydrated) return;
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target?.matches("main section[id]") || target.id === "home") return;
+    const controller = new AbortController();
+    const cancel = () => controller.abort();
+    const { signal } = controller;
+    for (const event of ["wheel", "touchstart", "pointerdown", "keydown", "hashchange"]) {
+      window.addEventListener(event, cancel, { passive: true, signal });
+    }
+    const frame = requestAnimationFrame(() => {
+      document.fonts.ready.then(() => {
+        if (signal.aborted) return;
+        cancel();
+        target.scrollIntoView({ behavior: "instant", block: "start" });
+      });
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      cancel();
+    };
+  }, [hydrated]);
+
   // Pinned stages grow once their motion starts (data-pin="on" makes them
   // tall), and late data (GitHub, fonts) moves the page too. Every trigger
   // below such a change would keep stale start and end points, so remeasure
