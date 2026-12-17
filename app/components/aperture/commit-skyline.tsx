@@ -284,6 +284,7 @@ function draw(
  * only once the city has finished rising, so no count is ever shown mid-way.
  */
 export function CommitSkyline() {
+  const [near, setNear] = useState(false);
   const [data, setData] = useState<GitHubData | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
@@ -293,6 +294,17 @@ export function CommitSkyline() {
   const size = useRef({ width: 0, height: 0 });
 
   useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), {
+      rootMargin: "300% 0px",
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!near || data) return;
     let alive = true;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 25000);
@@ -311,7 +323,7 @@ export function CommitSkyline() {
       controller.abort();
       clearTimeout(timeout);
     };
-  }, [attempt]);
+  }, [attempt, near, data]);
 
   const scene = useMemo<Scene>(() => {
     if (!data) {
@@ -326,12 +338,17 @@ export function CommitSkyline() {
 
   const paint = useCallback(() => {
     const cv = canvas.current;
-    if (!cv) return;
+    if (!cv || !near) return;
     draw(cv, scene, prog.current, size.current);
     root.current?.style.setProperty("--city", String(ss(0.45, 0.86, prog.current)));
-  }, [scene]);
+  }, [scene, near]);
 
+  // ScrollTrigger owns one stable runway. Fetching data or crossing
+  // the preload boundary only replaces its painter.
+  const render = useRef(paint);
   useEffect(() => {
+    render.current = paint;
+    if (!near) return;
     loadCrowAtlas();
     loadMoon(paint);
     paint();
@@ -341,7 +358,7 @@ export function CommitSkyline() {
     });
     if (canvas.current) ro.observe(canvas.current);
     return () => ro.disconnect();
-  }, [paint]);
+  }, [paint, near]);
 
   useMotionGSAP(
     ({ reduced }) => {
@@ -355,23 +372,23 @@ export function CommitSkyline() {
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           prog.current = self.progress;
-          paint();
+          render.current();
         },
         onRefresh: (self) => {
           prog.current = self.progress;
-          paint();
+          render.current();
         },
       });
       prog.current = st.progress;
-      paint();
+      render.current();
       return () => {
         st.kill();
         delete el.dataset.pin;
         prog.current = 1;
-        paint();
+        render.current();
       };
     },
-    { scope: root, dependencies: [paint] }
+    { scope: root }
   );
 
   const live = state === "ok" && data;

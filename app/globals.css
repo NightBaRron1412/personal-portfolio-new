@@ -2939,3 +2939,14 @@ html[data-seams] #games [data-dive-out] > canvas {
 @media (min-width: 1024px) {
   html[data-seams] #games [data-dive-out] > canvas { --moon-dx: -24vw; }
 }
+
+/* Keep the display face and the custom name on small screens. Native UI
+   fonts handle body copy and labels without downloading four more families. */
+@media (max-width: 767px) {
+  html:root {
+    --font-inter: system-ui;
+    --font-mona: system-ui;
+    --font-space-grotesk: var(--font-hubot);
+    --font-jetbrains: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+}

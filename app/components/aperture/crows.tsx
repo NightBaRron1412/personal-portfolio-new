@@ -19,18 +19,23 @@ function useCanvasScene(scene: Scene) {
     if (!el) return;
     loadCrowAtlas();
     ctx.current = el.getContext("2d");
-    const fit = () => {
-      const { width, height } = el.getBoundingClientRect();
+    const ro = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      if (!width || !height) {
+        el.width = el.height = 0;
+        return;
+      }
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(500000 / (width * height)));
       el.width = Math.max(1, Math.round(width * dpr));
       el.height = Math.max(1, Math.round(height * dpr));
       ctx.current?.setTransform(dpr, 0, 0, dpr, 0, 0);
       scene.resize(width, height);
-    };
-    fit();
-    const ro = new ResizeObserver(fit);
+    });
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      ro.disconnect();
+      el.width = el.height = 0;
+    };
   }, [scene]);
   return { canvas, ctx };
 }

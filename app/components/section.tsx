@@ -1,9 +1,5 @@
-"use client";
-
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { Reveal } from "./reveal";
-import { DecoderText } from "./decoder-text";
 
 type SectionProps = {
   id: string;
@@ -38,14 +34,13 @@ export function Section({ id, index, title, meta, lead, children, className }: S
       />
       {/* jumps land here (see anchorFor): html scroll-padding clears the fixed nav, scroll-mt adds a little air */}
       <div data-section-head className="scroll-mt-4">
-        <Reveal>
           <div className="mb-6 flex items-center gap-4">
             <span className="flex shrink-0 items-center gap-2">
               <span aria-hidden className="h-2 w-2 rounded-[1px] bg-accent" />
               <span className="eyebrow num text-accent">{index}</span>
             </span>
             <h2 className="min-w-0 text-text-primary">
-              <DecoderText text={title} />
+              {title}
             </h2>
             <span aria-hidden className="h-px flex-1 gradient-rule opacity-40" />
             {meta ? <span className="eyebrow hidden shrink-0 sm:inline">{meta}</span> : null}
@@ -57,7 +52,6 @@ export function Section({ id, index, title, meta, lead, children, className }: S
           ) : (
             <div className="mb-10 sm:mb-12" />
           )}
-        </Reveal>
       </div>
       {children}
     </section>
