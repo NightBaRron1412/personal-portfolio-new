@@ -411,9 +411,10 @@ export function CommitSkyline() {
               rel="noopener noreferrer"
               className="underline decoration-hairline-strong underline-offset-4 hover:text-ember-text hover:decoration-ember"
             >
-              github.com/{data?.user.login ?? LOGIN}
-            </a>{" "}
-            ·{" "}
+              <span className="hidden sm:inline">github.com/</span>
+              <span className="sm:hidden">@</span>{data?.user.login ?? LOGIN}
+            </a>
+            <span className="hidden sm:inline"> · </span>
             <span className={cn("block sm:inline", live ? "text-ember-text" : "")}>
               {live
                 ? "last 12 months, one tower a day"
