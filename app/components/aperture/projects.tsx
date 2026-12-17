@@ -117,7 +117,7 @@ function CaseShot({ study, index }: { study: CaseStudy; index: number }) {
           data-dive-out
           data-portal-sel="figure"
           data-case={study.specimen}
-          className="grid items-center gap-6 group-data-[pin=on]/shot:sticky group-data-[pin=on]/shot:top-0 group-data-[pin=on]/shot:h-svh group-data-[pin=on]/shot:content-center lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-10"
+          className="grid items-center gap-6 group-data-[pin=on]/shot:sticky group-data-[pin=on]/shot:top-0 group-data-[pin=on]/shot:h-lvh group-data-[pin=on]/shot:content-center lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-10"
         >
           <figure className="ap-instrument relative">
             <p
@@ -225,7 +225,7 @@ function Archive() {
           data-dive-in
           data-dive-out
           data-portal-sel="h3"
-          className="group-data-[pin=on]/arc:sticky group-data-[pin=on]/arc:top-0 group-data-[pin=on]/arc:grid group-data-[pin=on]/arc:h-svh group-data-[pin=on]/arc:content-center"
+          className="group-data-[pin=on]/arc:sticky group-data-[pin=on]/arc:top-0 group-data-[pin=on]/arc:grid group-data-[pin=on]/arc:h-lvh group-data-[pin=on]/arc:content-center"
         >
           <div data-arc-fit>
             <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
