@@ -6,7 +6,7 @@ import { useMotionPreference } from "../../motion-provider";
 import { cn } from "@/lib/utils";
 import { findSecret, type SecretId } from "@/lib/secrets";
 import { EYES_EVENT } from "./backtrace";
-import { ABOUT_SCAN, aboutAt, aboutRunway } from "./about-story";
+import { ABOUT_SCAN, aboutAt, aboutRunway, eyeDive } from "./about-story";
 
 const VERT = `
 attribute vec2 aPos;
@@ -46,6 +46,7 @@ uniform float uLens;
 uniform float uFull;
 uniform float uHasX;
 uniform float uEye;
+uniform float uDive;
 uniform float uMange;
 uniform float uTsu;
 uniform vec2 uLook;
@@ -96,29 +97,58 @@ float mangekyo(vec2 p, float a) {
   float r = length(p);
   float k = (atan(p.y, p.x) - a) * 3.0 / TAU - r * 0.62;
   float arm = abs(fract(k) - 0.5);
-  float w = 0.08 + 0.2 * sin(clamp(r / 0.94, 0.0, 1.0) * 3.14159);
+  float w = 0.044 + 0.175 * sin(clamp(r / 0.94, 0.0, 1.0) * 3.14159);
   float blade = (1.0 - smoothstep(w - 0.025, w + 0.01, arm)) * (1.0 - smoothstep(0.9, 0.95, r));
   float core = 1.0 - smoothstep(0.26, 0.3, r);
   return max(blade, core);
 }
-vec4 eyeArt(vec2 tuv, vec2 eye, float spin) {
-  vec2 p = (tuv - eye) * vec2(1.0, 1.3333) / (IRIS * 1.35);
+// The upper lids cross the irises at different angles. Keep the limbal
+// ring beneath them and retain the actual corneal reflections from uImg.
+vec4 eyeArt(vec2 tuv, vec2 eye, float spin, float lum) {
+  vec2 p = (tuv - eye) * vec2(1.0, 1.3333) / IRIS;
   float r = length(p);
-  if (r > 1.6) return vec4(0.0);
-  vec3 iris = mix(vec3(0.95, 0.06, 0.1), vec3(0.45, 0.0, 0.03), smoothstep(0.2, 1.0, r));
-  float a = spin;
-  float tom = max(tomoe(p, a), max(tomoe(p, a + TAU / 3.0), tomoe(p, a + 2.0 * TAU / 3.0)));
-  float ring = 1.0 - smoothstep(0.03, 0.06, abs(r - 0.52));
-  float pupil = 1.0 - smoothstep(0.16, 0.2, r);
-  float marks = max(max(tom, pupil), ring * 0.7);
-  marks = mix(marks, mangekyo(p, -a * 0.6), uMange);
-  float rim = 1.0 - smoothstep(0.05, 0.1, abs(r - 0.96));
-  vec3 c = mix(iris, vec3(0.06, 0.0, 0.01), max(marks, rim));
-  // the Mangekyo keeps a red pinpoint in its core
-  c = mix(c, vec3(1.0, 0.12, 0.14), (1.0 - smoothstep(0.06, 0.09, r)) * uMange);
-  float inside = 1.0 - smoothstep(0.98, 1.04, r);
-  float glow = exp(-max(r - 1.0, 0.0) * 4.0) * (0.6 + uMange * 0.5);
-  return vec4(c * inside + vec3(1.0, 0.1, 0.12) * glow * (1.0 - inside), max(inside, glow * 0.8));
+  if (r > 1.03) return vec4(0.0);
+  float side = step(0.45, eye.x);
+  float lid = p.y + p.x * mix(0.18, 0.04, side);
+  float upper = mix(-0.63, -0.78, side) + 0.18 * p.x * p.x;
+  float lower = 0.91 - 0.17 * p.x * p.x;
+  float aperture = smoothstep(upper, upper + 0.14, lid)
+                 * (1.0 - smoothstep(lower - 0.09, lower, lid));
+  float phi = atan(p.y, p.x);
+  // Radial fibers curve as they approach the collarette. Resolve the
+  // fine layer only once the iris fills enough of the viewport.
+  float angle = phi + 0.035 * sin(9.0 * phi + r * 5.0);
+  float fibers = 0.10 * sin(angle * 37.0 + 3.0 * r)
+               + 0.06 * sin(angle * 71.0 - 6.0 * r)
+               + 0.05 * sin(angle * 131.0 + 8.0 * r);
+  float density = 0.33 + 0.23 * smoothstep(-0.4, 0.65, lid)
+                + fibers * smoothstep(0.13, 0.53, uDive);
+  density *= 0.58 + 0.42 * smoothstep(upper, upper + 0.48, lid);
+  density *= 1.0 - 0.88 * smoothstep(0.74, 0.99, r);
+  float macro = smoothstep(0.22, 0.56, uDive);
+  float streak = hash(vec2(floor(angle * 83.0), floor(r * 17.0)));
+  float crypt = sin(phi * 26.0 + 0.8 * sin(phi * 43.0) + r * 48.0);
+  density *= 1.0 + macro * (0.15 * (streak - 0.5) + 0.07 * crypt);
+  vec3 iris = vec3(1.0, 0.054, 0.088) * density;
+  iris += vec3(0.15, 0.025, 0.008) * exp(-abs(r - 0.38 - fibers * 0.2) * 19.0);
+  float tom = max(tomoe(p, spin), max(tomoe(p, spin + TAU / 3.0), tomoe(p, spin + 2.0 * TAU / 3.0)));
+  float ring = 1.0 - smoothstep(0.012, 0.04, abs(r - 0.52));
+  float pupil = 1.0 - smoothstep(0.22, 0.26, r);
+  float marks = mix(max(max(tom, pupil), ring * 0.7), mangekyo(p, spin), uMange);
+  vec3 ink = vec3(0.023, 0.009, 0.015);
+  vec3 pigment = mix(iris, ink, marks * 0.94);
+  // A curved catchlight and a fainter reflection share the original
+  // glasses highlight. Keep the corneal surface separate from the iris.
+  vec2 light = p - vec2(-0.13, -0.16);
+  float arc = abs(length(light) - 0.24);
+  float gloss = exp(-arc * arc * 240.0) * (1.0 - smoothstep(-0.2, -0.035, light.y));
+  gloss += 0.55 * exp(-165.0 * dot(p + vec2(0.45, 0.15), p + vec2(0.45, 0.15)));
+  float surface = smoothstep(0.18, 0.38, uDive) * (1.0 - smoothstep(0.5, 0.73, uDive));
+  pigment += vec3(0.74, 0.79, 0.9) * surface * (gloss * 0.58 + 0.07 * exp(-4.0 * dot(light, light)));
+  // The lens reflections fall away as we pass through the cornea.
+  float glint = smoothstep(0.24, 0.61, lum) * (1.0 - smoothstep(0.3, 0.6, uDive));
+  float edge = 1.0 - smoothstep(0.9, 1.02, r);
+  return vec4(pigment, aperture * edge * (1.0 - glint));
 }
 
 // the X-ray plate: R bone density, G line art, B copper
@@ -164,7 +194,10 @@ vec3 xray(vec2 tuv, float body, float lum) {
 
 void main() {
   vec2 uv = vec2(vUv.x, 1.0 - vUv.y);
-  vec2 tuv = parallax(toTex(uv));
+  // Logarithmic optical push. Re-sample the source and shade the iris
+  // at the new scale instead of magnifying a rasterized eye decal.
+  float zoom = exp2(4.6 * smoothstep(0.0, 0.82, uDive));
+  vec2 tuv = EYE_R + (parallax(toTex(uv)) - EYE_R) / zoom;
   float d = depthAt(tuv);
   float body = smoothstep(0.22, 0.34, d);
 
@@ -261,9 +294,9 @@ void main() {
 
   // the eyes wake up when the lens finds them
   if (uEye > 0.001) {
-    float spin = uTime * (2.2 + uMange * 1.6);
-    vec4 sl = eyeArt(tuv, EYE_L, spin);
-    vec4 sr = eyeArt(tuv, EYE_R, spin + 1.0);
+    float spin = 0.38 + uMange * 0.54 + smoothstep(0.0, 0.85, uDive) * 1.36;
+    vec4 sl = eyeArt(tuv, EYE_L, spin, lum);
+    vec4 sr = eyeArt(tuv, EYE_R, spin, lum);
     vec4 s = sl.a > sr.a ? sl : sr;
     col = mix(col, s.rgb, s.a * uEye);
   }
@@ -353,6 +386,7 @@ export function ScanPortrait({
       full: u("uFull"),
       hasX: u("uHasX"),
       eye: u("uEye"),
+      dive: u("uDive"),
       mange: u("uMange"),
       tsu: u("uTsu"),
       look: u("uLook"),
@@ -459,6 +493,7 @@ export function ScanPortrait({
       tell("tsukuyomi");
     };
 
+    const portrait = el.closest<HTMLElement>("[data-portrait]");
     const draw = (now: number) => {
       if (!ready) return;
       const s = (now - t0) / 1000;
@@ -505,13 +540,16 @@ export function ScanPortrait({
       gl.uniform1f(U.prog, state.prog);
       gl.uniform1f(U.time, s);
       gl.uniform1f(U.aspect, cv.width / cv.height);
-      gl.uniform1f(U.lens, state.lens);
+      const dive = portrait ? eyeDive.get(portrait) ?? 0 : 0;
+      const steady = 1 - Math.min(1, dive * 5);
+      gl.uniform1f(U.dive, dive);
+      gl.uniform1f(U.lens, state.lens * steady);
       gl.uniform1f(U.full, state.full);
       gl.uniform1f(U.hasX, hasX);
-      gl.uniform1f(U.eye, state.eye);
-      gl.uniform1f(U.mange, state.mange);
+      gl.uniform1f(U.eye, Math.max(state.eye, 1 - steady));
+      gl.uniform1f(U.mange, Math.max(state.mange, 1 - steady));
       gl.uniform1f(U.tsu, state.tsu);
-      gl.uniform2f(U.look, state.lx, state.ly);
+      gl.uniform2f(U.look, state.lx * steady, state.ly * steady);
       gl.uniform2f(U.res, cv.width, cv.height);
       gl.uniform2f(U.mouse, state.mx, state.my);
       const [cx, cy] = cover();
@@ -652,7 +690,7 @@ export function ScanPortrait({
         {
           prog: GATHER,
           ease: "none",
-          scrollTrigger: { trigger: r, start: "top bottom", end: "top top", scrub: 0.4, invalidateOnRefresh: true },
+          scrollTrigger: { trigger: r, start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true },
         }
       );
       const sweep = gsap.fromTo(
@@ -666,7 +704,7 @@ export function ScanPortrait({
             trigger: r,
             start: "top top",
             end: aboutAt(r, ABOUT_SCAN[1]),
-            scrub: 0.5,
+            scrub: true,
             invalidateOnRefresh: true,
           },
         }
@@ -683,7 +721,7 @@ export function ScanPortrait({
       mm.add("(max-width: 1023px)", () => scrubs(true));
       mm.add("(min-width: 1024px)", () => scrubs(false));
     }
-    ScrollTrigger.refresh();
+    if (!about) ScrollTrigger.refresh();
 
     const local = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
