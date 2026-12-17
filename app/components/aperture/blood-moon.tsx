@@ -10,6 +10,7 @@ export function BloodMoon({ className }: { className?: string }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/images/blood-moon.webp"
+        fetchPriority="low"
         alt=""
         width={960}
         height={960}

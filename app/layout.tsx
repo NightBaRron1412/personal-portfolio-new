@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./hero-name.css";
 import localFont from "next/font/local";
 import { Hubot_Sans, Inter, JetBrains_Mono, Mona_Sans } from "next/font/google";
 import type { Metadata, Viewport } from "next/types";
@@ -20,6 +21,7 @@ const inter = Inter({
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains",
+  preload: false,
   display: "swap",
 });
 
@@ -31,20 +33,20 @@ const spaceGrotesk = localFont({
   display: "swap",
 });
 
-// The first paint uses Hubot for the name and Mona for the summary.
+// The hero name ships in the critical CSS. Load the full families on demand.
 const hubotSans = Hubot_Sans({
   subsets: ["latin"],
   variable: "--font-hubot",
   axes: ["wdth"],
   display: "swap",
-  preload: true,
+  preload: false,
 });
 
 const monaSans = Mona_Sans({
   subsets: ["latin"],
   variable: "--font-mona",
   display: "swap",
-  preload: true,
+  preload: false,
 });
 
 export const viewport: Viewport = {
