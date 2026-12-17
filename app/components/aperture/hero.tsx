@@ -59,6 +59,8 @@ export function ApertureHero() {
         : [];
       gsap.set(runway.current, { height: "40svh" });
       const dive = { k: 0, m: 0, h: 0 };
+      const words = Array.from(name.current?.querySelectorAll<HTMLElement>("[data-word]") ?? []);
+      const paths: { x: number; y: number }[] = [];
       let moonLoaded = false;
       const moon = document.querySelector<HTMLElement>(".ap-lunar-disc");
       // The stage has reached its final position before the moon becomes
@@ -68,6 +70,18 @@ export function ApertureHero() {
       const measure = () => {
         const st = stage.current;
         if (!st || !moon) return;
+        // Measure layout coordinates, which don't include the current tween.
+        // Both words converge on the same pupil even if the name wraps.
+        const title = name.current;
+        const block = copy.current;
+        if (title && block) {
+          words.forEach((word, i) => {
+            paths[i] = {
+              x: block.offsetWidth / 2 - title.offsetLeft - word.offsetLeft - word.offsetWidth / 2,
+              y: window.innerHeight * 0.48 - block.offsetTop - title.offsetTop - word.offsetTop - word.offsetHeight / 2,
+            };
+          });
+        }
         const width = st.offsetWidth;
         const height = st.offsetHeight;
         const radius = (width > height ? height / 2.55 : width / 2) * 1.18;
@@ -124,19 +138,20 @@ export function ApertureHero() {
           { scaleY: 1, duration: 0.16, ease: "power2.out" },
           0
         )
-        // the name breaks apart from the middle out
+        // The lens pulls both words together as the eye moves forward.
+        // Keep the silhouette intact until the pull is under way.
         .to(
-          name.current?.querySelectorAll("[data-letter]") ?? [],
+          words,
           {
-            yPercent: -130,
-            rotateX: -75,
-            autoAlpha: 0,
-            duration: 0.16,
+            x: (i) => paths[i].x,
+            y: (i) => paths[i].y,
+            scale: 0.025,
+            duration: 0.25,
             ease: "power2.in",
-            stagger: { each: 0.008, from: "center" },
           },
-          0.02
+          0.035
         )
+        .to(words, { autoAlpha: 0, duration: 0.12, ease: "power1.inOut" }, 0.15)
         .to(rest, { autoAlpha: 0, y: -36, duration: 0.16, stagger: 0.02, ease: "power2.in" }, 0)
         // a slow push, then the fall into the pupil
         .to(stage.current, { scale: 1.18, duration: 0.14, ease: "power1.out" }, 0)
@@ -241,10 +256,10 @@ export function ApertureHero() {
           <h1
             ref={name}
             aria-label="Amir Shetaia"
-            className="font-headline [perspective:700px] text-[clamp(60px,10vw,168px)] leading-[0.86] font-extrabold tracking-[-0.05em] [font-stretch:112%] [text-shadow:0_4px_40px_rgba(0,0,0,0.65)]"
+            className="relative font-headline text-[clamp(60px,10vw,168px)] leading-[0.86] font-extrabold tracking-[-0.05em] [font-stretch:112%] [text-shadow:0_4px_40px_rgba(0,0,0,0.65)]"
           >
-            <span aria-hidden className="whitespace-nowrap">{letters("Amir")}</span>{" "}
-            <span aria-hidden className="whitespace-nowrap text-ember">{letters("Shetaia")}</span>
+            <span aria-hidden data-word className="inline-block">Amir</span>{" "}
+            <span aria-hidden data-word className="inline-block text-ember">Shetaia</span>
           </h1>
           <p className="mt-5 font-headline text-[clamp(19px,2vw,28px)] leading-tight font-semibold tracking-[-0.01em] text-ink">
             Senior Software Engineer <span className="text-ink-muted">at</span> AMD
@@ -338,11 +353,4 @@ function IconLink({
       {children}
     </a>
   );
-}
-
-// Keep the server-rendered headline intact through hydration and font swaps.
-function letters(word: string) {
-  return Array.from(word, (letter, i) => (
-    <span key={i} data-letter className="inline-block">{letter}</span>
-  ));
 }
