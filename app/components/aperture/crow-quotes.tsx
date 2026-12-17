@@ -186,12 +186,12 @@ export function CrowQuotes() {
         className="hidden group-data-[pin=on]/cq:block"
         style={{ height: `calc(${PEOPLE.length} * 80svh + 100svh)` }}
       >
+        <div className="ap-track">
         <div
           data-dive-in
           data-dive-out
           data-portal-sel="[data-slide] img"
           data-portal-pick="last"
-          data-portal-round
           className="sticky top-0 h-svh"
         >
           {PEOPLE.map((t, i) => {
@@ -210,7 +210,7 @@ export function CrowQuotes() {
                     height={400}
                     className="size-16 rounded-full object-cover grayscale contrast-[1.08] sm:size-20 lg:size-[200px]"
                   />
-                  <div data-dive-fade className="lg:mt-5">
+                  <div className="lg:mt-5">
                     <p className="font-headline text-[17px] font-semibold text-ink lg:text-[19px]">
                       {t.name}
                     </p>
@@ -219,7 +219,7 @@ export function CrowQuotes() {
                     </p>
                   </div>
                 </div>
-                <div data-dive-fade className="min-w-0">
+                <div className="min-w-0">
                   <p className="font-mono text-[12px] text-ink-faint">
                     <span className="text-ember-text">{String(i + 1).padStart(2, "0")}</span> /{" "}
                     {String(PEOPLE.length).padStart(2, "0")}
@@ -247,6 +247,7 @@ export function CrowQuotes() {
             ref={canvas}
             className="pointer-events-none absolute inset-y-0 left-1/2 block h-full w-screen -translate-x-1/2"
           />
+        </div>
         </div>
       </div>
     </div>

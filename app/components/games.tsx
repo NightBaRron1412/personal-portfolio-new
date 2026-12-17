@@ -414,8 +414,9 @@ function GameVortex({ hud }: { hud: ReactNode }) {
   const detail = [m.year, ...(m.genres ?? [])].filter(Boolean).join(" · ");
   return (
     <div ref={root} className="relative h-[230vh]">
+      <div className="ap-track">
       <div data-dive-in data-dive-out data-portal-sel='a[aria-current="true"]' className="sticky top-0 h-svh">
-        <div data-dive-fade className="absolute inset-x-0 top-[92px] z-[200] lg:top-[120px]">
+        <div className="absolute inset-x-0 top-[92px] z-[200] lg:top-[120px]">
           {hud}
         </div>
         {/* full-bleed: the iris and its rings must not stop at the content column */}
@@ -450,7 +451,6 @@ function GameVortex({ hud }: { hud: ReactNode }) {
         </div>
 
         <div
-          data-dive-fade
           aria-live="polite"
           className="absolute bottom-10 left-0 z-[200] max-w-[min(520px,88vw)]"
         >
@@ -467,6 +467,7 @@ function GameVortex({ hud }: { hud: ReactNode }) {
             {game.note}
           </p>
         </div>
+      </div>
       </div>
     </div>
   );

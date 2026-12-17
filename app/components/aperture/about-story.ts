@@ -12,7 +12,8 @@ export function aboutAt(runway: HTMLElement, f: number) {
   return () => {
     const story = Math.max(
       1,
-      runway.offsetHeight - window.innerHeight - Number(runway.dataset.diveTail || 0)
+      runway.offsetHeight -
+        (runway.querySelector<HTMLElement>("[data-ab-stage]")?.offsetHeight || window.innerHeight)
     );
     return `top ${(-f * story).toFixed(0)}px`;
   };

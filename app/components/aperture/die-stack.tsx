@@ -282,20 +282,21 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
       className="relative -mx-4 sm:-mx-6 lg:mx-0"
       style={{ height: `${n * 85 + 70}svh` }}
     >
+      <div className="ap-track">
       <div
         data-dive-in
         data-dive-out
-        data-portal-sel="[data-plate] .ap-die-face" data-portal-pick="last" data-portal-round
+        data-portal-sel="[data-plate] .ap-die-face" data-portal-pick="last"
         className="sticky top-0 h-svh overflow-hidden ap-stage-fade"
       >
         <div aria-hidden className="ap-die-sky" />
-        <div data-dive-fade className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6 lg:inset-x-0 lg:top-[120px] lg:text-[12.5px]">
+        <div className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6 lg:inset-x-0 lg:top-[120px] lg:text-[12.5px]">
           <span data-hud className="text-ember-text">
             L1 / {pad(n)} · {layers[0].short.toUpperCase()}
           </span>
           <span>silicon to model</span>
         </div>
-        <ol data-dive-fade className="absolute top-[124px] right-2 z-10 grid sm:right-4 lg:top-1/2 lg:right-0 lg:-translate-y-1/2 lg:gap-1">
+        <ol className="absolute top-[124px] right-2 z-10 grid sm:right-4 lg:top-1/2 lg:right-0 lg:-translate-y-1/2 lg:gap-1">
           {layers
             .map((l, i) => ({ l, i }))
             .reverse()
@@ -350,7 +351,7 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
         </div>
         <span aria-hidden data-lead className="ap-die-lead" />
 
-        <div data-dive-fade className="absolute inset-x-4 top-[60%] z-10 grid sm:inset-x-6 lg:top-1/2 lg:right-[120px] lg:left-[54%] lg:-translate-y-1/2">
+        <div className="absolute inset-x-4 top-[60%] z-10 grid sm:inset-x-6 lg:top-1/2 lg:right-[120px] lg:left-[54%] lg:-translate-y-1/2">
           {layers.map((l, i) => (
             <div
               key={l.group}
@@ -402,7 +403,7 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
           ))}
         </div>
 
-        <div data-dive-fade className="pointer-events-none absolute inset-0 z-10">
+        <div className="pointer-events-none absolute inset-0 z-10">
           <div
             data-final
             className="absolute inset-x-4 top-[62%] text-center opacity-0 lg:top-1/2 lg:right-[120px] lg:left-[54%] lg:-translate-y-1/2 lg:text-left"
@@ -413,6 +414,7 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
             <p className="mt-3 font-mono text-[12px] text-ink-muted">From GPU drivers to LLMs</p>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

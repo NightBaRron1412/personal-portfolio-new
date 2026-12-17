@@ -480,12 +480,12 @@ export function CircuitRun() {
             </li>
           ))}
       </ol>
+      <div className="ap-track">
       <div
         data-stage
         data-dive-in
         data-dive-out
         data-portal-sel="[data-chip] .ap-cr-lid"
-        data-portal-round
         aria-hidden
         className="sticky top-0 h-svh overflow-hidden ap-stage-fade"
       >
@@ -496,11 +496,11 @@ export function CircuitRun() {
           </div>
         </div>
         <div className="ap-cr-fog" />
-        <div data-dive-fade className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6 lg:inset-x-10 lg:top-[120px] lg:text-[12.5px]">
+        <div className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6 lg:inset-x-10 lg:top-[120px] lg:text-[12.5px]">
           <span>net career · {N} nodes</span>
           <span className="text-ember-text">U{pad(Math.max(0, act + 1))}</span>
         </div>
-        <div data-dive-fade className="ap-cr-ro">
+        <div className="ap-cr-ro">
           {r ? (
             <div key={act} className="ap-cr-ro-in">
               <div className="flex items-center justify-between font-mono text-[11px] text-ink-faint">
@@ -560,6 +560,7 @@ export function CircuitRun() {
             </div>
           )}
         </div>
+      </div>
       </div>
     </div>
   );

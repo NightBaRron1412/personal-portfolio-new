@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { EYE_COUNT, EYE_NAMES, FramekindEye, type EyeMode } from "../../components/eye/framekind-eye";
 import type { FramekindEyeEngine } from "../../components/eye/framekind/engine";
 import { Eyebrow } from "../../components/ds/eyebrow";
@@ -24,6 +24,24 @@ export function EyeLab() {
   const [speed, setSpeed] = useState(1);
   const [mode, setMode] = useState<EyeMode>("starting");
 
+  // Keep the SVG preview navigable when WebGL2 isn't available.
+  const select = useCallback((index: number) => {
+    if (engine.current) return engine.current.jumpToEye(index, true);
+    setCycling(false);
+    setEye((index + EYE_COUNT) % EYE_COUNT);
+  }, []);
+
+  const step = useCallback((delta: number) => {
+    if (!engine.current) select(eye + delta);
+    else if (delta > 0) engine.current.next();
+    else engine.current.prev();
+  }, [eye, select]);
+
+  const toggleCycle = useCallback(() => {
+    if (engine.current) return engine.current.toggleCycle();
+    setCycling((value) => !value);
+  }, []);
+
   useEffect(() => {
     engine.current?.setSpinSpeed(speed);
   }, [speed]);
@@ -39,36 +57,44 @@ export function EyeLab() {
       if (t?.closest("button, input, select, textarea, a, [contenteditable], [role=button]")) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const eng = engine.current;
-      if (!eng) return;
+
       if (e.code === "Space") {
         e.preventDefault();
-        eng.toggleCycle();
+        toggleCycle();
       } else if (e.code === "ArrowRight") {
         e.preventDefault();
-        eng.next();
+        step(1);
       } else if (e.code === "ArrowLeft") {
         e.preventDefault();
-        eng.prev();
+        step(-1);
       } else {
         const k = e.key.toLowerCase();
-        if (k === "r") eng.replay();
-        else if (k === "b") eng.blink();
-        else if (k === "g") eng.glitch();
+        if (k === "r") eng?.replay();
+        else if (k === "b") eng?.blink();
+        else if (k === "g") eng?.glitch();
         else if (k === "m") setSound((s) => !s);
         else if (k === "p") setPaused((p) => !p);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [step, toggleCycle]);
 
   return (
-    <div className="relative z-10 bg-obsidian font-body text-ink">
+    <div
+      className="relative z-10 bg-obsidian font-body text-ink"
+      onAnimationIteration={(event) => {
+        if (mode === "unsupported" && cycling && event.animationName === "ap-still-eye-spin") {
+          setEye((i) => (i + 1) % EYE_COUNT);
+        }
+      }}
+    >
       <section className="relative flex min-h-svh flex-col sm:block sm:h-svh sm:min-h-[600px]">
         <FramekindEye
           engineRef={engine}
           className="relative h-[60svh] sm:absolute sm:inset-0 sm:h-auto"
           paused={paused}
+          previewEye={eye}
           onEyeChange={(e, c) => {
             setEye(e);
             setCycling(c);
@@ -98,7 +124,7 @@ export function EyeLab() {
               type="button"
               aria-pressed={cycling}
               onClick={() => {
-                if (!engine.current?.cycling) engine.current?.toggleCycle();
+                if (!cycling) toggleCycle();
               }}
               className={cn(chip, cycling && active)}
             >
@@ -109,7 +135,7 @@ export function EyeLab() {
                 key={name}
                 type="button"
                 aria-pressed={!cycling && eye === i}
-                onClick={() => engine.current?.jumpToEye(i, true)}
+                onClick={() => select(i)}
                 className={cn(chip, !cycling && eye === i && active)}
               >
                 {name}
@@ -117,10 +143,10 @@ export function EyeLab() {
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" className={chip} onClick={() => engine.current?.prev()}>
+            <button type="button" className={chip} onClick={() => step(-1)}>
               [←] Prev
             </button>
-            <button type="button" className={chip} onClick={() => engine.current?.next()}>
+            <button type="button" className={chip} onClick={() => step(1)}>
               [→] Next
             </button>
             <button type="button" className={chip} onClick={() => engine.current?.replay()}>

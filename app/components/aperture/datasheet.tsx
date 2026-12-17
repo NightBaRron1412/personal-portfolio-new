@@ -197,7 +197,8 @@ export function Datasheet({ children }: { children?: ReactNode }) {
       className="relative -mx-4 sm:-mx-6 lg:mx-[calc(50%-50vw)]"
       style={{ height: "440svh" }}
     >
-      <div data-stage data-dive-in data-dive-out data-portal-sel="[data-seal]" data-portal-solo className="sticky top-0 h-svh overflow-hidden ap-stage-fade">
+      <div className="ap-track">
+      <div data-stage data-dive-in data-dive-out data-portal-sel="[data-seal]" className="sticky top-0 h-svh overflow-hidden ap-stage-fade">
         <div aria-hidden className="ap-cr-sky" />
         <div className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6 lg:inset-x-10 lg:top-[120px] lg:text-[12.5px]">
           <span>education</span>
@@ -273,7 +274,7 @@ export function Datasheet({ children }: { children?: ReactNode }) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/images/seal-first-prize.webp" alt="" width={400} height={400} />
             </div>
-            <div data-dive-fade className="pointer-events-none absolute inset-0">
+            <div className="pointer-events-none absolute inset-0">
               <div data-cap className="ap-ds-cap" style={{ opacity: 0 }}>
                 <b>First Prize, Global</b>
                 <span>{PRIZE.title.replace(/[()]/g, "")} · Cloud track · Shenzhen</span>
@@ -282,12 +283,13 @@ export function Datasheet({ children }: { children?: ReactNode }) {
           </>
         ) : null}
         {children ? (
-          <div data-dive-fade className="pointer-events-none absolute inset-x-4 bottom-6 z-20 sm:inset-x-6 lg:inset-x-10 lg:bottom-10">
+          <div className="pointer-events-none absolute inset-x-4 bottom-6 z-20 sm:inset-x-6 lg:inset-x-10 lg:bottom-10">
             <div data-coda className="pointer-events-auto" style={{ opacity: 0 }}>
               {children}
             </div>
           </div>
         ) : null}
+      </div>
       </div>
     </div>
   );
