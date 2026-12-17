@@ -8,14 +8,15 @@ export function aboutRunway(el: Element) {
 }
 
 /** A ScrollTrigger start or end at a share of About's story. */
-export function aboutAt(runway: HTMLElement, f: number) {
+export function aboutAt(runway: HTMLElement, f: number, desktop = f) {
   return () => {
     const story = Math.max(
       1,
       runway.offsetHeight -
         (runway.querySelector<HTMLElement>("[data-ab-stage]")?.offsetHeight || window.innerHeight)
     );
-    return `top ${(-f * story).toFixed(0)}px`;
+    const progress = matchMedia("(min-width: 1024px)").matches ? desktop : f;
+    return `top ${(-progress * story).toFixed(0)}px`;
   };
 }
 

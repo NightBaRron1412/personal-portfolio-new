@@ -90,7 +90,9 @@ export function Backtrace() {
         stops = [0, ...centers.map((y) => y - shift * Math.max(0, y - start) / travel)];
       };
       const paint = (progress: number) => {
-        const position = progress * n;
+        // Wide screens already fit all seven rows. Keep today selected
+        // while the scan resolves, with no extra scroll per entry.
+        const position = stops.length ? progress * n : n;
         const index = Math.min(n - 1, Math.floor(position));
         const t = position - index;
         if (reel) {
