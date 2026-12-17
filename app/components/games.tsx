@@ -429,7 +429,7 @@ function GameVortex({ hud }: { hud: ReactNode }) {
           aria-hidden
           className="absolute inset-y-0 left-1/2 block h-full w-screen -translate-x-1/2"
         />
-        <div className="absolute inset-0 -translate-y-[3svh] perspective-[900px]">
+        <div className="absolute inset-x-0 top-0 bottom-[6svh] perspective-[900px]">
           <ul ref={ring} aria-label="Games" className="absolute inset-0 transform-3d">
             {GAMES.map((g, i) => {
               const gm = meta[g.slug] ?? ({} as Meta);
