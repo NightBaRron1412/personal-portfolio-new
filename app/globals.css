@@ -2794,35 +2794,64 @@ html[data-seams] .ap-ridge {
 
 .ap-sound-cue {
   position: absolute;
-  bottom: calc(100% + clamp(1rem, 4svh, 3rem));
+  bottom: calc(100% + clamp(4px, 2svh, 24px));
   left: 50%;
   translate: -50% 0;
 }
-.ap-sound-invite {
+.ap-sound-invite, .ap-sound-reminder {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  font: 500 0.6875rem/1 var(--font-jetbrains), monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.13em;
-  color: #ff8793;
+  justify-content: center;
+  gap: 0.75rem;
   white-space: nowrap;
+  font: 650 0.8125rem/1 var(--font-jetbrains), monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  text-shadow: 0 1px 4px #000, 0 0 10px #000;
+  color: #fff4ef;
   opacity: 0;
-  transition: opacity 400ms ease;
+  visibility: hidden;
+  transition: opacity 240ms ease, visibility 0s 240ms;
 }
-html[data-sound-invite][data-seams] .ap-sound-invite {
+.ap-sound-invite {
+  min-height: 48px;
+  cursor: pointer;
+  background: radial-gradient(ellipse closest-side, #090306db, transparent);
+}
+.ap-sound-invite svg { color: #ff455b; }
+.ap-sound-invite::before, .ap-sound-invite::after {
+  content: "";
+  width: clamp(18px, 8vw, 64px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ff455b);
+}
+.ap-sound-invite::after { transform: scaleX(-1); }
+.ap-sound-reminder {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 50%;
+  translate: -50%;
+  color: #ff8897;
+  font-size: 0.625rem;
+  letter-spacing: 0.04em;
+}
+html[data-sound-invite][data-seams]:not([data-past-eye]) .ap-sound-invite,
+html[data-sound-invite][data-seams][data-past-eye] .ap-sound-reminder {
+  visibility: visible;
   opacity: 1;
+  transition-delay: 0s;
+  pointer-events: auto;
 }
+html[data-sound-invite][data-seams] [data-music] { color: #ff7281; }
 @media (min-width: 768px) {
-  .ap-sound-cue {
-    bottom: 100%;
-    left: auto;
-    right: 2rem;
-    translate: none;
-  }
+  .ap-sound-cue { bottom: 100%; left: auto; right: 2rem; translate: none; }
 }
-@media (prefers-reduced-motion: reduce), (max-height: 560px) {
+@media (prefers-reduced-motion: reduce) {
+  .ap-sound-cue, .ap-sound-reminder { display: none; }
+}
+@media (max-height: 560px) {
   .ap-sound-cue { display: none; }
+  html[data-sound-invite][data-seams] .ap-sound-reminder { visibility: visible; opacity: 1; }
 }
 
 /* Three experiments, with the same optical center across each cut. */
