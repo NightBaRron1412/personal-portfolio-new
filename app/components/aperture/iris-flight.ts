@@ -92,7 +92,7 @@ export function irisFlight(
   }
 
   const enter = smooth(0.21, 0.54, p);
-  const exit = smooth(0.56, 0.82, p);
+  const { exit, inner, outer } = aperture(w, h, p);
   const drive = enter * (0.32 + 0.68 * smooth(0.41, PUPIL_CLOSED, p));
   const lens = Math.min(w, h) * 0.28;
   const light = ctx.createRadialGradient(0, 0, 0, 0, 0, lens * 2.4);
@@ -111,9 +111,9 @@ export function irisFlight(
   const twist = 2.6 * (1 - exit);
   function point(a: number, t: number, side: number, offset: number) {
     const z = 1 - t;
-    // Every strand starts at the same optical point. As the camera
-    // crosses that point, the near ends pass outside the frame.
-    const r = projection * (t + exit * 8) / (z * 2.2 + 0.048);
+    // Start every strand inside the erased core, even at its widest
+    // angular offset. The feather cuts each curve instead of its tip.
+    const r = inner * 0.48 + projection * t * (1 + exit * 7) / (z * 2.2 + 0.048);
     const drift = Math.sin(t * 5 + turn) * 0.21;
     const theta = a + twist * t * t + drift + side * (0.22 + z * 0.47);
     const rho = r * (1 + side * 0.27 + offset * 0.09);
@@ -175,19 +175,22 @@ export function irisFlight(
     ctx.fillStyle = lens;
     ctx.fillRect(-clear, -clear, clear * 2, clear * 2);
   }
-  // A single aperture edge separates the streaks from the live die.
-  // Neither layer is crossfaded over the other.
-  if (p > 0.56) {
+  // Clear the fibers gradually using the same limits as the Skills mask.
+  if (outer > 0) {
+    const feather = ctx.createRadialGradient(0, 0, inner, 0, 0, outer);
+    feather.addColorStop(0, "#000");
+    feather.addColorStop(1, "#0000");
     ctx.globalCompositeOperation = "destination-out";
     ctx.globalAlpha = 1;
-    ctx.fillStyle = "#000";
-    ctx.beginPath();
-    ctx.arc(0, 0, apertureRadius(w, h, p), 0, tau);
-    ctx.fill();
+    ctx.fillStyle = feather;
+    ctx.fillRect(-outer, -outer, outer * 2, outer * 2);
   }
   ctx.restore();
 }
 
-export function apertureRadius(w: number, h: number, p: number) {
-  return Math.hypot(w, h) * smooth(0.56, 0.82, p) ** 1.6;
+export function aperture(w: number, h: number, p: number) {
+  const exit = smooth(0.56, 0.82, p);
+  const radius = Math.hypot(w, h) * exit ** 1.6;
+  const feather = Math.min(radius * 0.64, Math.min(w, h) * 0.21);
+  return { exit, inner: radius - feather, outer: radius + feather };
 }

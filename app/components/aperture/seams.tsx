@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { useMotionGSAP } from "../ds/use-motion";
 import { passage } from "./passage";
-import { apertureRadius, irisFlight, portraitGrains, portraitMask } from "./iris-flight";
+import { aperture, irisFlight, portraitGrains, portraitMask } from "./iris-flight";
 import { eyeDive, PUPIL_CLOSED } from "./about-story";
 
 // The last small viewport of every story belongs to the shared iris.
@@ -149,11 +149,11 @@ export function Seams() {
         if (!diving && (enter === 0 || enter === 1)) stage.style.maskImage = "";
         stage.style.pointerEvents = enter < 0.5 || leave > 0.5 ? "none" : "";
         if (i === 1) {
-          if (enter < 1) stage.style.maskImage = "";
           const pupil = origins.get(stages[0]);
-          stage.style.clipPath = enter < 0.82
-            ? `circle(${apertureRadius(surface.w, surface.h, enter)}px at ${(pupil?.x ?? 0) - surface.left}px ${pupil?.y ?? 0}px)`
-            : "";
+          const { inner, outer } = aperture(surface.w, surface.h, enter);
+          stage.style.maskImage = enter >= 0.82 ? ""
+            : !pupil || !outer ? "linear-gradient(transparent, transparent)"
+            : `radial-gradient(circle at ${pupil.x - surface.left}px ${pupil.y}px, black ${inner}px, transparent ${outer}px)`;
           if (enter < 0.96) {
             stage.style.setProperty("--die-read", `inset(0 0 ${100 * (1 - ss(0.78, 0.96, enter))}% 0)`);
           } else stage.style.removeProperty("--die-read");
@@ -248,8 +248,7 @@ export function Seams() {
       for (const stage of stages) {
         stage.style.removeProperty("--seam-copy");
         stage.style.removeProperty("--die-read");
-        stage.style.clipPath =
-          stage.style.maskImage =
+        stage.style.maskImage =
           stage.style.opacity =
           stage.style.pointerEvents =
             "";
