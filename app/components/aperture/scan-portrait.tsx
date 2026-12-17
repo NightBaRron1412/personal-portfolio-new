@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ScrollTrigger, gsap } from "@/lib/gsap";
 import { useMotionPreference } from "../../motion-provider";
 import { cn } from "@/lib/utils";
@@ -353,6 +353,19 @@ export function ScanPortrait({
   const zread = useRef<HTMLSpanElement>(null);
   const tapHint = useRef<HTMLParagraphElement>(null);
   const { hydrated, motionEnabled } = useMotionPreference();
+  const [near, setNear] = useState(false);
+
+  // Start decoding before the scan enters. A second GL context is expensive
+  // on the first paint and unnecessary for readers who stay in the hero.
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el || !hydrated || !motionEnabled || near) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) setNear(true);
+    }, { rootMargin: "90% 0px" });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hydrated, motionEnabled, near]);
 
   useEffect(() => {
     const el = wrap.current;
@@ -363,6 +376,9 @@ export function ScanPortrait({
       if (hud.current) hud.current.style.visibility = "hidden";
     };
     if (!motionEnabled) return hide();
+    if (!near) return;
+    cv.style.visibility = "";
+    if (hud.current) hud.current.style.visibility = "";
     const gl = cv.getContext("webgl", { antialias: false, premultipliedAlpha: false });
     if (!gl || !gl.getExtension("OES_standard_derivatives")) return hide();
 
@@ -568,11 +584,10 @@ export function ScanPortrait({
     };
 
     const size = () => {
-      const r = el.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      cv.width = Math.max(1, Math.round(r.width * dpr));
-      cv.height = Math.max(1, Math.round(r.height * dpr));
-      draw(performance.now());
+      cv.width = Math.max(1, Math.round(el.clientWidth * dpr));
+      cv.height = Math.max(1, Math.round(el.clientHeight * dpr));
+      if (visible) draw(performance.now());
     };
 
     const load = (url: string) => {
@@ -795,7 +810,7 @@ export function ScanPortrait({
       el.removeEventListener("pointerup", up);
       el.removeEventListener("contextmenu", menu);
     };
-  }, [hydrated, motionEnabled, src, depth]);
+  }, [hydrated, motionEnabled, near, src, depth]);
 
   return (
     <div ref={wrap} className={cn("relative touch-pan-y overflow-hidden bg-obsidian select-none [-webkit-touch-callout:none]", className)}>
