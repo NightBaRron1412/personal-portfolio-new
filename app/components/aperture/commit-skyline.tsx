@@ -54,10 +54,9 @@ function loadMoon(done: () => void) {
  * light, the busiest days burn at the top, and crows lift off the tallest
  * towers and fly into the moon. Ends on the best day, labelled.
  */
-function draw(cv: HTMLCanvasElement, scene: Scene, p: number) {
-  const r = cv.getBoundingClientRect();
+function draw(cv: HTMLCanvasElement, scene: Scene, p: number, r: {width: number; height: number}) {
   if (!r.width || !r.height) return;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const dpr = Math.min(1.6, window.devicePixelRatio || 1);
   const w = Math.round(r.width * dpr);
   const h = Math.round(r.height * dpr);
   if (cv.width !== w || cv.height !== h) {
@@ -275,6 +274,7 @@ export function CommitSkyline() {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const prog = useRef(1);
+  const size = useRef({width:0,height:0});
 
   useEffect(() => {
     let alive = true;
@@ -311,15 +311,15 @@ export function CommitSkyline() {
   const paint = useCallback(() => {
     const cv = canvas.current;
     if (!cv) return;
-    draw(cv, scene, prog.current);
-    root.current?.toggleAttribute("data-done", prog.current >= 0.86);
+    draw(cv, scene, prog.current, size.current);
+    root.current?.style.setProperty("--city", String(ss(0.45, 0.86, prog.current)));
   }, [scene]);
 
   useEffect(() => {
     loadCrowAtlas();
     loadMoon(paint);
     paint();
-    const ro = new ResizeObserver(paint);
+    const ro = new ResizeObserver(([entry]) => {size.current = entry.contentRect; paint();});
     if (canvas.current) ro.observe(canvas.current);
     return () => ro.disconnect();
   }, [paint]);
@@ -369,7 +369,7 @@ export function CommitSkyline() {
     <div
       ref={root}
       aria-busy={state === "loading"}
-      className="group/sky relative data-[pin=on]:h-[240vh]"
+      className="group/sky relative data-[pin=on]:h-[205svh]"
     >
       <div className="ap-track">
       <div
@@ -405,7 +405,7 @@ export function CommitSkyline() {
 
         {state === "error" ? (
           <div className="absolute bottom-10 left-0 flex flex-wrap items-center gap-3 font-mono text-[12px]">
-            <p className="text-ink-faint">GitHub is not answering right now.</p>
+            <p className="text-ink-faint">GitHub is offline.</p>
             <button
               type="button"
               onClick={() => {

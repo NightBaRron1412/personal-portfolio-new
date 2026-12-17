@@ -172,7 +172,7 @@ function Archive() {
       return;
     }
     if (t === current.current) return;
-    if (!ul || reduced()) {
+    if (!ul || reduced() || matchMedia("(pointer: coarse)").matches) {
       setTag(t);
       return;
     }
