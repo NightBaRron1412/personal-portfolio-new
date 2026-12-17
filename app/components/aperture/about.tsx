@@ -1,15 +1,10 @@
 "use client";
 
-import { useRef } from "react";
 import { profile } from "@/data/profile";
-import { ScrollTrigger } from "@/lib/gsap";
 import { useMotionPreference } from "../../motion-provider";
-import { useMotionGSAP } from "../ds/use-motion";
-import { Reveal } from "../reveal";
 import { WorkedAt } from "../worked-at";
 import { Backtrace } from "./backtrace";
 import { ScanPortrait } from "./scan-portrait";
-import { ABOUT_TRACE, aboutAt } from "./about-story";
 
 /**
  * About: one line on today, the career as a debugger's backtrace that prints
@@ -22,44 +17,12 @@ import { ABOUT_TRACE, aboutAt } from "./about-story";
 export function ApAbout() {
   const { hydrated, motionEnabled } = useMotionPreference();
   const pinned = hydrated && motionEnabled;
-  const root = useRef<HTMLDivElement>(null);
-
-  useMotionGSAP(
-    ({ reduced }) => {
-      const el = root.current;
-      const stage = el?.querySelector<HTMLElement>("[data-ab-stage]");
-      const reel = el?.querySelector<HTMLElement>("[data-reel]");
-      if (reduced || !el || !stage || !reel) return;
-      let travel = 0;
-      const move = (p: number) => {
-        reel.style.transform = travel ? `translate3d(0,${-travel * p}px,0)` : "";
-      };
-      const st = ScrollTrigger.create({
-        trigger: el,
-        start: aboutAt(el, ABOUT_TRACE[0]),
-        end: aboutAt(el, 0.91),
-        onRefresh: (self) => {
-          travel = window.matchMedia("(max-width: 1023px)").matches
-            ? Math.max(0, reel.offsetHeight - stage.clientHeight * 0.4)
-            : 0;
-          move(self.progress);
-        },
-        onUpdate: (self) => move(self.progress),
-      });
-      return () => {
-        st.kill();
-        reel.style.transform = "";
-      };
-    },
-    { scope: root }
-  );
 
   return (
     <div
-      ref={root}
       data-about-runway
       data-pin={pinned ? "on" : undefined}
-      className="group/ab relative data-[pin=on]:h-[340svh]"
+      className="group/ab relative data-[pin=on]:h-[366svh]"
     >
       <div className="ap-track">
         <div
@@ -95,11 +58,9 @@ export function ApAbout() {
             </figure>
             <div data-reel-window className="lg:col-span-7 lg:row-start-1">
               <div data-reel>
-                <Reveal>
-                  <p className="max-w-[46ch] font-body text-[clamp(17px,1.6vw,20px)] leading-relaxed text-ink-muted">
-                    Today: Linux GPU drivers for <span className="text-ink">ROCm</span> at AMD.
-                  </p>
-                </Reveal>
+                <p className="max-w-[46ch] font-body text-[clamp(17px,1.6vw,20px)] leading-relaxed text-ink-muted">
+                  I build Linux GPU drivers for <span className="text-ink">ROCm</span> at AMD.
+                </p>
                 <div className="mt-6 sm:mt-8">
                   <Backtrace />
                 </div>

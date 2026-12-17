@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useRef } from "react";
+import { useRef } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { profile } from "@/data/profile";
 import { useMotionGSAP } from "../ds/use-motion";
@@ -58,7 +58,7 @@ const PRIZE = awards.find((a) => a.issuer === "HUAWEI");
  * HUAWEI global first prize is stamped onto the page as a hanko seal and its
  * title wipes in below. Everything is scrubbed by the scroll.
  */
-export function Datasheet({ children }: { children?: ReactNode }) {
+export function Datasheet() {
   const root = useRef<HTMLDivElement>(null);
 
   useMotionGSAP(
@@ -74,7 +74,6 @@ export function Datasheet({ children }: { children?: ReactNode }) {
       const splash = el.querySelector<HTMLElement>("[data-splash]");
       const scrim = el.querySelector<HTMLElement>("[data-scrim]");
       const cap = el.querySelector<HTMLElement>("[data-cap]");
-      const coda = el.querySelector<HTMLElement>("[data-coda]");
       const hud = el.querySelector<HTMLElement>("[data-hud]")!;
       const [a, b] = sheets;
       // the first sheet rises while the section scrolls into view, so the
@@ -125,14 +124,10 @@ export function Datasheet({ children }: { children?: ReactNode }) {
           splash.style.transform = `rotate(-8deg) scale(${1 + sp * 1.1})`;
         }
         if (scrim) scrim.style.opacity = String(ss(0.74, 0.8, p));
-        // the last beat: the people side of school, under the prize
-        const co = ss(0.9, 0.97, p);
-        if (coda) coda.style.opacity = String(co);
+        // The seal and its caption stay together through the handoff.
         if (cap) {
-          const cp = ss(0.82, 0.92, p);
-          // where the coda lands on the caption (narrow screens), it takes its place
-          const give = coda && window.innerWidth < 1024 ? co : 0;
-          cap.style.opacity = cp > 0 ? String(1 - give) : "0";
+          const cp = ss(0.76, 0.93, p);
+          cap.style.opacity = String(ss(0, 0.26, cp));
           cap.style.clipPath = `inset(0 ${(1 - cp) * 100}% 0 0)`;
         }
         hud.textContent =
@@ -254,19 +249,13 @@ export function Datasheet({ children }: { children?: ReactNode }) {
             </div>
             <div className="pointer-events-none absolute inset-0">
               <div data-cap className="ap-ds-cap" style={{ opacity: 0 }}>
-                <b>First Prize, Global</b>
-                <span>{PRIZE.title.replace(/[()]/g, "")} · Cloud track · Shenzhen</span>
+                <b>Global First Prize</b>
+                <span>Huawei ICT Competition · Cloud Track<br />Shenzhen, {PRIZE.year}</span>
               </div>
             </div>
           </>
         ) : null}
-        {children ? (
-          <div className="pointer-events-none absolute inset-x-4 bottom-6 z-20 sm:inset-x-6 lg:inset-x-10 lg:bottom-10">
-            <div data-coda className="pointer-events-auto" style={{ opacity: 0 }}>
-              {children}
-            </div>
-          </div>
-        ) : null}
+
       </div>
       </div>
     </div>
