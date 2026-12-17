@@ -8,8 +8,6 @@
  */
 import { gsap } from "gsap";
 import { CustomEase } from "gsap/CustomEase";
-import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
-import { Flip } from "gsap/Flip";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
@@ -19,7 +17,7 @@ let registered = false;
 
 export function registerGsap() {
   if (registered || typeof window === "undefined") return;
-  gsap.registerPlugin(useGSAP, CustomEase, DrawSVGPlugin, Flip, ScrollTrigger, SplitText);
+  gsap.registerPlugin(useGSAP, CustomEase, ScrollTrigger, SplitText);
   // Sticky scenes use svh. Retracting mobile browser chrome changes
   // innerHeight without changing the story geometry.
   ScrollTrigger.config({ ignoreMobileResize: true });
@@ -34,4 +32,4 @@ export function registerGsap() {
 
 registerGsap();
 
-export { gsap, CustomEase, DrawSVGPlugin, Flip, ScrollTrigger, SplitText, useGSAP };
+export { gsap, CustomEase, ScrollTrigger, SplitText, useGSAP };
