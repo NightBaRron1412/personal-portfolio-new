@@ -119,7 +119,7 @@ function draw(
   const ca = Math.cos(ang);
   const sa = Math.sin(ang);
   const cx = W * 0.5;
-  const cy = H * (phone ? 0.64 : 0.6);
+  const cy = H * (phone ? 0.58 : 0.6);
   const P = (gx: number, gy: number, z: number): [number, number, number] => {
     const rx = gx * ca - gy * sa;
     const ry = gx * sa + gy * ca;
@@ -404,7 +404,7 @@ export function CommitSkyline() {
             aria-hidden
             className="absolute inset-0 block h-full w-full"
           />
-          <p className="absolute top-[92px] left-0 font-mono text-[11.5px] text-ink-faint lg:top-[120px] lg:text-[12.5px]">
+          <p className="absolute top-[84px] left-0 max-w-[43vw] break-words font-mono sm:max-w-none text-[11.5px] text-ink-faint lg:top-[120px] lg:text-[12.5px]">
             <a
               href={`https://github.com/${data?.user.login ?? LOGIN}`}
               target="_blank"
@@ -414,7 +414,7 @@ export function CommitSkyline() {
               github.com/{data?.user.login ?? LOGIN}
             </a>{" "}
             ·{" "}
-            <span className={cn(live ? "text-ember-text" : "")}>
+            <span className={cn("block sm:inline", live ? "text-ember-text" : "")}>
               {live
                 ? "last 12 months, one tower a day"
                 : state === "loading"
@@ -424,7 +424,7 @@ export function CommitSkyline() {
           </p>
 
           {state === "error" ? (
-            <div className="absolute bottom-10 left-0 flex flex-wrap items-center gap-3 font-mono text-[12px]">
+            <div className="absolute bottom-24 left-0 sm:bottom-20 flex flex-wrap items-center gap-3 font-mono text-[12px]">
               <p className="text-ink-faint">GitHub is offline.</p>
               <button
                 type="button"
@@ -449,7 +449,7 @@ export function CommitSkyline() {
                   : ""}
                 .
               </p>
-              <dl className="ap-sky-read absolute bottom-10 left-0 flex flex-wrap gap-x-8 gap-y-3">
+              <dl className="ap-sky-read absolute bottom-24 left-0 sm:bottom-20 flex flex-wrap gap-x-8 gap-y-3">
                 {readouts.map((r) => (
                   <div key={r.l} className="flex flex-col-reverse">
                     <dt className="mt-1.5 font-mono text-[11px] text-ink-faint uppercase">{r.l}</dt>
