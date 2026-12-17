@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, redesign/aperture]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Typecheck, lint, unit tests, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
+
+  e2e:
+    name: End-to-end (Chromium desktop and mobile)
+    # Pinned: ubuntu-latest is 26.04, which the repo's Playwright 1.58 does not
+    # support yet ("Playwright does not support chromium on ubuntu26.04-x64").
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test --project=chromium --project=mobile-chromium
+        env:
+          CI: "true"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+  lighthouse:
+    name: Lighthouse (accessibility, SEO, layout shift; performance as a warning)
+    # CI runners have no GPU, so the performance score is a warning, not a gate.
+    # WebGL is switched off for this run: on a GPU-less runner the software-rendered
+    # eye saturated the main thread and Lighthouse lost its trace (NO_NAVSTART).
+    # The page then shows its still-eye fallback, which is a real visitor path.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm dlx @lhci/cli@0.15.x autorun
+      # The same page on an emulated phone (Moto G class CPU, slow 4G): the
+      # phase 5 target is performance 90 on mobile. Warn only; GPU-less runner.
+      - run: pnpm dlx @lhci/cli@0.15.x autorun --config=lighthouserc.mobile.json
+        if: always()
+      - name: Explain any failing audits
+        if: always()
+        run: node scripts/lh-summary.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-report
+          path: lighthouse-report
+          retention-days: 7
+

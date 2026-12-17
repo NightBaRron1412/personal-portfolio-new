@@ -1,131 +1,120 @@
 import { Nav } from "./components/nav";
 import { ScrollProgress } from "./components/scroll-progress";
 import { BackToTop } from "./components/back-to-top";
-import { Hero } from "./components/hero";
-import { WorkedAt } from "./components/worked-at";
+import { ApertureHero } from "./components/aperture/hero";
+import { GenjutsuTransition } from "./components/aperture/genjutsu";
+import { Hud } from "./components/aperture/hud";
+import { Seams } from "./components/aperture/seams";
+import { GenjutsuWorld } from "./components/aperture/genjutsu-world";
+import { SmoothScroll } from "./components/ds/smooth-scroll";
+import { Arrival } from "./components/aperture/arrival";
 import { Section } from "./components/section";
-import { About } from "./components/about";
-import { Skills } from "./components/skills";
-import { Work } from "./components/work";
-import { Experience } from "./components/experience";
-import { Education } from "./components/education";
-import { Signals } from "./components/signals";
-import { Testimonials } from "./components/testimonials";
+import { sectionIndex } from "./components/nav-data";
+import { ApAbout } from "./components/aperture/about";
+import { ApCapabilities } from "./components/aperture/capabilities";
+import { ApProjects } from "./components/aperture/projects";
+import { ExperienceSwitch } from "./components/aperture/experience-switch";
+import { EducationSwitch } from "./components/aperture/education-switch";
 import { Games } from "./components/games";
 import { Contact } from "./components/contact";
+import { Signals } from "./components/signals";
+import { CrowQuotes } from "./components/aperture/crow-quotes";
 import { Footer } from "./components/footer";
 import { SpotifyWidget } from "./components/spotify-widget";
-import { CursorGlow } from "./components/cursor-glow";
-import { HeroBackdrop } from "./components/hero-backdrop";
+import { Terminal } from "./components/aperture/terminal";
+import { Secrets } from "./components/aperture/secrets";
 
 export default function HomePage() {
   return (
-    <>
+    <SmoothScroll>
       {/* skip-to-content: first focusable element, visible only on keyboard focus */}
       <a
         href="#content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:border focus:border-accent focus:bg-bg-main focus:px-4 focus:py-2 focus:text-sm focus:text-text-primary focus:shadow-glow"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-100 focus:rounded-lg focus:border focus:border-accent focus:bg-bg-main focus:px-4 focus:py-2 focus:text-sm focus:text-text-primary focus:shadow-glow"
       >
         Skip to content
       </a>
-      {/* animated plasma shader band with scroll parallax */}
-      <HeroBackdrop />
-      <div className="aurora" aria-hidden />
-      <CursorGlow />
+      <GenjutsuWorld />
       <ScrollProgress />
       <Nav />
       <main id="content" className="relative z-10">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <Hero />
+        <ApertureHero />
+        <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <Arrival />
 
-          <WorkedAt />
-
-          <Section
-            id="about"
-            index="01"
-            title="About"
-            meta="profile"
-            lead="The short version of a longer story — from Mansoura to Toronto, always drawn to the layer just below the surface."
-          >
-            <About />
+          <Section id="about" index={sectionIndex("about")} title="About" meta="profile">
+            <ApAbout />
           </Section>
 
-          <Section
-            id="skills"
-            index="02"
-            title="Capabilities"
-            meta="stack"
-            lead="The tools I reach for, grouped by where they live in the stack — from silicon up to models."
-          >
-            <Skills />
+          <Section id="skills" index={sectionIndex("skills")} title="Capabilities" meta="stack">
+            <ApCapabilities />
           </Section>
 
           <Section
             id="work"
-            index="03"
+            index={sectionIndex("work")}
             title="Projects"
             meta="case studies + archive"
-            lead="Deep dives into systems, ML, and embedded work — plus the products, research tools, and experiments I've built along the way."
           >
-            <Work />
+            <ApProjects />
           </Section>
 
           <Section
             id="experience"
-            index="04"
+            index={sectionIndex("experience")}
             title="Experience"
             meta="timeline"
-            lead="The path here: robotics clubs and embedded benches, then cloud, HPC, and research — and now GPU drivers at AMD."
+            lead="Robotics clubs and embedded benches, then cloud, HPC and research. Now GPU drivers at AMD."
           >
-            <Experience />
+            <ExperienceSwitch />
           </Section>
 
           <Section
             id="education"
-            index="05"
+            index={sectionIndex("education")}
             title="Education & Awards"
             meta="credentials"
-            lead="Where the foundations were poured — and a few moments that told me I was on the right track."
+            lead="Where the foundations were poured, and the moments that said I was on the right track."
           >
-            <Education />
+            <EducationSwitch />
           </Section>
 
           <Section
             id="signals"
-            index="06"
+            index={sectionIndex("signals")}
             title="Live Signals"
             meta="realtime"
-            lead="Not a static résumé — live proof that I'm still building, right now."
+            lead="Not a static résumé. Live proof I'm still building."
           >
             <Signals />
           </Section>
 
           <Section
             id="testimonials"
-            index="07"
+            index={sectionIndex("testimonials")}
             title="References"
             meta="people"
-            lead="What the people I've built and shipped with have to say."
+            lead="In the words of the people I've built and shipped with."
           >
-            <Testimonials />
+            <CrowQuotes />
           </Section>
 
           <Section
             id="games"
-            index="08"
+            index={sectionIndex("games")}
             title="Off the Clock"
             meta="games"
-            lead="When I'm not in the kernel, these are the worlds I get lost in — story-first, cinematic, the kind that stick with you."
+            lead="When I'm not in the kernel, these are the worlds I get lost in: story-first and cinematic."
           >
             <Games />
           </Section>
 
           <Section
             id="contact"
-            index="09"
+            index={sectionIndex("contact")}
             title="Contact"
             meta="say hi"
-            lead="If any of this resonates — a hard problem, a role, or just comparing notes — let's talk."
+            lead="A role, a collaboration, or just comparing notes."
           >
             <Contact />
           </Section>
@@ -135,6 +124,11 @@ export default function HomePage() {
       </main>
       <SpotifyWidget />
       <BackToTop />
-    </>
+      <Seams />
+      <Hud />
+      <Terminal />
+      <Secrets />
+      <GenjutsuTransition />
+    </SmoothScroll>
   );
 }

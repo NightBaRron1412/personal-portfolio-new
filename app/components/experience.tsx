@@ -1,7 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown, MapPin, Plane } from "lucide-react";
 import { profile } from "@/data/profile";
 import { cn } from "@/lib/utils";
@@ -17,12 +16,33 @@ export function Experience() {
   const railRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<number | null>(0);
 
-  // Progress line fills + a glow "comet" tracks the scroll through the timeline.
-  const { scrollYProgress } = useScroll({
-    target: railRef,
-    offset: ["start 78%", "end 62%"],
-  });
-  const headTop = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
+  // Progress line fills + a glow "comet" tracks the scroll through the timeline:
+  // 0 when the rail's top reaches 78% of the viewport, 1 when its bottom reaches 62%.
+  useEffect(() => {
+    const el = railRef.current;
+    if (!el) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const start = r.top - vh * 0.78;
+      const end = r.bottom - vh * 0.62;
+      const p = end - start > 0 ? Math.min(1, Math.max(0, -start / (end - start))) : 0;
+      el.style.setProperty("--rail-p", p.toFixed(4));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
 
   const jobs = profile.experience;
   const firstEgypt = jobs.findIndex((j) => /Egypt/.test(j.location));
@@ -33,7 +53,7 @@ export function Experience() {
       <Reveal>
         <div className="flex flex-col gap-4">
           <p className="max-w-2xl leading-relaxed text-text-secondary">
-            Nine roles, three countries, one throughline — moving steadily toward the
+            Nine roles, three countries, one throughline, moving steadily toward the
             layers underneath: from robotics benches in Cairo to data-center GPUs in Toronto.
           </p>
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2">
@@ -73,23 +93,22 @@ export function Experience() {
           style={{ maskImage: RAIL_FADE, WebkitMaskImage: RAIL_FADE }}
         />
         {/* rail — gradient fill (scroll-linked, scaleY = composited) */}
-        <motion.span
+        <span
           aria-hidden
           className="absolute left-5 top-2 w-0.5 origin-top rounded-full sm:left-6"
           style={{
-            x: "-50%",
+            transform: "translateX(-50%) scaleY(var(--rail-p, 0))",
             height: "calc(100% - 16px)",
-            scaleY: scrollYProgress,
             background: "var(--gradient)",
             maskImage: RAIL_FADE,
             WebkitMaskImage: RAIL_FADE,
           }}
         />
         {/* traveling glow comet at the fill tip */}
-        <motion.span
+        <span
           aria-hidden
           className="absolute left-5 z-10 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full sm:left-6"
-          style={{ top: headTop, background: "var(--accent)", boxShadow: "0 0 10px 2px var(--accent)" }}
+          style={{ top: "calc(var(--rail-p, 0) * 100%)", background: "var(--accent)", boxShadow: "0 0 10px 2px var(--accent)" }}
         />
 
         <div className="space-y-3">
@@ -120,7 +139,7 @@ export function Experience() {
                     <span
                       aria-hidden
                       className={cn(
-                        "absolute left-5 top-8 z-[1] h-3 w-3 -translate-x-1/2 rounded-full border-2 border-bg-secondary transition-transform duration-300 sm:left-6",
+                        "absolute left-5 top-8 z-1 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-bg-secondary transition-transform duration-300 sm:left-6",
                         isOpen && "scale-[1.35]"
                       )}
                       style={{
@@ -194,7 +213,7 @@ export function Experience() {
                             {job.tech.map((t) => (
                               <span
                                 key={t}
-                                className="mono rounded border border-border-subtle bg-surface px-1.5 py-0.5 text-[11px] text-text-faint"
+                                className="mono rounded-sm border border-border-subtle bg-surface px-1.5 py-0.5 text-[11px] text-text-faint"
                               >
                                 {t}
                               </span>
@@ -212,12 +231,13 @@ export function Experience() {
                       </button>
 
                       {/* expandable bullets */}
-                      <motion.div
-                        initial={false}
-                        animate={{ height: isOpen ? "auto" : 0, opacity: isOpen ? 1 : 0 }}
-                        transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-                        className="overflow-hidden"
+                      <div
+                        className={cn(
+                          "grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+                          isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                        )}
                       >
+                        <div className="min-h-0 overflow-hidden">
                         {bullets.length ? (
                           <ul className="space-y-2 border-t border-border-subtle px-4 py-4 sm:mx-5 sm:px-[60px] sm:py-4">
                             {bullets.map((b, bi) => (
@@ -228,7 +248,8 @@ export function Experience() {
                             ))}
                           </ul>
                         ) : null}
-                      </motion.div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </Reveal>

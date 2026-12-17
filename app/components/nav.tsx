@@ -5,7 +5,6 @@ import { Menu, X, ArrowUpRight } from "lucide-react";
 import { cn, scrollToId } from "@/lib/utils";
 import { profile } from "@/data/profile";
 import { NAV_LINKS } from "./nav-data";
-import { ThemeToggle } from "./theme-toggle";
 import { MotionToggle } from "./motion-toggle";
 import { MusicPlayer } from "./music-player";
 import { BrandMark } from "./brand-mark";
@@ -13,7 +12,6 @@ import { BrandMark } from "./brand-mark";
 export function Nav() {
   const [active, setActive] = useState<string>("home");
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
 
   const headerRef = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -26,7 +24,7 @@ export function Nav() {
         menuButton.current?.focus();
       }
     };
-    const desktop = window.matchMedia("(min-width: 1280px)");
+    const desktop = window.matchMedia("(min-width: 1152px)");
     const resize = () => { if (desktop.matches) setOpen(false); };
     const outside = (event: PointerEvent) => {
       if (!headerRef.current?.contains(event.target as Node)) setOpen(false);
@@ -60,13 +58,6 @@ export function Nav() {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   const go = useCallback((id: string) => {
     setOpen(false);
     scrollToId(id);
@@ -75,31 +66,26 @@ export function Nav() {
   return (
     <header
       ref={headerRef}
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-colors",
-        scrolled
-          ? "border-b border-border-subtle bg-bg-main"
-          : "border-b border-transparent"
-      )}
+      className="ap-nav fixed inset-x-0 top-0 z-50 px-2.5 pt-2.5 sm:px-4 sm:pt-3"
     >
       <nav
         aria-label="Primary"
-        className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6 lg:px-8"
+        className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4"
       >
         {/* Brand */}
         <button
           onClick={() => go("home")}
           className="group flex items-center gap-2.5 text-left"
-          aria-label="amir.shetaia — back to top"
+          aria-label="amir.shetaia, back to top"
         >
-          <BrandMark className="h-[26px] w-[26px] rounded-lg shadow-soft" />
+          <BrandMark className="size-8 transition-transform duration-700 ease-spring group-hover:-rotate-[6deg]" />
           <span className="mono hidden text-xs font-medium tracking-tight text-text-primary min-[360px]:inline sm:text-sm">
             amir<span className="text-text-faint">.</span>shetaia
           </span>
         </button>
 
         {/* Desktop links */}
-        <div className="hidden items-center gap-1 xl:flex">
+        <div className="hidden items-center gap-1 min-[1152px]:flex">
           {NAV_LINKS.map((link) => (
             <button
               key={link.id}
@@ -125,10 +111,9 @@ export function Nav() {
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-1 sm:gap-2">
-          <MusicPlayer className="!h-10 !w-10" />
-          <MotionToggle className="!h-10 !w-10" />
-          <ThemeToggle className="!h-10 !w-10" />
+        <div className="ap-nav-actions flex items-center gap-1 sm:gap-2">
+          <MusicPlayer className="h-10! w-10!" />
+          <MotionToggle className="h-10! w-10!" />
           <a
             href={profile.resumeUrl}
             target="_blank"
@@ -140,7 +125,7 @@ export function Nav() {
           </a>
           <button
             onClick={() => setOpen((v) => !v)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border-subtle text-text-secondary transition-colors hover:border-accent hover:text-accent xl:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border-subtle text-text-secondary transition-colors hover:border-accent hover:text-accent min-[1152px]:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-navigation"
@@ -154,7 +139,7 @@ export function Nav() {
 
       {/* Mobile menu */}
       {open ? (
-        <div id="mobile-navigation" className="mobile-menu max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-border-subtle bg-bg-main xl:hidden">
+        <div id="mobile-navigation" className="mobile-menu mx-auto mt-2 max-h-[calc(100dvh-5.5rem)] max-w-6xl overflow-y-auto rounded-[22px] border border-hairline-strong bg-obsidian min-[1152px]:hidden">
           <div className="mx-auto grid max-w-6xl grid-cols-2 gap-1 px-4 py-4 sm:px-6">
             {NAV_LINKS.map((link, i) => (
               <button
