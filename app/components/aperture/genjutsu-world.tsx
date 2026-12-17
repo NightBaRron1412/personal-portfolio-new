@@ -2,12 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useMotionPreference } from "../../motion-provider";
-import { BloodMoon } from "./blood-moon";
 import { SkyCrows } from "./crows";
 
 /**
  * The world the eye drops you into. A fixed layer behind every section below
- * the hero: a crimson sky glow, the blood moon far off, drifting mist and a
+ * the hero: a crimson sky glow, drifting mist and a
  * few crows. The hero's dive ends on exactly this sky, so leaving the eye
  * never lands on a plain page. It only renders (and animates) once the hero
  * has scrolled away.
@@ -50,7 +49,6 @@ export function GenjutsuWorld() {
     >
       <div className="ap-world-sky" />
       <div className="ap-atmo absolute inset-0 overflow-hidden">
-        <BloodMoon className="ap-world-moon" />
         <div className="ap-mist ap-mist-a ap-world-mist" />
         <div className="ap-mist ap-mist-b ap-world-mist" />
       </div>
