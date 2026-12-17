@@ -83,7 +83,7 @@ export function Contact() {
       <Ridge />
       <div className="ap-signoff-track">
         <div className="ap-signoff">
-          <h3 className="font-headline text-[clamp(3.4rem,7.2vw,7.25rem)] leading-[0.91] font-extrabold tracking-[-0.055em] text-ink">
+          <h3 className="font-headline text-[min(18cqi,7.25rem)] whitespace-nowrap leading-[0.91] font-extrabold tracking-[-0.055em] text-ink">
             Send me
             <br />
             the <span className="text-ember-text">trace.</span>

@@ -57,7 +57,19 @@ export const viewport: Viewport = {
   ],
 };
 
-const siteUrl = process.env.SITE_URL || "https://amirshetaia.com";
+const siteUrl = process.env.SITE_URL || "https://www.amirshetaia.com";
+
+// A shared preview must fetch the artwork from that build, even before launch.
+const shareBase = process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
+  ? `https://${process.env.VERCEL_URL}`
+  : siteUrl;
+const card = {
+  url: new URL("/og-image.png?v=aperture", shareBase).href,
+  width: 1200,
+  height: 630,
+  alt: "Amir Shetaia, Senior Software Engineer at AMD. GPU drivers for ROCm.",
+  type: "image/png",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -83,21 +95,13 @@ export const metadata: Metadata = {
     siteName: "Amir Shetaia",
     title: "Amir Shetaia | Senior Software Engineer @ AMD",
     description: "GPU drivers for ML & data center workloads on ROCm. HPC optimization, formal methods, and verification systems.",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Amir Shetaia - Senior Software Engineer at AMD",
-        type: "image/png"
-      }
-    ]
+    images: [card],
   },
   twitter: {
     card: "summary_large_image",
     title: "Amir Shetaia | Senior Software Engineer @ AMD",
     description: "GPU drivers for ML & data center workloads on ROCm. HPC, formal methods, verification.",
-    images: ["/og-image.png"]
+    images: [card],
   }
 };
 
@@ -111,6 +115,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${inter.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable} ${hubotSans.variable} ${monaSans.variable}`}
     >
       <head>
+        <link rel="preload" as="font" type="font/woff2" href="/fonts/aperture-name.woff2" crossOrigin="anonymous" />
         <link rel="preload" as="font" type="font/woff2" href="/fonts/ApertureText.woff2" media="(max-width: 767px)" crossOrigin="anonymous" />
       </head>
       <body className="font-sans antialiased text-[15px] sm:text-base" suppressHydrationWarning data-darkreader-skip>

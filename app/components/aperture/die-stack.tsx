@@ -204,11 +204,18 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
           const i = n - 1 - j;
           r.dataset.state = i === k && outro < 0.6 ? "on" : i < k || outro >= 0.6 ? "done" : "";
         });
-        // Change the title, tools and proof on the same frame as the HUD.
-        // The type settles with the die but stays legible throughout the lift.
+        // The copy hands over with the die: the outgoing layer lifts away at the
+        // end of its stretch and the next one rises in, both scrubbed by scroll,
+        // so the text never swaps in a single frame.
         panels.forEach((panel, i) => {
-          panel.style.opacity = i === k ? String(1 - ss(0.9, 0.94, p)) : "0";
-          if (i === k) panel.style.translate = `0 ${5 * (1 - ss(0, 0.24, t))}px`;
+          if (i !== k) {
+            panel.style.opacity = "0";
+            return;
+          }
+          const enter = k === 0 ? 1 : ss(0, 0.12, t);
+          const leave = k === n - 1 ? 0 : ss(0.88, 1, t);
+          panel.style.opacity = String(enter * (1 - leave) * (1 - ss(0.9, 0.94, p)));
+          panel.style.translate = `0 ${(10 * (1 - enter) - 10 * leave).toFixed(1)}px`;
         });
         lead.style.opacity = intro >= 1 ? String(1 - outro) : "0";
         finale.style.opacity = outro.toFixed(3);
@@ -222,8 +229,9 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
       run(0);
       const enter = ScrollTrigger.create({
         trigger: el,
-        start: "top 85%",
-        end: "top top",
+        // Settle the first live layer behind the fibers before they open.
+        start: "top 100%",
+        end: "top 44%",
         onUpdate: (self) => {
           pre = self.progress;
           run(lastP);
@@ -273,7 +281,7 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
         className="sticky top-0 h-svh overflow-hidden ap-stage-fade"
       >
         <div aria-hidden className="ap-die-sky" />
-        <div className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6 lg:inset-x-0 lg:top-[120px] lg:text-[12.5px]">
+        <div data-die-copy className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6 lg:inset-x-0 lg:top-[120px] lg:text-[12.5px]">
           <span data-hud className="text-ember-text">
             L1 / {pad(n)} · {layers[0].short.toUpperCase()}
           </span>
@@ -334,7 +342,7 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
         </div>
         <span aria-hidden data-lead className="ap-die-lead" />
 
-        <div className="absolute inset-x-4 top-[60%] z-10 grid sm:inset-x-6 lg:top-1/2 lg:right-[120px] lg:left-[54%] lg:-translate-y-1/2">
+        <div data-die-copy className="absolute inset-x-4 top-[60%] z-10 grid sm:inset-x-6 lg:top-1/2 lg:right-[120px] lg:left-[54%] lg:-translate-y-1/2">
           {layers.map((l, i) => (
             <div
               key={l.group}

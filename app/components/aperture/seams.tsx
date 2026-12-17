@@ -4,7 +4,8 @@ import { useRef } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { useMotionGSAP } from "../ds/use-motion";
 import { passage } from "./passage";
-import { eyeDive } from "./about-story";
+import { aperture, irisFlight, portraitGrains, portraitMask } from "./iris-flight";
+import { eyeDive, PUPIL_CLOSED } from "./about-story";
 
 // The last small viewport of every story belongs to the shared iris.
 // Match h-svh even as Safari retracts its toolbar.
@@ -70,6 +71,7 @@ export function Seams() {
     const iris = layer.current;
     if (reduced || !iris) return;
     const field = passage(iris);
+    const light = iris.getContext("2d");
     const html = document.documentElement;
     html.setAttribute("data-seams", "");
 
@@ -80,6 +82,11 @@ export function Seams() {
     const variants: number[] = [];
     const cuts: ScrollTrigger[] = [];
     const portrait = document.querySelector<HTMLElement>("[data-portrait]");
+    const photo = portrait?.querySelector("img");
+    let grains: ReturnType<typeof portraitGrains> = [];
+    const sample = () => { if (photo) grains = portraitGrains(photo); };
+    if (photo?.complete) sample();
+    else photo?.addEventListener("load", sample, { once: true });
     const origins = new Map<HTMLElement, ReturnType<typeof focus>>();
     const previous = new Map<HTMLElement, string>();
     const ridge = document.querySelector<HTMLElement>(".ap-ridge > div");
@@ -110,6 +117,13 @@ export function Seams() {
         }
         const throughEye = i === 0 && portrait;
         const last = i === stages.length - 1;
+        if (!caption && i > 0 && !last) {
+          // Words never cross words: the outgoing scene's copy is gone before
+          // the incoming scene's copy starts to develop. Figures still blend.
+          const copy = (i === 1 ? 1 : ss(0.3, 0.55, enter)) * (1 - ss(0.04, 0.28, leave));
+          if (copy === 1) stage.style.removeProperty("--seam-copy");
+          else stage.style.setProperty("--seam-copy", copy.toFixed(3));
+        }
         if (last && signoff && ridge) {
           // Keep the ridge's permanent top and bottom feathering. Only
           // expose the lunar texture once the foreground cover has cleared.
@@ -126,50 +140,64 @@ export function Seams() {
           stage.style.setProperty("--vortex-lift", String(lift));
         }
         const arrive =
-          i === 1 ? ss(0.47, 0.72, enter) : last ? 1 : ss(0, 0.16, enter);
-        const depart = throughEye ? ss(0.62, 0.99, leave)
+          i === 1 || last ? 1 : ss(0, 0.16, enter);
+        const depart = throughEye ? Number(leave >= PUPIL_CLOSED)
           : scenes[i] === "games" ? ss(0.21, 0.63, leave)
           : ss(0.78, 1, leave);
         const alpha = arrive * (1 - depart);
         stage.style.opacity = alpha === 1 ? "" : String(alpha);
         if (!diving && (enter === 0 || enter === 1)) stage.style.maskImage = "";
         stage.style.pointerEvents = enter < 0.5 || leave > 0.5 ? "none" : "";
-        if (i === 1 && enter < 1) stage.style.maskImage = "";
+        if (i === 1) {
+          const pupil = origins.get(stages[0]);
+          const { inner, outer } = aperture(surface.w, surface.h, enter);
+          stage.style.maskImage = enter >= 0.82 ? ""
+            : !pupil || !outer ? "linear-gradient(transparent, transparent)"
+            : `radial-gradient(circle at ${pupil.x - surface.left}px ${pupil.y}px, black ${inner}px, transparent ${outer}px)`;
+          if (enter < 0.96) {
+            stage.style.setProperty("--die-read", `inset(0 0 ${100 * (1 - ss(0.78, 0.96, enter))}% 0)`);
+          } else stage.style.removeProperty("--die-read");
+          // One camera move: the first die is born in the pupil the vortex
+          // closed on and travels out to its resting place as the iris
+          // opens, so the opening never shows an empty patch of sky.
+          const iso = stage.querySelector<HTMLElement>(".ap-die-iso");
+          const lead = stage.querySelector<HTMLElement>("[data-lead]");
+          if (iso) {
+            const travel = ss(0.6, 0.95, enter);
+            // the lead joins the die to its copy at rest; mid-flight it would float
+            if (lead) lead.style.visibility = travel < 1 && enter > 0 ? "hidden" : "";
+            if (!pupil || travel === 1 || enter === 0) {
+              iso.style.translate = iso.style.scale = "";
+            } else {
+              rest ??= { x: iso.offsetLeft, y: iso.offsetTop };
+              const k = 1 - travel;
+              iso.style.translate = `${((pupil.x - surface.left - rest.x) * k).toFixed(1)}px ${((pupil.y - rest.y) * k).toFixed(1)}px`;
+              iso.style.scale = (0.22 + 0.78 * travel).toFixed(3);
+            }
+          }
+        }
         if (throughEye && !diving) {
-          eyeDive.delete(portrait);
-          portrait.style.transform = "";
+          portrait.style.removeProperty("--iris-mask");
+          if (leave === 1) eyeDive.set(portrait, 1);
+          else eyeDive.delete(portrait);
           stage.style.removeProperty("--about-ink");
         }
-        if (!diving) {
-          if (stages[i + 1]) stages[i + 1].style.clipPath = "";
-        } else {
+        if (diving) {
           let origin = origins.get(stage);
           if (!origin) {
             origin = focus(stage);
             origins.set(stage, origin);
           }
           const next = stages[i + 1];
-          const h = cuts[i].end - cuts[i].start;
-          const w = window.innerWidth;
-
-          const travel = throughEye ? ss(0, 0.56, leave) : ss(0.14, 0.95, leave);
-          const x = origin.x + (w / 2 - origin.x) * travel;
-          const y = origin.y + (h / 2 - origin.y) * travel;
 
           if (throughEye) {
             eyeDive.set(portrait, leave);
-            stage.style.setProperty("--about-ink", String(1 - ss(0, 0.26, leave)));
-            const scale =
-              1 +
-              (Math.max(2.6, (w / Math.max(1, origin.size / 0.036)) * 1.35) - 1) *
-                ss(0, 0.7, leave);
-            portrait.style.transform = `translate3d(${x - origin.x}px,${y - origin.y}px,0) scale(${scale})`;
-          }
-          if (throughEye) {
-            iris.style.opacity = "0";
-            const radius = Math.hypot(w, h) * 0.6 * ss(0.46, 1, leave) ** 1.65;
-            const left = (w - nextWidth.get(next)!) / 2;
-            next.style.clipPath = `circle(${radius}px at ${x - left}px ${y}px)`;
+            if (leave > 0.16 && leave < PUPIL_CLOSED) {
+              portrait.style.setProperty("--iris-mask", portraitMask(origin.size / 0.036, leave));
+            } else portrait.style.removeProperty("--iris-mask");
+            stage.style.setProperty("--about-ink", String(1 - ss(0, 0.17, leave)));
+            if (light) irisFlight(light, origin, grains, leave);
+            iris.style.opacity = String(ss(0.07, 0.22, leave) * (1 - ss(0.79, 0.95, leave)));
           } else {
             const scene = scenes[i];
             const intensity = ss(0, 0.34, leave) * (1 - ss(0.6, 1, leave));
@@ -188,13 +216,20 @@ export function Seams() {
       if (!active) iris.style.opacity = "0";
     }
 
-    const nextWidth = new Map<HTMLElement, number>();
+    const surface = { w: 0, h: 0, left: 0 };
+    // the first die's resting point inside the Skills stage (layout space)
+    let rest: { x: number; y: number } | undefined;
     const measure = () => {
-      if (portrait) portrait.style.transform = "";
-      field?.resize(window.innerWidth, stages[0]?.offsetHeight || window.innerHeight);
+      rest = undefined;
+      // The light layer covers the large viewport: on iPhone the toolbar
+      // retracts mid-scroll, and a layer sized to the small viewport left a
+      // hard-edged band of brighter sky under it during every cut.
+      surface.w = window.innerWidth;
+      surface.h = Math.max(iris.offsetHeight, stages[0]?.offsetHeight || 0, window.innerHeight);
+      field.resize(surface.w, surface.h);
       origins.clear();
       previous.clear();
-      for (const stage of stages) nextWidth.set(stage, stage.offsetWidth);
+      surface.left = (surface.w - (stages[1]?.offsetWidth ?? surface.w)) / 2;
     };
     const frame = requestAnimationFrame(() => {
       stages.push(
@@ -212,7 +247,6 @@ export function Seams() {
             trigger: runway,
             start: storyEnd(runway),
             end: "bottom top",
-            onRefresh: () => nextWidth.set(stage, stage.offsetWidth),
           })
         );
       }
@@ -223,6 +257,7 @@ export function Seams() {
       window.addEventListener("scroll", paint, { passive: true });
     });
     return () => {
+      photo?.removeEventListener("load", sample);
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", paint);
       ScrollTrigger.removeEventListener("refreshInit", measure);
@@ -232,15 +267,19 @@ export function Seams() {
         caption.style.opacity = caption.style.translate = "";
       });
       for (const stage of stages) {
+        stage.style.removeProperty("--seam-copy");
+        stage.style.removeProperty("--die-read");
+        const iso = stage.querySelector<HTMLElement>(".ap-die-iso");
+        if (iso) iso.style.translate = iso.style.scale = "";
+        stage.querySelector<HTMLElement>("[data-lead]")?.style.removeProperty("visibility");
         stage.style.maskImage =
           stage.style.opacity =
-          stage.style.clipPath =
           stage.style.pointerEvents =
             "";
       }
       if (portrait) {
         eyeDive.delete(portrait);
-        portrait.style.transform = "";
+        portrait.style.removeProperty("--iris-mask");
         stages[0]?.style.removeProperty("--about-ink");
       }
       if (ridge) {

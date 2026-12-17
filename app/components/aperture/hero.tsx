@@ -116,6 +116,7 @@ export function ApertureHero() {
         },
       });
       tl.to(cue.current, { autoAlpha: 0, duration: 0.06 }, 0)
+        .to(section.current.querySelector(".ap-atmo"), { opacity: 0, duration: 0.22 }, 0)
         // letterbox: the frame goes cinematic
         .fromTo(
           bars.current?.children ?? [],
@@ -151,7 +152,8 @@ export function ApertureHero() {
         .to(dive, { m: 1, duration: 0.22, ease: "power1.inOut", onUpdate: fly }, 0.34)
         .to(dive, { h: 1, duration: 0.1, ease: "power1.inOut", onUpdate: fly }, 0.56)
         .to(scene.current, { autoAlpha: 0, duration: 0.12 }, 0.6)
-        .to(bars.current?.children ?? [], { scaleY: 0, duration: 0.2, ease: "power2.inOut" }, 0.62)
+        // the letterbox opens before the moon resolves, so no black band crosses the sky
+        .to(bars.current?.children ?? [], { scaleY: 0, duration: 0.12, ease: "power2.inOut" }, 0.44)
         .set({}, {}, 1);
       return () => {
         document.documentElement.removeAttribute("data-past-eye");
@@ -178,10 +180,10 @@ export function ApertureHero() {
         className="relative z-0 h-svh min-h-[600px] w-full overflow-hidden text-ink"
       >
         <div ref={scene} className="absolute inset-0 bg-obsidian">
-          {/* The eye is drawn much larger than the viewport and cropped, so it fills the screen above the copy. */}
+          {/* Keep the eye and name on separate lines of sight. */}
           <div
             ref={stage}
-            className="absolute inset-x-0 -top-[36%] h-[130%] will-change-transform sm:-inset-x-[12%] sm:-top-[52%] sm:h-[180%]"
+            className="absolute inset-x-0 -top-[36%] h-[130%] will-change-transform sm:-inset-x-[12%] sm:-top-[52%] sm:h-[180%] ap-hero-eye"
           >
             <FramekindEye
               engineRef={engine}
@@ -214,33 +216,14 @@ export function ApertureHero() {
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-linear-to-t from-obsidian via-obsidian/90 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-linear-to-t from-obsidian via-obsidian/65 to-transparent"
           />
-
-
         </div>
 
         <div
           ref={copy}
           className="pointer-events-none absolute inset-x-0 bottom-0 z-10 mx-auto max-w-6xl px-5 pb-10 sm:px-8 sm:pb-14 lg:pb-16"
         >
-          <div className="ap-sound-cue">
-            <button
-              type="button"
-              className="ap-sound-invite"
-              data-sound-start
-              onClick={() => {
-                const player = document.querySelector<HTMLButtonElement>("[data-music]");
-                if (player?.getAttribute("aria-pressed") === "false") player.click();
-              }}
-            >
-              <svg aria-hidden viewBox="0 0 44 28" width="44" height="28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <path d="M1 14h4m4-3v6m5-11v16m5-19v22m5-15v8m5-12v16m5-10v4m5-2h4" />
-              </svg>
-              <span className="pointer-fine:hidden">Tap for sound</span>
-              <span className="hidden pointer-fine:inline">Click for sound</span>
-            </button>
-          </div>
           <h1
             ref={name}
             aria-label="Amir Shetaia"
@@ -311,12 +294,13 @@ export function ApertureHero() {
 
         <canvas ref={glyphs} aria-hidden width={0} height={0} className="pointer-events-none absolute inset-0 z-20 h-full w-full" />
 
-        {/* letterbox bars for the dive */}
-        <div ref={bars} aria-hidden className="pointer-events-none absolute inset-0 z-40">
-          <span className="absolute inset-x-0 top-0 h-[11svh] origin-top scale-y-0 bg-black" />
-          <span className="absolute inset-x-0 bottom-0 h-[11svh] origin-bottom scale-y-0 bg-black" />
-        </div>
       </section>
+      {/* letterbox bars live on the large viewport: inside the svh-tall hero the
+          bottom bar floated above the edge on iPhone once Safari's toolbar hid */}
+      <div ref={bars} aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-40 h-lvh">
+        <span className="absolute inset-x-0 top-0 h-[11svh] origin-top scale-y-0 bg-black" />
+        <span className="absolute inset-x-0 bottom-0 h-[calc(11svh+100lvh-100svh)] origin-bottom scale-y-0 bg-black" />
+      </div>
       {/* the dive's runway: room for it to play before the page rises (sized only while the dive runs) */}
       <div ref={runway} aria-hidden className="h-0" />
     </>

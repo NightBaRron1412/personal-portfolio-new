@@ -22,11 +22,7 @@
     ],
     "paths": {
       "@/components/*": [
-        "./@/components/*",
         "./app/components/*"
-      ],
-      "@/hooks/*": [
-        "./@/hooks/*"
       ],
       "@/data/*": [
         "./data/*"

@@ -6,7 +6,7 @@ import { useMotionPreference } from "../../motion-provider";
 import { cn } from "@/lib/utils";
 import { findSecret, type SecretId } from "@/lib/secrets";
 import { EYES_EVENT } from "./backtrace";
-import { ABOUT_SCAN, aboutAt, aboutRunway, eyeDive } from "./about-story";
+import { ABOUT_SCAN, aboutAt, aboutRunway, eyeDive, PUPIL_CLOSED } from "./about-story";
 
 const VERT = `
 attribute vec2 aPos;
@@ -194,10 +194,8 @@ vec3 xray(vec2 tuv, float body, float lum) {
 
 void main() {
   vec2 uv = vec2(vUv.x, 1.0 - vUv.y);
-  // Logarithmic optical push. Re-sample the source and shade the iris
-  // at the new scale instead of magnifying a rasterized eye decal.
-  float zoom = exp2(4.6 * smoothstep(0.0, 0.82, uDive));
-  vec2 tuv = EYE_R + (parallax(toTex(uv)) - EYE_R) / zoom;
+  // Keep the portrait at its native scale as the iris takes over.
+  vec2 tuv = parallax(toTex(uv));
   float d = depthAt(tuv);
   float body = smoothstep(0.22, 0.34, d);
 
@@ -454,7 +452,7 @@ export function ScanPortrait({
     let pressEye = false;
     let tsuAt = -1e9;
     // the About backtrace has reached #0: the eyes answer with the Mangekyō
-    let woken = false;
+    let woken = !!el.closest("[data-about-runway]")?.querySelector("[data-frame]:first-child[data-cur]");
     const t0 = performance.now();
 
     const cover = () => {
@@ -516,7 +514,11 @@ export function ScanPortrait({
 
     const portrait = el.closest<HTMLElement>("[data-portrait]");
     const draw = (now: number) => {
-      if (!ready) return;
+      if (!ready || !cv.width || !cv.height) return;
+      // The passage has covered the portrait. Avoid shading invisible
+      // pixels on a fling, and resume from the current playhead on reverse.
+      const dive = portrait ? eyeDive.get(portrait) ?? 0 : 0;
+      if (dive >= PUPIL_CLOSED) return;
       const s = (now - t0) / 1000;
       // on touch, or when the pointer rests, the head drifts on its own
       if (now - lastMove > 1500) {
@@ -561,7 +563,6 @@ export function ScanPortrait({
       gl.uniform1f(U.prog, state.prog);
       gl.uniform1f(U.time, s);
       gl.uniform1f(U.aspect, cv.width / cv.height);
-      const dive = portrait ? eyeDive.get(portrait) ?? 0 : 0;
       const steady = 1 - Math.min(1, dive * 5);
       gl.uniform1f(U.dive, dive);
       gl.uniform1f(U.lens, state.lens * steady);
@@ -723,7 +724,7 @@ export function ScanPortrait({
           scrollTrigger: {
             trigger: r,
             start: "top top",
-            end: aboutAt(r, ABOUT_SCAN[1]),
+            end: aboutAt(r, ABOUT_SCAN[1], 0.92),
             scrub: true,
             invalidateOnRefresh: true,
           },
