@@ -18,16 +18,21 @@ export function nameFlight(title: HTMLElement, canvas: HTMLCanvasElement) {
     [...glyphs].forEach((char, j) => ink.fillText(char, j * 20 + 10, i * 20 + 16));
   });
   const points: Sample[] = [];
-  let width = 0, height = 0, step = 0, pixelScale = 1;
-  let eyeStart = 0, eyeEnd = 0, layout = "";
+  let width = 0,
+    height = 0,
+    step = 0,
+    pixelScale = 1;
+  let eyeStart = 0,
+    eyeEnd = 0,
+    layout = "";
   let current = 0;
   const draw = (p: number) => {
     current = p;
     const edge = (i: number) => 1.1 - (p - (1 - i) * 0.095) / 0.38;
     words.forEach((word, i) => {
       const cut = edge(i) * 100;
-      word.style.maskImage = cut >= 110 ? "" :
-        `linear-gradient(100deg,black ${cut - 10}%, transparent ${cut + 10}%)`;
+      word.style.maskImage =
+        cut >= 110 ? "" : `linear-gradient(100deg,black ${cut - 10}%, transparent ${cut + 10}%)`;
     });
     if (!ctx) return;
     if (p <= 0 || p >= 1) {
@@ -52,7 +57,8 @@ export function nameFlight(title: HTMLElement, canvas: HTMLCanvasElement) {
       const curl = Math.sin(a * Math.PI);
       const stream = Math.floor(seed * 3);
       const angle = a * (2.1 + stream * 0.74);
-      const dx = x - cx, dy = y - cy;
+      const dx = x - cx,
+        dy = y - cy;
       const radius = 1 - a;
       const scatter = (seed * 3 - stream - 0.5) * step * 9 * curl;
       const px = cx + (dx * Math.cos(angle) - dy * Math.sin(angle)) * radius + scatter;
@@ -73,7 +79,13 @@ export function nameFlight(title: HTMLElement, canvas: HTMLCanvasElement) {
     eyeStart = stage.offsetTop + stage.offsetHeight / 2;
     eyeEnd = window.innerHeight * 0.48;
     const style = getComputedStyle(title);
-    const key = [width, height, block.offsetTop, style.fontSize, ...words.map(w => w.offsetWidth)].join("/");
+    const key = [
+      width,
+      height,
+      block.offsetTop,
+      style.fontSize,
+      ...words.map((w) => w.offsetWidth),
+    ].join("/");
     if (layout === key) return;
     layout = key;
     pixelScale = Math.min(2, devicePixelRatio, Math.sqrt(500000 / (width * height)));
@@ -84,7 +96,8 @@ export function nameFlight(title: HTMLElement, canvas: HTMLCanvasElement) {
     const pen = sample.getContext("2d", { willReadFrequently: true });
     if (!pen) return;
     words.forEach((word, i) => {
-      const w = word.offsetWidth, h = word.offsetHeight;
+      const w = word.offsetWidth,
+        h = word.offsetHeight;
       if (!w || !h) return;
       const left = block.offsetLeft + title.offsetLeft + word.offsetLeft;
       const top = block.offsetTop + title.offsetTop + word.offsetTop;
@@ -110,7 +123,9 @@ export function nameFlight(title: HTMLElement, canvas: HTMLCanvasElement) {
     draw(current);
   }
   function dispose() {
-    words.forEach(word => { word.style.maskImage = ""; });
+    words.forEach((word) => {
+      word.style.maskImage = "";
+    });
     canvas.width = canvas.height = atlas.width = atlas.height = 0;
   }
   return { draw, measure, dispose };

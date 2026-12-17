@@ -24,17 +24,23 @@ export function passage(canvas: HTMLCanvasElement) {
     const m = Math.min(w, h);
     const sky = scene === "signals" || scene === "testimonials" || scene === "games";
     const side = scene === "experience" || variant === 1 ? -1 : 1;
-    const x = focus.x * 0.64 + w * (0.18 + side * 0.16);
-    const y = h + Math.max(h * 0.24, w * 0.45);
-    const softness = m * 0.23;
-    const far = Math.hypot(Math.max(x, w - x), y);
-    const radius = y - h - softness + (far - y + h + 2 * softness) * p;
+    // The die and live figures share an optical axis. Carry the experiment
+    // out through its center, then take the view back to the horizon.
+    const lens = scene === "skills" || (scene === "work" && variant < 3);
+    const x = lens ? focus.x : focus.x * 0.64 + w * (0.18 + side * 0.16);
+    const y = lens ? focus.y : h + Math.max(h * 0.24, w * 0.45);
+    const softness = m * (lens ? 0.14 : 0.23);
+    const far = Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
+    const start = lens ? 0 : y - h - softness;
+    const travel = lens ? p * (1.38 - 0.38 * p) : p;
+    const radius = start + (far + softness - start) * travel;
     const mask = (incoming: boolean) => {
       const a = incoming ? "black" : "transparent";
       const b = incoming ? "transparent" : "black";
-      const offset = (incoming ? -1 : 1) * softness * 0.25;
+      const spread = Math.min(softness, radius * 0.75, Math.max(0, far + softness - radius));
+      const offset = (incoming ? -1 : 1) * spread * 0.36;
       const center = `calc(50% + ${x - w / 2}px) ${y}px`;
-      return `radial-gradient(circle at ${center}, ${a} ${Math.max(0, radius + offset - softness)}px, ${b} ${radius + offset + softness}px)`;
+      return `radial-gradient(circle at ${center}, ${a} ${Math.max(0, radius + offset - spread)}px, ${b} ${radius + offset + spread}px)`;
     };
     if (ctx && w && h) {
       ctx.clearRect(0, 0, w, h);
@@ -54,6 +60,37 @@ export function passage(canvas: HTMLCanvasElement) {
       light.addColorStop(1, "#54000c00");
       ctx.fillStyle = light;
       ctx.fillRect(0, 0, w, h);
+      if (lens) {
+        // Fine twisted filaments follow the moving aperture. Three denser
+        // sectors echo the iris. Batch each shade into a single stroke.
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(side * p * 1.1);
+        const depth = Math.min(r * 0.6, softness * 1.55);
+        for (let layer = 0; layer < 3; layer++) {
+          ctx.beginPath();
+          ctx.strokeStyle = ["#9f0d2750", "#ff18395c", "#ff949979"][layer];
+          ctx.lineWidth = layer === 2 ? 1.25 : 0.8;
+          const n = [222, 111, 33][layer];
+          for (let j = 0; j < n; j++) {
+            const a = (j * tau) / n + layer * 0.018;
+            const seed = (j * 0.61803) % 1;
+            const fan = (0.54 + 0.46 * Math.cos(a * 3)) * (0.25 + seed * 0.75);
+            const inner = r - depth * (0.1 + fan);
+            const outer = r + depth * (0.2 + seed * 0.7);
+            const bend = ((side * depth) / r) * fan;
+            ctx.moveTo(Math.cos(a) * inner, Math.sin(a) * inner);
+            ctx.quadraticCurveTo(
+              Math.cos(a + bend) * r,
+              Math.sin(a + bend) * r,
+              Math.cos(a + 1.2 * bend) * outer,
+              Math.sin(a + 1.2 * bend) * outer
+            );
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
       if (sky) {
         for (let i = 0; i < 9; i++) {
           const d = (i * 0.618) % 1;
