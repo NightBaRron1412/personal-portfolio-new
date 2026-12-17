@@ -222,8 +222,9 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
       run(0);
       const enter = ScrollTrigger.create({
         trigger: el,
-        start: "top 85%",
-        end: "top top",
+        // Settle the first live layer behind the fibers before they open.
+        start: "top 100%",
+        end: "top 44%",
         onUpdate: (self) => {
           pre = self.progress;
           run(lastP);

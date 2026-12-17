@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { useMotionGSAP } from "../ds/use-motion";
 import { passage } from "./passage";
-import { irisFlight, portraitGrains } from "./iris-flight";
+import { apertureRadius, irisFlight, portraitGrains } from "./iris-flight";
 import { eyeDive } from "./about-story";
 
 // The last small viewport of every story belongs to the shared iris.
@@ -120,7 +120,7 @@ export function Seams() {
         if (!caption && i > 0 && !last) {
           // Words never cross words: the outgoing scene's copy is gone before
           // the incoming scene's copy starts to develop. Figures still blend.
-          const copy = (i === 1 ? ss(0.68, 0.92, enter) : ss(0.3, 0.55, enter)) * (1 - ss(0.04, 0.28, leave));
+          const copy = (i === 1 ? 1 : ss(0.3, 0.55, enter)) * (1 - ss(0.04, 0.28, leave));
           if (copy === 1) stage.style.removeProperty("--seam-copy");
           else stage.style.setProperty("--seam-copy", copy.toFixed(3));
         }
@@ -140,7 +140,7 @@ export function Seams() {
           stage.style.setProperty("--vortex-lift", String(lift));
         }
         const arrive =
-          i === 1 ? ss(0.46, 0.71, enter) : last ? 1 : ss(0, 0.16, enter);
+          i === 1 || last ? 1 : ss(0, 0.16, enter);
         const depart = throughEye ? ss(0.12, 0.39, leave)
           : scenes[i] === "games" ? ss(0.21, 0.63, leave)
           : ss(0.78, 1, leave);
@@ -148,7 +148,15 @@ export function Seams() {
         stage.style.opacity = alpha === 1 ? "" : String(alpha);
         if (!diving && (enter === 0 || enter === 1)) stage.style.maskImage = "";
         stage.style.pointerEvents = enter < 0.5 || leave > 0.5 ? "none" : "";
-        if (i === 1 && enter < 1) stage.style.maskImage = "";
+        if (i === 1) {
+          if (enter < 1) stage.style.maskImage = "";
+          stage.style.clipPath = enter < 0.82
+            ? `circle(${apertureRadius(surface.w, surface.h, enter)}px at ${dieCenter.x - surface.left}px ${dieCenter.y}px)`
+            : "";
+          if (enter < 0.96) {
+            stage.style.setProperty("--die-read", `inset(0 0 ${100 * (1 - ss(0.78, 0.96, enter))}% 0)`);
+          } else stage.style.removeProperty("--die-read");
+        }
         if (throughEye && !diving) {
           if (leave === 1) eyeDive.set(portrait, 1);
           else eyeDive.delete(portrait);
@@ -186,11 +194,14 @@ export function Seams() {
     }
 
     const dieCenter = { x: 0, y: 0 };
+    const surface = { w: 0, h: 0, left: 0 };
     const measure = () => {
       // The light layer covers the large viewport: on iPhone the toolbar
       // retracts mid-scroll, and a layer sized to the small viewport left a
       // hard-edged band of brighter sky under it during every cut.
-      field?.resize(window.innerWidth, Math.max(iris.offsetHeight, stages[0]?.offsetHeight || 0, window.innerHeight));
+      surface.w = window.innerWidth;
+      surface.h = Math.max(iris.offsetHeight, stages[0]?.offsetHeight || 0, window.innerHeight);
+      field.resize(surface.w, surface.h);
       origins.clear();
       previous.clear();
       // The die sits in its own column on wide screens. Measure while
@@ -198,7 +209,8 @@ export function Seams() {
       const stack = stages[1]?.querySelector<HTMLElement>(".ap-die-iso");
       const plate = stack?.querySelector<HTMLElement>("[data-plate]");
       if (stack && plate) {
-        dieCenter.x = (window.innerWidth - stages[1].offsetWidth) / 2 + stack.offsetLeft;
+        surface.left = (surface.w - stages[1].offsetWidth) / 2;
+        dieCenter.x = surface.left + stack.offsetLeft;
         dieCenter.y = stack.offsetTop - plate.offsetWidth * 0.24;
       }
     };
@@ -239,7 +251,9 @@ export function Seams() {
       });
       for (const stage of stages) {
         stage.style.removeProperty("--seam-copy");
-        stage.style.maskImage =
+        stage.style.removeProperty("--die-read");
+        stage.style.clipPath =
+          stage.style.maskImage =
           stage.style.opacity =
           stage.style.pointerEvents =
             "";
