@@ -204,11 +204,18 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
           const i = n - 1 - j;
           r.dataset.state = i === k && outro < 0.6 ? "on" : i < k || outro >= 0.6 ? "done" : "";
         });
-        // Change the title, tools and proof on the same frame as the HUD.
-        // The type settles with the die but stays legible throughout the lift.
+        // The copy hands over with the die: the outgoing layer lifts away at the
+        // end of its stretch and the next one rises in, both scrubbed by scroll,
+        // so the text never swaps in a single frame.
         panels.forEach((panel, i) => {
-          panel.style.opacity = i === k ? String(1 - ss(0.9, 0.94, p)) : "0";
-          if (i === k) panel.style.translate = `0 ${5 * (1 - ss(0, 0.24, t))}px`;
+          if (i !== k) {
+            panel.style.opacity = "0";
+            return;
+          }
+          const enter = k === 0 ? 1 : ss(0, 0.12, t);
+          const leave = k === n - 1 ? 0 : ss(0.88, 1, t);
+          panel.style.opacity = String(enter * (1 - leave) * (1 - ss(0.9, 0.94, p)));
+          panel.style.translate = `0 ${(10 * (1 - enter) - 10 * leave).toFixed(1)}px`;
         });
         lead.style.opacity = intro >= 1 ? String(1 - outro) : "0";
         finale.style.opacity = outro.toFixed(3);
