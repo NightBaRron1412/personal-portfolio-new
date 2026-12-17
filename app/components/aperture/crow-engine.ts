@@ -3,8 +3,7 @@
  *
  * Flight alternates flapping and gliding with a wandering climb and dive, birds
  * travel in loose groups, and now and then one dissolves into drifting feathers
- * and embers, like Itachi's crow genjutsu. The canvas carries a crimson
- * drop-shadow in CSS that rims every silhouette in one pass.
+ * and embers, like Itachi's crow genjutsu.
  */
 
 /**

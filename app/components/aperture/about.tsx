@@ -40,7 +40,7 @@ export function ApAbout() {
         end: aboutAt(el, 0.91),
         onRefresh: (self) => {
           travel = window.matchMedia("(max-width: 1023px)").matches
-            ? Math.max(0, reel.offsetHeight - stage.clientHeight * 0.53)
+            ? Math.max(0, reel.offsetHeight - stage.clientHeight * 0.5)
             : 0;
           move(self.progress);
         },
@@ -59,7 +59,7 @@ export function ApAbout() {
       ref={root}
       data-about-runway
       data-pin={pinned ? "on" : undefined}
-      className="group/ab relative data-[pin=on]:h-[365svh]"
+      className="group/ab relative data-[pin=on]:h-[340svh]"
     >
       <div className="ap-track">
         <div

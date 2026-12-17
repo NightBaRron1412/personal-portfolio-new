@@ -9,10 +9,6 @@ export type CrowsApi = {
   burst: (x?: number, y?: number) => void;
 };
 
-/** Crimson rim and glow around the whole silhouette, applied once to the canvas. */
-const RIM =
-  "drop-shadow(0 0 0.6px rgba(255,90,110,0.95)) drop-shadow(0 0 5px rgba(240,24,46,0.7)) drop-shadow(0 0 14px rgba(240,24,46,0.32))";
-
 type Scene = {
   resize: (w: number, h: number) => void;
   step: (dt: number) => void;
@@ -95,7 +91,7 @@ export const Crows = forwardRef<CrowsApi, { className?: string; count?: number }
       ref={canvas}
       aria-hidden
       className={className}
-      style={{ pointerEvents: "none", width: "100%", height: "100%", filter: RIM }}
+      style={{ pointerEvents: "none", width: "100%", height: "100%" }}
     />
   );
 });
@@ -146,7 +142,6 @@ export function SkyCrows({ className }: { className?: string }) {
         pointerEvents: "none",
         width: "100%",
         height: "100%",
-        filter: RIM,
         visibility: reduced ? "hidden" : undefined,
       }}
     />
