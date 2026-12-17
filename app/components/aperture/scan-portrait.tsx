@@ -6,7 +6,7 @@ import { useMotionPreference } from "../../motion-provider";
 import { cn } from "@/lib/utils";
 import { findSecret, type SecretId } from "@/lib/secrets";
 import { EYES_EVENT } from "./backtrace";
-import { ABOUT_SCAN, aboutAt, aboutRunway, eyeDive } from "./about-story";
+import { ABOUT_SCAN, aboutAt, aboutRunway, eyeDive, irisPx } from "./about-story";
 
 const VERT = `
 attribute vec2 aPos;
@@ -589,6 +589,7 @@ export function ScanPortrait({
       gl.uniform2f(U.mouse, state.mx, state.my);
       const [cx, cy] = cover();
       gl.uniform2f(U.cover, cx, cy);
+      if (portrait) irisPx.set(portrait, (0.0158 / (cx * 0.9)) * cv.clientWidth);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       readout(now);
     };

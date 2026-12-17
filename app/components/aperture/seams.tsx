@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { useMotionGSAP } from "../ds/use-motion";
 import { passage } from "./passage";
-import { eyeDive } from "./about-story";
+import { eyeDive, irisPx, pupilRadius } from "./about-story";
 
 // The last small viewport of every story belongs to the shared iris.
 // Match h-svh even as Safari retracts its toolbar.
@@ -159,6 +159,7 @@ export function Seams() {
           const h = cuts[i].end - cuts[i].start;
           const w = window.innerWidth;
 
+          let scaleNow = 1;
           const travel = throughEye ? ss(0, 0.56, leave) : ss(0.14, 0.95, leave);
           const x = origin.x + (w / 2 - origin.x) * travel;
           const y = origin.y + (h / 2 - origin.y) * travel;
@@ -173,10 +174,14 @@ export function Seams() {
                 // into the iris); the frame only grows once it is all iris
                 ss(0.22, 0.78, leave) ** 1.5;
             portrait.style.transform = `translate3d(${x - origin.x}px,${y - origin.y}px,0) scale(${scale})`;
+            scaleNow = scale;
           }
           if (throughEye) {
             iris.style.opacity = "0";
-            const radius = Math.hypot(w, h) * 0.6 * ss(0.78, 1, leave) ** 1.65;
+            // Skills opens inside the pupil itself, just inside its crimson
+            // lip, so the eye never goes dark: the pupil is the window.
+            const pupil = pupilRadius(leave) * (irisPx.get(portrait) ?? 0) * scaleNow * 0.6;
+            const radius = Math.max(pupil, Math.hypot(w, h) * 0.6 * ss(0.9, 1, leave) ** 1.65);
             const left = (w - nextWidth.get(next)!) / 2;
             next.style.clipPath = `circle(${radius}px at ${x - left}px ${y}px)`;
           } else {
@@ -200,7 +205,10 @@ export function Seams() {
     const nextWidth = new Map<HTMLElement, number>();
     const measure = () => {
       if (portrait) portrait.style.transform = "";
-      field?.resize(window.innerWidth, stages[0]?.offsetHeight || window.innerHeight);
+      // The light layer covers the large viewport: on iPhone the toolbar
+      // retracts mid-scroll, and a layer sized to the small viewport left a
+      // hard-edged band of brighter sky under it during every cut.
+      field?.resize(window.innerWidth, Math.max(iris.offsetHeight, stages[0]?.offsetHeight || 0, window.innerHeight));
       origins.clear();
       previous.clear();
       for (const stage of stages) nextWidth.set(stage, stage.offsetWidth);
