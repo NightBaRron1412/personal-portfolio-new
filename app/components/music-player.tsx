@@ -59,7 +59,18 @@ export function MusicPlayer({ className }: { className?: string }) {
     if (mounted && available && !startedRef.current && saved() !== "false") {
       doc.setAttribute("data-sound-invite", "");
     }
-    return () => doc.removeAttribute("data-sound-invite");
+    // The hint is a greeting, not a fixture: it leaves after a little scroll.
+    const away = () => {
+      if (window.scrollY > window.innerHeight * 0.5) {
+        doc.removeAttribute("data-sound-invite");
+        window.removeEventListener("scroll", away);
+      }
+    };
+    window.addEventListener("scroll", away, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", away);
+      doc.removeAttribute("data-sound-invite");
+    };
   }, [mounted, available, playing]);
 
   const buildGraph = useCallback((): AudioContext | null => {
@@ -224,6 +235,7 @@ export function MusicPlayer({ className }: { className?: string }) {
   if (!available) return null;
 
   return (
+    <span className="relative inline-flex">
     <button
       type="button"
       data-music
@@ -237,14 +249,25 @@ export function MusicPlayer({ className }: { className?: string }) {
         className
       )}
     >
-      <span className="ap-sound-reminder" aria-hidden>
-        Play sound
-      </span>
       {playing ? (
         <Volume2 className="h-[18px] w-[18px]" />
       ) : (
         <VolumeX className="h-[18px] w-[18px]" />
       )}
     </button>
+    {/* The first tap or click anywhere starts the music, so the hint says so.
+        It sits beside the button (not inside it) and leaves after a scroll. */}
+    <span className="ap-sound-reminder" aria-hidden>
+      <span className="ap-sound-eq">
+        <i />
+        <i />
+        <i />
+      </span>
+      <span>
+        <b className="ap-sound-touch">Tap</b>
+        <b className="ap-sound-mouse">Click</b> anywhere <em>for sound</em>
+      </span>
+    </span>
+    </span>
   );
 }
