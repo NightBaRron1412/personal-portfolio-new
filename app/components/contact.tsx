@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { contactSchema as schema } from "@/lib/contact";
+import type { contactSchema as schema } from "@/lib/contact";
 import type { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { Ridge } from "./aperture/ridge";
 import toast from "react-hot-toast";
 import { ArrowUpRight, Copy, Send } from "lucide-react";
 import { profile } from "@/data/profile";
@@ -22,7 +22,19 @@ export function Contact() {
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<FormValues>({ resolver: zodResolver(schema) });
+  } = useForm<FormValues>({
+    async resolver(...args) {
+      const modules = await Promise.all([
+        import("@/lib/contact"),
+        import("@hookform/resolvers/zod"),
+      ]).catch(() => null);
+      if (!modules) {
+        return { values: {}, errors: { root: { type: "load", message: "Couldn’t load the form. Try again or email me." } } };
+      }
+      const [{ contactSchema }, { zodResolver }] = modules;
+      return zodResolver(contactSchema)(...args);
+    },
+  });
 
   const onSubmit = async (values: FormValues) => {
     setLoading(true);
@@ -68,9 +80,7 @@ export function Contact() {
 
   return (
     <div data-dive-in className="ap-contact relative isolate">
-      <div aria-hidden className="ap-ridge">
-        <div />
-      </div>
+      <Ridge />
       <div className="ap-signoff-track">
         <div className="ap-signoff">
           <h3 className="font-headline text-[clamp(3.4rem,7.2vw,7.25rem)] leading-[0.91] font-extrabold tracking-[-0.055em] text-ink">
@@ -180,7 +190,7 @@ export function Contact() {
             aria-live="polite"
             className="min-h-5 flex-1 font-body text-[14px] leading-relaxed text-ink-muted"
           >
-            {feedback}
+            {errors.root?.message ?? feedback}
           </p>
         </div>
       </form>
