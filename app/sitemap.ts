@@ -2,7 +2,7 @@ import { MetadataRoute } from "next/types";
 import { caseStudies } from "@/lib/work";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.SITE_URL || "https://amirshetaia.com";
+  const baseUrl = process.env.SITE_URL || "https://www.amirshetaia.com";
   return [
     {
       url: baseUrl,

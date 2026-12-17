@@ -57,7 +57,7 @@ export const viewport: Viewport = {
   ],
 };
 
-const siteUrl = process.env.SITE_URL || "https://amirshetaia.com";
+const siteUrl = process.env.SITE_URL || "https://www.amirshetaia.com";
 
 // A shared preview must fetch the artwork from that build, even before launch.
 const shareBase = process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
