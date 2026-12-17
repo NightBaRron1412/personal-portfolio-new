@@ -75,6 +75,7 @@ export function Seams() {
 
     // React switches the plain lists to pinned scenes on hydration.
     const stages: HTMLElement[] = [];
+    const captions = new Map<HTMLElement, HTMLElement>();
     const scenes: string[] = [];
     const variants: number[] = [];
     const cuts: ScrollTrigger[] = [];
@@ -98,6 +99,14 @@ export function Seams() {
         if (diving) active = true;
         if (previous.get(stage) === key) return;
         previous.set(stage, key);
+        // Keep a single readable caption under the traveling iris. The
+        // optical edge can cross two diagrams but should never splice words.
+        const caption = captions.get(stage);
+        if (caption) {
+          const read = ss(0.39, 0.68, enter) * (1 - ss(0.08, 0.29, leave));
+          caption.style.opacity = read === 1 ? "" : String(read);
+          caption.style.translate = read === 1 ? "" : `0 ${(1 - read) * (leave > 0 ? -12 : 12)}px`;
+        }
         const throughEye = i === 0 && portrait;
         const last = i === stages.length - 1;
         if (last && signoff && ridge) {
@@ -179,6 +188,8 @@ export function Seams() {
         ...document.querySelectorAll<HTMLElement>("main [data-dive-out], main [data-dive-in]")
       );
       for (const stage of stages.slice(0, -1)) {
+        const caption = stage.querySelector<HTMLElement>(".ap-case-copy");
+        if (caption) captions.set(stage, caption);
         const runway = stage.parentElement!.parentElement!;
         const id = stage.closest("section")?.id || "";
         variants.push(scenes.filter((s) => s === id).length);
@@ -204,6 +215,9 @@ export function Seams() {
       ScrollTrigger.removeEventListener("refreshInit", measure);
       ScrollTrigger.removeEventListener("refresh", paint);
       cuts.forEach((cut) => cut.kill());
+      captions.forEach((caption) => {
+        caption.style.opacity = caption.style.translate = "";
+      });
       for (const stage of stages) {
         stage.style.maskImage =
           stage.style.opacity =
