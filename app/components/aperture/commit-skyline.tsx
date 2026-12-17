@@ -268,15 +268,18 @@ function draw(
   const ba = ss(0.72, 0.86, p);
   if (bestPt && scene.best && ba > 0) {
     const [bx, by] = bestPt;
-    const dir = bx > W * 0.6 ? -1 : 1;
-    const lx = bx + dir * 54;
-    const ly = by - 64;
     const label = `BEST DAY · ${scene.best.count} · ${new Date(scene.best.date + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
     x.globalAlpha = ba;
     x.strokeStyle = "rgba(255,90,106,0.85)";
     x.lineWidth = 1;
-    x.font = "11px var(--font-mono, ui-monospace), ui-monospace, monospace";
+    // canvas fonts can't read CSS variables; name the mono stack directly
+    x.font = "11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
     const tw = x.measureText(label).width;
+    // lead the callout toward whichever side has room for the whole label
+    const reach = 54 + tw + 12;
+    const dir = bx + reach > W ? -1 : bx - reach < 0 ? 1 : bx > W * 0.6 ? -1 : 1;
+    const lx = bx + dir * 54;
+    const ly = by - 64;
     x.beginPath();
     x.moveTo(bx, by);
     x.lineTo(lx, ly);
