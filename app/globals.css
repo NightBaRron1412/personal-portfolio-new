@@ -2692,8 +2692,7 @@ html[data-force-motion="false"] .ap-bt-caret {
 
 /* Seams (see seams.tsx): with motion on, a section's heading leaves the flow
    (it stays for screen readers and anchor jumps), sections lose their
-   padding so pinned stages meet, and a section that is dived into is pulled
-   up under the one before it so both stages are pinned during the dive. */
+   padding so pinned stages meet. */
 html[data-seams] .ap-shot-section {
   position: relative;
   padding-block: 0;
@@ -2709,25 +2708,6 @@ html[data-seams] .ap-shot-section > [data-section-head] {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-html[data-seams] section[data-dive-b] {
-  z-index: 20;
-}
-/* the next scene's sky while it is seen through a portal (seams.tsx) */
-.ap-dive-sky {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  z-index: -1;
-  width: 100vw;
-  transform: translateX(-50%);
-  pointer-events: none;
-  opacity: 0;
-  background:
-    radial-gradient(120% 70% at 78% -8%, rgba(150, 10, 30, 0.34), transparent 60%),
-    radial-gradient(90% 60% at 10% 110%, rgba(90, 6, 20, 0.28), transparent 65%),
-    var(--color-obsidian, #070506);
 }
 html[data-seams] [data-dive-in] {
   isolation: isolate;
@@ -2755,17 +2735,45 @@ html[data-seams] [data-seam-list] > * {
     width: calc(2 * min(20vw, 20svh));
   }
 }
-/* the portal opening during a dive (seams.tsx): the portal's shape, filled
-   with the night, scaled by the camera until it covers the screen. Only its
-   transform changes, so the GPU moves it without a repaint. */
+
+/* Extend sticky containment equally across each cut. The parent owns the
+   story height, so neither its position nor the next anchor ever moves. */
+.ap-track {
+  display: contents;
+}
+html[data-seams] .ap-track {
+  display: block;
+  position: relative;
+  top: -100svh;
+  height: calc(100% + 200svh);
+  pointer-events: none;
+}
+html[data-seams] [data-about-runway] > .ap-track {
+  top: 0;
+  height: calc(100% + 100svh);
+}
+html[data-seams] .ap-track > * {
+  pointer-events: auto;
+}
 .ap-dive-iris {
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0 auto auto 0;
+  z-index: 21;
+  width: 256px;
+  height: 256px;
+  border-radius: 50%;
   pointer-events: none;
   opacity: 0;
-  transform-origin: 50% 50%;
-  background:
-    radial-gradient(closest-side, transparent 72%, rgba(120, 8, 26, 0.38) 100%),
-    var(--color-obsidian, #070506);
+  color: #140207;
+  background: radial-gradient(closest-side, transparent 51%, #41051155 58%,
+    #b80d27 62%, #72051899 63%, #22030b55 69%, transparent 81%);
+}
+.ap-dive-iris svg {
+  opacity: 0.42;
+}
+
+/* The scan and its fallback poster share the measured iris coordinates. */
+[data-portrait] :is(canvas, img) {
+  transform-origin: 53.09% 44.68%;
+  scale: var(--eye-scale, none);
 }

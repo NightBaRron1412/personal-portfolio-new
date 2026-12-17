@@ -39,8 +39,8 @@ test.describe("Portfolio", () => {
     }
   });
 
-  test("nav links scroll to their section", async ({ page }, testInfo) => {
-    if (testInfo.project.name === "mobile-chromium") {
+  test("nav links scroll to their section", async ({ page, isMobile }) => {
+    if (isMobile) {
       await page.getByRole("button", { name: "Open menu", exact: true }).click();
       await page.getByRole("button", { name: "03 Work", exact: true }).click();
     } else {
@@ -166,6 +166,12 @@ test.describe("Portfolio", () => {
     const systems = archive.getByRole("button", { name: "Systems" });
     // a click before hydration does nothing: wait until the filter is live
     await expect(archive.getByRole("group", { name: "Filter projects" })).toHaveAttribute("data-ready", "true", { timeout: 20000 });
+    // Center the pinned story, not the filter's initial position behind
+    // the last case study. Verify the archive has fully taken the screen.
+    await archive.locator("[data-archive]").evaluate((el) =>
+      el.scrollIntoView({ block: "center", behavior: "instant" })
+    );
+    await expect(archive.locator("[data-arc-stage]")).toHaveCSS("opacity", "1");
     // on slow runners the first tap can land while the archive is still flying in: retry it
     await expect(async () => {
       await systems.click();

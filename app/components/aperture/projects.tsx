@@ -75,6 +75,7 @@ function CaseShot({ study, index }: { study: CaseStudy; index: number }) {
       aria-labelledby={`case-${study.slug}`}
       className="group/shot relative py-10 data-[pin=on]:h-[250vh] data-[pin=on]:py-0 lg:py-14"
     >
+      <div className="ap-track">
       <div data-dive-in data-dive-out data-portal-sel="figure" className="grid items-center gap-6 group-data-[pin=on]/shot:sticky group-data-[pin=on]/shot:top-0 group-data-[pin=on]/shot:h-svh group-data-[pin=on]/shot:content-center lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
         <figure className="relative overflow-hidden rounded-core border border-hairline bg-[radial-gradient(120%_90%_at_75%_10%,rgba(240,24,46,0.10)_0%,transparent_60%)] p-2 sm:p-3">
           <p
@@ -136,6 +137,7 @@ function CaseShot({ study, index }: { study: CaseStudy; index: number }) {
             ) : null}
           </div>
         </div>
+      </div>
       </div>
     </article>
   );
@@ -337,14 +339,13 @@ function Archive() {
   );
 
   return (
-    <div ref={root} className="group/arc relative data-[pin=on]:h-[200vh]">
+    <div ref={root} data-archive className="group/arc relative data-[pin=on]:h-[200vh]">
+      <div className="ap-track">
       <div
         data-arc-stage
         data-dive-in
         data-dive-out
         data-portal-sel="[data-card]:not(.hidden) > article"
-        data-portal-solo
-        data-portal-empty
         className="group-data-[pin=on]/arc:sticky group-data-[pin=on]/arc:top-0 group-data-[pin=on]/arc:grid group-data-[pin=on]/arc:h-svh group-data-[pin=on]/arc:content-center group-data-[pin=on]/arc:overflow-hidden group-data-[pin=on]/arc:pt-20"
       >
       <div data-arc-fit>
@@ -455,6 +456,7 @@ function Archive() {
             </li>
           ))}
         </ul>
+      </div>
       </div>
       </div>
       </div>

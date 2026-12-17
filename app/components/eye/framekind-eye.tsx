@@ -21,6 +21,7 @@ export type FramekindEyeProps = {
   sequence?: number[];
   /** Pause the animation loop (the last frame stays on screen). */
   paused?: boolean;
+  previewEye?: number;
   onEyeChange?: (eye: number, cycling: boolean) => void;
   onMode?: (mode: EyeMode) => void;
 };
@@ -38,6 +39,7 @@ export function FramekindEye({
   clickEvolves = true,
   sequence,
   paused = false,
+  previewEye = 2,
   onEyeChange,
   onMode,
 }: FramekindEyeProps) {
@@ -163,7 +165,7 @@ export function FramekindEye({
       style={{ containerType: "size" }}
       data-eye-mode={mode}
     >
-      {mode === "unsupported" ? <StillEye /> : null}
+      {mode === "unsupported" ? <StillEye eye={previewEye} paused={paused} /> : null}
       <canvas
         ref={canvasRef}
         className={cn("block h-full w-full", clickEvolves && overIris && "cursor-pointer")}
@@ -187,11 +189,12 @@ export function FramekindEye({
  * The eye without WebGL2: a still Sharingan drawn in SVG at the size and place
  * the live iris takes, so the hero never opens on an empty plate.
  */
-function StillEye() {
+function StillEye({ eye, paused }: { eye: number; paused: boolean }) {
+  const tone = ["", "", "", "", "", "", "", "grayscale(1) brightness(3)", "hue-rotate(195deg)", "hue-rotate(50deg)", "hue-rotate(28deg)", "hue-rotate(45deg)", "hue-rotate(275deg)", ""];
   return (
     <div
       className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-      style={{ width: `${IRIS_HIT * 200 * 1.15}cqmin`, height: `${IRIS_HIT * 200 * 1.15}cqmin` }}
+      style={{ filter: tone[eye], width: `${IRIS_HIT * 200 * 1.15}cqmin`, height: `${IRIS_HIT * 200 * 1.15}cqmin` }}
     >
       <svg viewBox="-60 -60 120 120" className="size-full" focusable="false">
         <defs>
@@ -210,9 +213,9 @@ function StillEye() {
         <circle r="45" fill="url(#still-eye-iris)" />
         <circle r="45" fill="none" stroke="#090102" strokeWidth="2.5" />
         <circle r="27" fill="none" stroke="#0b0103" strokeWidth="1.6" opacity="0.7" />
-        <g className="ap-still-eye-spin" fill="#0b0103">
+        <g className="ap-still-eye-spin" style={{ animationPlayState: paused ? "paused" : "running" }} fill="#0b0103">
           <circle r="8.5" />
-          {[0, 120, 240].map((a) => (
+          {Array.from({ length: Math.min(eye + 1, 3) }, (_, i) => i * 360 / Math.min(eye + 1, 3)).map((a) => (
             <g key={a} transform={`rotate(${a})`}>
               <circle cy="-27" r="6" />
               <path d="M0 -33 A6 6 0 0 1 0 -21 A12 12 0 0 0 -13 -14 A17 17 0 0 1 0 -33 Z" />

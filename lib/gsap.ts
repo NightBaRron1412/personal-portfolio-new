@@ -20,6 +20,9 @@ let registered = false;
 export function registerGsap() {
   if (registered || typeof window === "undefined") return;
   gsap.registerPlugin(useGSAP, CustomEase, DrawSVGPlugin, Flip, ScrollTrigger, SplitText);
+  // Sticky scenes use svh. Retracting mobile browser chrome changes
+  // innerHeight without changing the story geometry.
+  ScrollTrigger.config({ ignoreMobileResize: true });
   CustomEase.create("spring", `M0,0 C${EASE.spring.join(",")} 1,1`);
   CustomEase.create("outExpo", `M0,0 C${EASE.outExpo.join(",")} 1,1`);
   gsap.defaults({ ease: "spring", duration: 0.72 });

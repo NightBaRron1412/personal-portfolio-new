@@ -463,6 +463,7 @@ export class FramekindEyeEngine {
   private opts: Required<Omit<EyeEngineOptions, "onEyeChange">> &
     Pick<EyeEngineOptions, "onEyeChange">;
   private renderScale = 1;
+  private maxDimension = 2160;
   private slowFrames = 0;
   private sampledFrames = 0;
 
@@ -561,6 +562,12 @@ export class FramekindEyeEngine {
     });
     if (!gl) throw new Error("WebGL2 unavailable");
     this.gl = gl;
+    // Software rasterizers can queue seconds of work before the adaptive
+    // scaler gets its first timing sample. Bound every pass from frame one.
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    if (info && /swiftshader|llvmpipe|softpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))) {
+      this.maxDimension = 384;
+    }
 
     this.hasColorFloat = Boolean(gl.getExtension("EXT_color_buffer_float"));
     gl.getExtension("OES_texture_float_linear");
@@ -857,8 +864,8 @@ export class FramekindEyeEngine {
     let rw = Math.round(vw * dpr);
     let rh = Math.round(vh * dpr);
     const maxDim = Math.max(rw, rh);
-    if (maxDim > 2160) {
-      const k = 2160 / maxDim;
+    if (maxDim > this.maxDimension) {
+      const k = this.maxDimension / maxDim;
       rw = Math.round(rw * k);
       rh = Math.round(rh * k);
     }

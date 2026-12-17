@@ -363,7 +363,8 @@ function Finale({ onCopy }: { onCopy: () => void }) {
 
   return (
     <div ref={root} className="group/fin relative data-[pin=on]:h-[220vh]">
-      <div data-dive-in data-dive-out data-portal-sel="[data-moon]" data-portal-round className="relative grid min-h-[86svh] content-center group-data-[pin=on]/fin:sticky group-data-[pin=on]/fin:top-0 group-data-[pin=on]/fin:h-svh">
+      <div className="ap-track">
+      <div data-dive-in data-dive-out data-portal-sel="[data-moon]" className="relative grid min-h-[86svh] content-center group-data-[pin=on]/fin:sticky group-data-[pin=on]/fin:top-0 group-data-[pin=on]/fin:h-svh">
         {/* the moon, full-bleed behind the line */}
         <div
           aria-hidden
@@ -405,6 +406,7 @@ function Finale({ onCopy }: { onCopy: () => void }) {
             <Copy aria-hidden className="size-4" /> Copy
           </button>
         </div>
+      </div>
       </div>
     </div>
   );

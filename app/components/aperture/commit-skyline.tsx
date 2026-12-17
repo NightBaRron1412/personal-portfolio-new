@@ -371,10 +371,10 @@ export function CommitSkyline() {
       aria-busy={state === "loading"}
       className="group/sky relative data-[pin=on]:h-[240vh]"
     >
+      <div className="ap-track">
       <div
         data-dive-in
         data-dive-out
-        data-portal-round
         className="relative h-[78svh] min-h-[460px] group-data-[pin=on]/sky:sticky group-data-[pin=on]/sky:top-0 group-data-[pin=on]/sky:h-svh"
       >
         {/* where the moon settles on the canvas: the way on, into References */}
@@ -384,7 +384,7 @@ export function CommitSkyline() {
           aria-hidden
           className="absolute inset-y-0 left-1/2 block h-full w-screen -translate-x-1/2"
         />
-        <p data-dive-fade className="absolute top-[92px] left-0 font-mono text-[11.5px] text-ink-faint lg:top-[120px] lg:text-[12.5px]">
+        <p className="absolute top-[92px] left-0 font-mono text-[11.5px] text-ink-faint lg:top-[120px] lg:text-[12.5px]">
           <a
             href={`https://github.com/${data?.user.login ?? LOGIN}`}
             target="_blank"
@@ -429,7 +429,7 @@ export function CommitSkyline() {
                 : ""}
               .
             </p>
-            <dl data-dive-fade className="ap-sky-read absolute bottom-10 left-0 flex flex-wrap gap-x-8 gap-y-3">
+            <dl className="ap-sky-read absolute bottom-10 left-0 flex flex-wrap gap-x-8 gap-y-3">
               {readouts.map((r) => (
                 <div key={r.l} className="flex flex-col-reverse">
                   <dt className="mt-1.5 font-mono text-[11px] text-ink-faint uppercase">{r.l}</dt>
@@ -441,6 +441,7 @@ export function CommitSkyline() {
             </dl>
           </>
         ) : null}
+      </div>
       </div>
     </div>
   );
