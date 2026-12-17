@@ -116,6 +116,7 @@ export function ApertureHero() {
         },
       });
       tl.to(cue.current, { autoAlpha: 0, duration: 0.06 }, 0)
+        .to(section.current.querySelector(".ap-atmo"), { opacity: 0, duration: 0.22 }, 0)
         // letterbox: the frame goes cinematic
         .fromTo(
           bars.current?.children ?? [],
@@ -214,7 +215,7 @@ export function ApertureHero() {
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-linear-to-t from-obsidian via-obsidian/90 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-linear-to-t from-obsidian via-obsidian/65 to-transparent"
           />
         </div>
 
