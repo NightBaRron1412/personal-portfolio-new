@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Github } from "lucide-react";
 import Link from "next/link";
 import type { Route } from "next";
@@ -49,13 +49,22 @@ function CaseShot({ study, index }: { study: CaseStudy; index: number }) {
   const state = useRef<HTMLParagraphElement>(null);
   const draw = useRef<((p: number) => void) | null>(null);
 
-  // build the figure once; until the scroll takes over it shows the finished state
-  useLayoutEffect(() => {
+  const position = useRef(1);
+  // The SVG viewport and accessible caption are in the initial document.
+  // Build its paths only as the camera approaches the preceding scene.
+  useEffect(() => {
+    const el = root.current;
     const s = svg.current;
     const st = state.current;
-    if (!s || !st || draw.current) return;
-    draw.current = DEMOS[study.specimen](s, st);
-    draw.current(1);
+    if (!el || !s || !st || draw.current) return;
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      io.disconnect();
+      draw.current = DEMOS[study.specimen](s, st);
+      draw.current(position.current);
+    }, { rootMargin: "250% 0px" });
+    io.observe(el);
+    return () => io.disconnect();
   }, [study.specimen]);
 
   useMotionGSAP(
@@ -65,6 +74,7 @@ function CaseShot({ study, index }: { study: CaseStudy; index: number }) {
       el.dataset.pin = "on";
       const phrases = Array.from(el.querySelectorAll<HTMLElement>("[data-phrase]"));
       const paint = (p: number) => {
+        position.current = p;
         draw.current?.(p);
         phrases.forEach((phrase, i) => {
           const t = Math.max(0, Math.min(1, (p - 0.13 - i * 0.36) / 0.32));
@@ -87,6 +97,7 @@ function CaseShot({ study, index }: { study: CaseStudy; index: number }) {
         delete el.dataset.pin;
         phrases.forEach((phrase) => phrase.style.removeProperty("--read"));
         el.style.removeProperty("--case-progress");
+        position.current = 1;
         draw.current?.(1);
       };
     },

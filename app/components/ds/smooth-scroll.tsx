@@ -117,10 +117,10 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     const sections = Array.from(
       document.querySelectorAll<HTMLElement>("main section[id]")
     ).filter((s) => !s.parentElement?.closest("section"));
-    const cull = (s: HTMLElement, far: boolean) => {
+    const cull = (s: HTMLElement, far: boolean, height?: number, refresh = true) => {
       if (far === s.hasAttribute("data-cull")) return;
       if (far) {
-        s.style.height = `${s.getBoundingClientRect().height}px`;
+        s.style.height = `${height ?? s.getBoundingClientRect().height}px`;
         s.setAttribute("data-cull", "");
         s.querySelectorAll<HTMLCanvasElement>("canvas[data-free]").forEach((c) => {
           c.width = 0;
@@ -129,6 +129,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       } else {
         s.removeAttribute("data-cull");
         s.style.height = "";
+        if (!refresh) return;
         ScrollTrigger.getAll()
           .filter((st) => st.trigger instanceof Element && s.contains(st.trigger))
           .forEach((st) => st.refresh());
@@ -142,7 +143,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
         for (const e of entries) {
           const s = e.target as HTMLElement;
           near.set(s, e.isIntersecting);
-          cull(s, !e.isIntersecting);
+          cull(s, !e.isIntersecting, e.boundingClientRect.height);
         }
       },
       { rootMargin: "150% 0px" }
@@ -163,8 +164,14 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     if (document.readyState === "complete") start();
     else window.addEventListener("load", start, { once: true });
     // a full remeasure must see every section laid out, then cull again
-    const show = () => sections.forEach((s) => cull(s, false));
-    const recull = () => sections.forEach((s) => cull(s, near.get(s) === false));
+    // A global refresh already measures every trigger. Restore all sections
+    // first, then read the new heights in one batch before hiding any again.
+    const show = () => sections.forEach((s) => cull(s, false, undefined, false));
+    const recull = () => {
+      const far = sections.filter((s) => near.get(s) === false);
+      const heights = far.map((s) => s.getBoundingClientRect().height);
+      far.forEach((s, i) => cull(s, true, heights[i]));
+    };
     ScrollTrigger.addEventListener("refreshInit", show);
     ScrollTrigger.addEventListener("refresh", recull);
     return () => {

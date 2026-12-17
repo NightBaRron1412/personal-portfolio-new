@@ -47,7 +47,7 @@ export function CrowQuotes() {
       const who = slides.map((slide) => slide.querySelector<HTMLElement>("[data-who]")!);
       let W = 0;
       let H = 0;
-      // Record word centers and scattering angles only during refresh.
+      // Record word centers and scattering angles on approach and resize.
       const measure = () => {
         const r = cv.getBoundingClientRect();
         W = r.width;
@@ -70,7 +70,7 @@ export function CrowQuotes() {
           });
         });
       };
-      let centers = measure();
+      let centers: ReturnType<typeof measure> | undefined;
       const render = (p: number) => {
         const raw = p * (n - 0.32);
         const i = Math.min(n - 1, Math.floor(raw));
@@ -94,7 +94,8 @@ export function CrowQuotes() {
             word.toggleAttribute("data-on", current && read > j && read < j + 1.6);
           });
         });
-        if (!ctx) return;
+        const positions = centers;
+        if (!ctx || !positions) return;
         ctx.clearRect(0, 0, W, H);
         if (!f) return;
         const scale = Math.min(1, W / 1100 + 0.45);
@@ -103,7 +104,7 @@ export function CrowQuotes() {
           const g = ss(d + 0.06, d + 0.3, f);
           if (g <= 0) return;
           const fly = ss(d + 0.18, 1, f);
-          const { wx, wy, ang } = centers[i][k];
+          const { wx, wy, ang } = positions[i][k];
           const dist = fly * fly * Math.hypot(W, H) * 0.75;
           const crow: Crow = {
             x: wx + Math.cos(ang) * dist + Math.sin(fly * Math.PI) * (hash(k + 4) - 0.5) * W * 0.22,
@@ -135,12 +136,23 @@ export function CrowQuotes() {
         invalidateOnRefresh: true,
         onUpdate: (self) => render(self.progress),
         onRefresh: (self) => {
-          centers = measure();
+          if (centers) centers = measure();
           render(self.progress);
         },
       });
       render(st.progress);
+      const proximity = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) {
+          centers = measure();
+          render(st.progress);
+        } else {
+          centers = undefined;
+          cv.width = cv.height = 0;
+        }
+      }, { rootMargin: "200% 0px" });
+      proximity.observe(el);
       return () => {
+        proximity.disconnect();
         st.kill();
         delete el.dataset.pin;
         slides.forEach((s) => {
@@ -152,7 +164,7 @@ export function CrowQuotes() {
           w.style.transform = "";
           w.removeAttribute("data-on");
         });
-        ctx?.clearRect(0, 0, cv.width, cv.height);
+        cv.width = cv.height = 0;
       };
     },
     { scope: root }
