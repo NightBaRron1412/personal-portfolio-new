@@ -152,7 +152,8 @@ export function ApertureHero() {
         .to(dive, { m: 1, duration: 0.22, ease: "power1.inOut", onUpdate: fly }, 0.34)
         .to(dive, { h: 1, duration: 0.1, ease: "power1.inOut", onUpdate: fly }, 0.56)
         .to(scene.current, { autoAlpha: 0, duration: 0.12 }, 0.6)
-        .to(bars.current?.children ?? [], { scaleY: 0, duration: 0.2, ease: "power2.inOut" }, 0.62)
+        // the letterbox opens before the moon resolves, so no black band crosses the sky
+        .to(bars.current?.children ?? [], { scaleY: 0, duration: 0.12, ease: "power2.inOut" }, 0.44)
         .set({}, {}, 1);
       return () => {
         document.documentElement.removeAttribute("data-past-eye");
@@ -293,12 +294,13 @@ export function ApertureHero() {
 
         <canvas ref={glyphs} aria-hidden width={0} height={0} className="pointer-events-none absolute inset-0 z-20 h-full w-full" />
 
-        {/* letterbox bars for the dive */}
-        <div ref={bars} aria-hidden className="pointer-events-none absolute inset-0 z-40">
-          <span className="absolute inset-x-0 top-0 h-[11svh] origin-top scale-y-0 bg-black" />
-          <span className="absolute inset-x-0 bottom-0 h-[11svh] origin-bottom scale-y-0 bg-black" />
-        </div>
       </section>
+      {/* letterbox bars live on the large viewport: inside the svh-tall hero the
+          bottom bar floated above the edge on iPhone once Safari's toolbar hid */}
+      <div ref={bars} aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-40 h-lvh">
+        <span className="absolute inset-x-0 top-0 h-[11svh] origin-top scale-y-0 bg-black" />
+        <span className="absolute inset-x-0 bottom-0 h-[calc(11svh+100lvh-100svh)] origin-bottom scale-y-0 bg-black" />
+      </div>
       {/* the dive's runway: room for it to play before the page rises (sized only while the dive runs) */}
       <div ref={runway} aria-hidden className="h-0" />
     </>
