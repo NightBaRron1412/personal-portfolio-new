@@ -464,6 +464,8 @@ export class FramekindEyeEngine {
     Pick<EyeEngineOptions, "onEyeChange">;
   private renderScale = 1;
   private maxDimension = 2160;
+  private stalledFrames = 0;
+  private pendingFrame: WebGLSync | null = null;
   private slowFrames = 0;
   private sampledFrames = 0;
 
@@ -890,7 +892,7 @@ export class FramekindEyeEngine {
     this.fboAscii = this.makeFBO(this.W, this.H);
     this.fboBloomA = this.makeFBO(Math.max(64, this.W >> 1), Math.max(64, this.H >> 1));
     this.fboBloomB = this.makeFBO(Math.max(64, this.W >> 1), Math.max(64, this.H >> 1));
-    if (!this.running) this.renderStill();
+    if (!this.running && this.atlasTex) this.renderStill();
   }
 
   dispose() {
@@ -901,6 +903,7 @@ export class FramekindEyeEngine {
     this.cleanup = [];
     const gl = this.gl;
     if (!gl.isContextLost()) {
+      if (this.pendingFrame) gl.deleteSync(this.pendingFrame);
       this.destroyFBO(this.fboScene);
       this.destroyFBO(this.fboAscii);
       this.destroyFBO(this.fboBloomA);
@@ -1281,6 +1284,12 @@ export class FramekindEyeEngine {
   /** Step the render scale down (1, 0.75, 0.5) when most recent frames take over 40 ms. */
   private adaptQuality(frameSec: number) {
     if (this.renderScale <= 0.5) return;
+    this.stalledFrames = frameSec > 0.16 ? this.stalledFrames + 1 : 0;
+    if (this.stalledFrames === 3 && this.maxDimension > 384) {
+      // Some software renderers mask their identity. Require sustained stalls.
+      this.maxDimension = 384;
+      this.resize();
+    }
     if (frameSec > 0.25) return; // tab switch or hitch, not a real frame time
     this.sampledFrames++;
     if (frameSec > 0.04) this.slowFrames++;
@@ -1376,8 +1385,14 @@ export class FramekindEyeEngine {
       st.activeShocks[1] = { age: this.fxShock.age, str: 1.0, tint: this.fxShock.tint };
     }
 
-    this.renderState(st);
-    this.report();
+    // Keep at most one frame in flight. Scroll and input still advance above.
+    const gl = this.gl;
+    if (!this.pendingFrame || gl.clientWaitSync(this.pendingFrame, 0, 0) !== gl.TIMEOUT_EXPIRED) {
+      if (this.pendingFrame) gl.deleteSync(this.pendingFrame);
+      this.renderState(st);
+      this.pendingFrame = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      this.report();
+    }
     this.raf = requestAnimationFrame(this.tick);
   };
 }
