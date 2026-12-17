@@ -224,23 +224,6 @@ export function ApertureHero() {
           ref={copy}
           className="pointer-events-none absolute inset-x-0 bottom-0 z-10 mx-auto max-w-6xl px-5 pb-10 sm:px-8 sm:pb-14 lg:pb-16"
         >
-          <div className="ap-sound-cue">
-            <button
-              type="button"
-              className="ap-sound-invite"
-              data-sound-start
-              onClick={() => {
-                const player = document.querySelector<HTMLButtonElement>("[data-music]");
-                if (player?.getAttribute("aria-pressed") === "false") player.click();
-              }}
-            >
-              <svg aria-hidden viewBox="0 0 44 28" width="44" height="28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <path d="M1 14h4m4-3v6m5-11v16m5-19v22m5-15v8m5-12v16m5-10v4m5-2h4" />
-              </svg>
-              <span className="pointer-fine:hidden">Tap for sound</span>
-              <span className="hidden pointer-fine:inline">Click for sound</span>
-            </button>
-          </div>
           <h1
             ref={name}
             aria-label="Amir Shetaia"
