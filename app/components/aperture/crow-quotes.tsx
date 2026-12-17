@@ -43,58 +43,63 @@ export function CrowQuotes() {
       const n = slides.length;
       const ctx = cv.getContext("2d");
 
+      const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      const who = slides.map((slide) => slide.querySelector<HTMLElement>("[data-who]")!);
+      let W = 0;
+      let H = 0;
+      // Record word centers and scattering angles only during refresh.
+      const measure = () => {
+        const r = cv.getBoundingClientRect();
+        W = r.width;
+        H = r.height;
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
+        ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return slides.map((s, i) => {
+          const q = s.querySelector<HTMLElement>("[data-q]")!.getBoundingClientRect();
+          return words[i].map((word, k) => {
+            const b = word.getBoundingClientRect();
+            const wx = b.left + b.width / 2;
+            const wy = b.top + b.height / 2;
+            const angle = Math.atan2(wy - q.top - q.height * 0.6, wx - q.left - q.width / 2);
+            return {wx: wx - r.left, wy: wy - r.top, ang: angle - 0.6 + (hash(k + 3*i) - 0.5)*0.8};
+          });
+        });
+      };
+      let centers = measure();
       const render = (p: number) => {
-        const raw = Math.min(n - 0.001, p * n);
-        const i = Math.floor(raw);
+        const raw = p * (n - 0.32);
+        const i = Math.min(n - 1, Math.floor(raw));
         const t = raw - i;
         const ws = words[i];
-        const read = ss(0.1, 0.6, t) * ws.length;
-        const f = i === n - 1 ? 0 : ss(0.66, 1, t);
-        const inn = i === 0 ? 1 : ss(0, 0.12, t);
-        slides.forEach((s, k) => {
-          if (k !== i) {
-            s.style.opacity = "0";
-            return;
-          }
-          s.style.opacity = String(inn);
-          s.style.filter = inn < 0.99 ? `blur(${(1 - inn) * 14}px)` : "";
-          const who = s.querySelector<HTMLElement>("[data-who]");
-          if (who) who.style.opacity = String(i === n - 1 ? 1 : 1 - ss(0.74, 0.9, t));
+        const read = ss(0, 0.65, t) * ws.length;
+        const f = i === n - 1 ? 0 : ss(0.62, 1, t);
+        const overlap = ss(0.19, 0.87, f);
+        slides.forEach((slide, k) => {
+          const alpha = k === i ? 1 : k === i + 1 ? overlap : 0;
+          slide.style.opacity = String(alpha);
+          if (!alpha) return;
+          who[k].style.opacity = String(k === i ? 1 - overlap : 1);
+          words[k].forEach((word, j) => {
+            const current = k === i;
+            const start = hash(j * 5 + k) * 0.25;
+            const scatter = current ? ss(start, start + 0.28, f) : 0;
+            const light = current ? ss(j - 1, j + 0.6, read) : 0;
+            word.style.opacity = String((0.52 + light * 0.48) * (1 - scatter));
+            word.style.transform = scatter ? `scale(${1 - scatter * 0.65})` : "";
+            word.toggleAttribute("data-on", current && read > j && read < j + 1.6);
+          });
         });
-        ws.forEach((w, k) => {
-          const d = hash(k * 5 + i) * 0.25;
-          const m = ss(d, d + 0.22, f);
-          w.style.opacity = String((read > k ? 1 : 0.14) * (1 - m));
-          w.style.transform = m > 0 ? `scale(${1 - m * 0.7})` : "";
-          w.toggleAttribute("data-on", read > k && read < k + 1.6);
-        });
-
-        // the flock: each word becomes a crow that grows, beats its wings and scatters
         if (!ctx) return;
-        const r = cv.getBoundingClientRect();
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
-        const W = r.width;
-        const H = r.height;
-        if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
-          cv.width = Math.round(W * dpr);
-          cv.height = Math.round(H * dpr);
-        }
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, W, H);
-        if (f <= 0) return;
-        const q = slides[i].querySelector<HTMLElement>("[data-q]")!.getBoundingClientRect();
-        const qcx = q.left - r.left + q.width / 2;
-        const qcy = q.top - r.top + q.height * 0.6;
+        if (!f) return;
         const scale = Math.min(1, W / 1100 + 0.45);
         ws.forEach((w, k) => {
           const d = hash(k * 5 + i) * 0.25;
           const g = ss(d + 0.06, d + 0.3, f);
           if (g <= 0) return;
           const fly = ss(d + 0.18, 1, f);
-          const b = w.getBoundingClientRect();
-          const wx = b.left - r.left + b.width / 2;
-          const wy = b.top - r.top + b.height / 2;
-          const ang = Math.atan2(wy - qcy, wx - qcx) - 0.6 + (hash(k + 3 * i) - 0.5) * 0.8;
+          const { wx, wy, ang } = centers[i][k];
           const dist = fly * fly * Math.hypot(W, H) * 0.75;
           const crow: Crow = {
             x: wx + Math.cos(ang) * dist,
@@ -122,7 +127,7 @@ export function CrowQuotes() {
         end: storyEnd(el),
         invalidateOnRefresh: true,
         onUpdate: (self) => render(self.progress),
-        onRefresh: (self) => render(self.progress),
+        onRefresh: (self) => { centers = measure(); render(self.progress); },
       });
       render(st.progress);
       return () => {
@@ -130,7 +135,7 @@ export function CrowQuotes() {
         delete el.dataset.pin;
         slides.forEach((s) => {
           s.style.opacity = "";
-          s.style.filter = "";
+          who[slides.indexOf(s)].style.opacity = "";
         });
         words.flat().forEach((w) => {
           w.style.opacity = "";
@@ -184,7 +189,7 @@ export function CrowQuotes() {
       <div
         aria-hidden
         className="hidden group-data-[pin=on]/cq:block"
-        style={{ height: `calc(${PEOPLE.length} * 80svh + 100svh)` }}
+        style={{ height: `calc(${PEOPLE.length} * 65svh + 80svh)` }}
       >
         <div className="ap-track">
         <div

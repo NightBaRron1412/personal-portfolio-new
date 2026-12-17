@@ -284,7 +284,7 @@ function tomoe(
 /**
  * The Sharingan vortex: a short, fast fall down a spiral of covers into a
  * turning three-tomoe iris. Covers stay drained red until they reach you, then
- * show in full colour; the one in front is the one described.
+ * show in full color; the one in front is the one described.
  */
 function GameVortex({ hud }: { hud: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
@@ -305,12 +305,16 @@ function GameVortex({ hud }: { hud: ReactNode }) {
       const ctx = cv.getContext("2d");
       const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
+      let W = 0;
+      let H = 0;
+      const size = () => {
+        W = cv.clientWidth;
+        H = cv.clientHeight;
+      };
+      size();
       const eye = (p: number) => {
         if (!ctx) return;
-        const r = cv.getBoundingClientRect();
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
-        const W = r.width;
-        const H = r.height;
+        const dpr = Math.min(1.5, window.devicePixelRatio || 1);
         if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
           cv.width = Math.round(W * dpr);
           cv.height = Math.round(H * dpr);
@@ -350,15 +354,15 @@ function GameVortex({ hud }: { hud: ReactNode }) {
 
       const place = (p: number) => {
         // hold the first and last cover square in front at either end
-        const pos = clamp((p - 0.05) / 0.9) * (n - 1);
-        const RR = Math.min(window.innerWidth * 0.3, 360);
+        const pos = p * (n - 1);
+        const RR = Math.min(W * 0.3, 360);
         cards.forEach((c, i) => {
           const d = i - pos;
           // A cover that has flown past the camera is gone. Left in place it
           // keeps coming closer (translateZ grows toward the 900px perspective)
           // and its projected size heads for infinity: invisible at opacity 0,
           // but iOS still allocates a layer that big and kills the tab.
-          if (d < -0.7) {
+          if (d < -0.7 || d > 4.65) {
             c.style.visibility = "hidden";
             c.style.transform = "translate3d(0,0,-2000px)";
             c.style.opacity = "0";
@@ -366,8 +370,8 @@ function GameVortex({ hud }: { hud: ReactNode }) {
           }
           c.style.visibility = "";
           const a = i * 1.05 + p * 3.2;
-          const r = RR * clamp(Math.abs(d) * 0.9, 0.2, 1);
-          c.style.transform = `translate3d(${(Math.cos(a) * r).toFixed(1)}px,${(Math.sin(a) * r * 0.55).toFixed(1)}px,${(-d * 620).toFixed(1)}px) rotateY(${(-Math.cos(a) * 16).toFixed(2)}deg) rotateZ(${(Math.sin(a) * 10).toFixed(2)}deg)`;
+          const r = RR * clamp(Math.abs(d) * 1.3);
+          c.style.transform = `translate3d(${(Math.cos(a) * r).toFixed(1)}px,${(Math.sin(a) * r * 0.55).toFixed(1)}px,${(-d * (d < 0 ? 310 : 575)).toFixed(1)}px) rotateY(${(-Math.cos(a) * 14 * clamp(Math.abs(d))).toFixed(2)}deg) rotateZ(${(Math.sin(a) * 9 * clamp(Math.abs(d))).toFixed(2)}deg)`;
           c.style.opacity = String(
             d < -0.7
               ? 0
@@ -389,7 +393,7 @@ function GameVortex({ hud }: { hud: ReactNode }) {
         start: "top top",
         end: storyEnd(el),
         invalidateOnRefresh: true,
-        onRefresh: (self) => place(self.progress),
+        onRefresh: (self) => { size(); place(self.progress); },
         onUpdate: (self) => place(self.progress),
       });
       place(st.progress);
@@ -413,7 +417,7 @@ function GameVortex({ hud }: { hud: ReactNode }) {
   const m = meta[game.slug] ?? ({} as Meta);
   const detail = [m.year, ...(m.genres ?? [])].filter(Boolean).join(" · ");
   return (
-    <div ref={root} className="relative h-[230vh]">
+    <div ref={root} className="relative h-[236svh]">
       <div className="ap-track">
       <div data-dive-in data-dive-out data-portal-sel='a[aria-current="true"]' className="sticky top-0 h-svh">
         <div className="absolute inset-x-0 top-[92px] z-[200] lg:top-[120px]">
@@ -425,14 +429,14 @@ function GameVortex({ hud }: { hud: ReactNode }) {
           aria-hidden
           className="absolute inset-y-0 left-1/2 block h-full w-screen -translate-x-1/2"
         />
-        <div className="absolute inset-0 perspective-[900px]">
+        <div className="absolute inset-0 -translate-y-[3svh] perspective-[900px]">
           <ul ref={ring} aria-label="Games" className="absolute inset-0 transform-3d">
             {GAMES.map((g, i) => {
               const gm = meta[g.slug] ?? ({} as Meta);
               return (
                 <li
                   key={g.slug}
-                  className="pointer-events-none absolute top-1/2 left-1/2 -mt-[calc(min(260px,44vw)*0.75)] -ml-[calc(min(260px,44vw)*0.5)] w-[min(260px,44vw)] will-change-transform"
+                  className="pointer-events-none absolute top-1/2 left-1/2 -mt-[calc(min(245px,42vw,26svh)*0.75)] -ml-[calc(min(245px,42vw,26svh)*0.5)] w-[min(245px,42vw,26svh)] will-change-transform"
                 >
                   <a
                     href={gm.url ?? undefined}
