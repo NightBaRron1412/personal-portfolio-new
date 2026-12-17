@@ -17,7 +17,13 @@ export function GenjutsuTransition() {
   const red = useRef<HTMLDivElement>(null);
   const dark = useRef<HTMLDivElement>(null);
   const mark = useRef<HTMLDivElement>(null);
-  const lenis = useLenis();
+  const instance = useLenis();
+  // Lenis arrives after hydration. Re-registering at that moment used to
+  // cancel a visitor's first click before the iris covered the screen.
+  const scroll = useRef(instance);
+  useEffect(() => {
+    scroll.current = instance;
+  }, [instance]);
   const reduced = useReducedMotion();
   const busy = useRef(false);
 
@@ -27,6 +33,7 @@ export function GenjutsuTransition() {
       return;
     }
     const jump = (el: HTMLElement) => {
+      const lenis = scroll.current;
       // The hero is pinned, so its element position includes the pin offset: go to the very top instead.
       if (el.id === "home") {
         if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
@@ -90,7 +97,7 @@ export function GenjutsuTransition() {
       busy.current = false;
       setNavigator(null);
     };
-  }, [lenis, reduced]);
+  }, [reduced]);
 
   return (
     <div
