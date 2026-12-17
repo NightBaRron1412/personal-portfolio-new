@@ -80,11 +80,7 @@ func viewHome(w int) []string {
 	for _, ln := range wrapText(pNow, w-2) {
 		L = append(L, "  "+stText.Render(ln))
 	}
-	L = append(L, "")
-	for _, ln := range wrapText(pBio, w) {
-		L = append(L, stDim.Render(ln))
-	}
-	L = append(L, "", stFaint.Render("Tab / 1–7 to explore · ↑↓ scroll · q to quit"))
+	L = append(L, "", stFaint.Render("Tab / 1–8 to explore · ↑↓ scroll · q to quit"))
 	return L
 }
 
@@ -158,7 +154,7 @@ func viewProjects(w int) []string {
 		for _, l := range wrapText(p.desc, w) {
 			out = append(out, stText.Render(l))
 		}
-		for _, l := range wrapText("Outcome — "+p.outcomes, w) {
+		for _, l := range wrapText("Outcome · "+p.outcomes, w) {
 			out = append(out, stDim.Render(l))
 		}
 		if len(p.tech) > 0 {
@@ -210,17 +206,17 @@ func viewContact(w int) []string {
 		out = append(out, kv(l[0], l[1], w)...)
 	}
 	out = append(out, "")
-	msg := "Open to conversations about GPU/driver work, HPC, and systems engineering. The full visual experience lives at amirshetaia.com."
+	msg := "Working through a driver bug or a performance puzzle? Send me the trace."
 	for _, l := range wrapText(msg, w) {
 		out = append(out, stDim.Render(l))
 	}
-	out = append(out, "", gradient("Thanks for SSHing in. ◇"))
+	out = append(out, "", gradient("AS  /  Toronto"))
 	return out
 }
 
 // ---- Live Signals (GitHub) ----
 
-var heatColors = []string{"#1e2730", "#0e5e54", "#13937e", "#1cc4a6", "#5ff0d8"}
+var heatColors = []string{"#2d2024", "#742033", "#bb233d", "#f0283c", "#ff8793"}
 
 func heatCell(lvl int) string {
 	if lvl < 0 {
