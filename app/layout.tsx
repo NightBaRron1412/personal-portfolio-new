@@ -33,7 +33,7 @@ const spaceGrotesk = localFont({
   display: "swap",
 });
 
-// The hero name ships in the critical CSS. Load the full families on demand.
+// The hero name has its own small preload. Load the full families on demand.
 const hubotSans = Hubot_Sans({
   subsets: ["latin"],
   variable: "--font-hubot",

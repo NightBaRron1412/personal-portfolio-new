@@ -1,3 +1,4 @@
+import { preload } from "react-dom";
 import { Nav } from "./components/nav";
 import { ScrollProgress } from "./components/scroll-progress";
 import { BackToTop } from "./components/back-to-top";
@@ -25,6 +26,7 @@ import { Terminal } from "./components/aperture/terminal";
 import { Secrets } from "./components/aperture/secrets";
 
 export default function HomePage() {
+  preload("/fonts/aperture-name.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
     <SmoothScroll>
       {/* skip-to-content: first focusable element, visible only on keyboard focus */}
