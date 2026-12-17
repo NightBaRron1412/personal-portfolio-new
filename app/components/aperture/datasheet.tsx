@@ -95,7 +95,7 @@ export function Datasheet({ children }: { children?: ReactNode }) {
 
       const run = (p: number) => {
         lastP = p;
-        const in1 = Math.max(ss(0, 1, pre), ss(0, 0.08, p));
+        const in1 = Math.max(ss(0, 0.42, pre), ss(0, 0.08, p));
         const back = ss(0.36, 0.48, p);
         const in2 = ss(0.4, 0.5, p);
         const lift = ss(0.68, 0.74, p);
@@ -106,7 +106,7 @@ export function Datasheet({ children }: { children?: ReactNode }) {
           // slow camera push while it holds the screen
           const d1 = ss(0.04, 0.42, p);
           a.el.style.transform += ` rotateY(${lerp(-6, 5, d1)}deg) scale(${1 + d1 * 0.05})`;
-          print(a, Math.max(ss(0.3, 1, pre), ss(0, 0.12, p)));
+          print(a, Math.max(ss(0, 0.49, pre), ss(0, 0.12, p)));
         }
         if (b) {
           pose(b.el, in2, 0);

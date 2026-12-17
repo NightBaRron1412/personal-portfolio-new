@@ -15,10 +15,10 @@ const lines = Array.from({ length: rows }, (_, y) => {
   const values = pixels.subarray(y * cols, (y + 1) * cols);
   const line = Array.from(
     values,
-    (v) => ramp[Math.round(Math.sqrt(v / 255) * (ramp.length - 1))]
+    (v) => ramp[Math.round((v / 255) ** 0.85 * (ramp.length - 1))]
   ).join("");
   return `<text x="0" y="${y * 16 + 13}" textLength="2880" lengthAdjust="spacingAndGlyphs">${line}</text>`;
 });
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="2880" height="1440" viewBox="0 0 2880 1440">
-<g fill="#ff3347" font-family="monospace" font-weight="bold" font-size="16" xml:space="preserve">${lines.join("\n")}</g></svg>`;
+<g fill="#ff4554" opacity="0.85" font-family="monospace" font-weight="bold" font-size="16" xml:space="preserve">${lines.join("\n")}</g></svg>`;
 await writeFile("public/images/ridge-ascii.svg", svg);

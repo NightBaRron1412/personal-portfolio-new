@@ -2502,7 +2502,7 @@ html[data-force-motion="false"] .ap-route-in {
   transition: opacity 0.35s ease;
 }
 .ap-bt[data-armed] .ap-bt-frame:not([data-on]) {
-  opacity: 0.14;
+  opacity: 0.64;
 }
 .ap-bt-caret {
   display: inline-block;
@@ -2671,7 +2671,7 @@ html[data-seams] [data-ab-stage] .ap-bt-frame {
     position: absolute;
     width: min(108vw, 72svh);
     left: 50%;
-    top: 31%;
+    top: 32%;
     translate: -50% -44.68%;
   }
   html[data-seams] [data-ab-pan] figcaption {
@@ -2745,7 +2745,7 @@ html[data-seams] .ap-ridge {
   position: sticky;
   top: 0;
   height: 92svh;
-  background: url("/images/ridge-ascii.svg"), linear-gradient(#11030766, #060406bb), url("/images/moon-ridge.webp");
+  background: url("/images/ridge-ascii.svg"), linear-gradient(#11030722, #06040699), url("/images/moon-ridge.webp");
   background-position: 28% center;
   background-size: cover;
   background-repeat: no-repeat;
