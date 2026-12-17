@@ -110,7 +110,8 @@ function draw(
   const { cols, max } = scene;
   const nc = Math.max(1, cols.length);
   // a year of weeks is long: on a narrow screen let the city run corner to corner
-  const cell = Math.min(W / (nc * (phone ? 0.9 : 1.55)), H / 30);
+  // Fit the entire projected year at the widest point of the orbit.
+  const cell = Math.min(W * 0.96 / (Math.hypot(nc, 11) * Math.SQRT1_2 * Math.sqrt(3)), H / 30);
   // heights follow the square root of the count: one 200-commit day must not
   // flatten every ordinary day of the year into the ground
   const hk = Math.min(cell * 2.2, (H * 0.3) / Math.sqrt(Math.max(1, max)));
@@ -129,7 +130,7 @@ function draw(
   const bars: Bar[] = [];
   cols.forEach((col, wi) => {
     col.forEach((day, di) => {
-      const gx = wi - nc / 2;
+      const gx = wi - (nc - 1) / 2;
       const gy = (di - 3) * 1.6;
       const s = (wi / nc) * 0.6;
       const grow = ss(s, s + 0.32, p);
@@ -178,7 +179,7 @@ function draw(
       const ly = my - (a0[1] + a1[1]) / 2;
       const nl = Math.hypot(nx, ny) * Math.hypot(lx, ly) || 1;
       const lit = clamp(((nx * lx + ny * ly) * sign) / nl);
-      const k = 0.28 + 0.42 * lit;
+      const k = 0.42 + 0.38 * lit;
       x.beginPath();
       x.moveTo(a0[0], a0[1]);
       x.lineTo(a1[0], a1[1]);
@@ -186,6 +187,10 @@ function draw(
       x.lineTo(top[f.i][0], top[f.i][1]);
       x.closePath();
       x.fillStyle = `rgb(${((110 + 140 * lv) * k) | 0},${((10 + 14 * lv) * k) | 0},${((20 + 20 * lv) * k) | 0})`;
+      // Subpixel overlap closes transparent cracks between adjacent faces.
+      x.strokeStyle = x.fillStyle;
+      x.lineWidth = 0.55;
+      x.stroke();
       x.fill();
     }
     x.beginPath();
@@ -274,7 +279,7 @@ function draw(
 }
 
 /**
- * Live Signals as a city: the last six months of GitHub contributions, one
+ * Live Signals as a city: the last 12 months of GitHub contributions, one
  * tower per day, rising under the blood moon as you scroll. The numbers print
  * only once the city has finished rising, so no count is ever shown mid-way.
  */
@@ -389,7 +394,7 @@ export function CommitSkyline() {
         <div
           data-dive-in
           data-dive-out
-          className="relative h-[78svh] min-h-[460px] group-data-[pin=on]/sky:sticky group-data-[pin=on]/sky:top-0 group-data-[pin=on]/sky:h-svh"
+          className="ap-city relative h-[78svh] min-h-[460px] group-data-[pin=on]/sky:sticky group-data-[pin=on]/sky:top-0 group-data-[pin=on]/sky:h-svh"
         >
           {/* where the moon settles on the canvas: the way on, into References */}
           <i data-portal aria-hidden className="ap-sky-portal" />
@@ -397,7 +402,7 @@ export function CommitSkyline() {
             data-free
             ref={canvas}
             aria-hidden
-            className="absolute inset-y-0 left-1/2 block h-full w-screen -translate-x-1/2"
+            className="absolute inset-0 block h-full w-full"
           />
           <p className="absolute top-[92px] left-0 font-mono text-[11.5px] text-ink-faint lg:top-[120px] lg:text-[12.5px]">
             <a
@@ -438,7 +443,7 @@ export function CommitSkyline() {
             <>
               <p className="sr-only">
                 {data.stats.totalCommits.toLocaleString("en-US")} contributions on {active} active
-                days over the last six months
+                days over the last 12 months
                 {scene.best
                   ? `, with the busiest day at ${scene.best.count} on ${scene.best.date}`
                   : ""}

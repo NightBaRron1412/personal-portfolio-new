@@ -2199,22 +2199,16 @@ html[data-seams] .ap-lunar-disc {
   }
 }
 
-/* phone Spotify disc: the cover turns like a record while a track plays */
-.spotify-vinyl {
-  position: relative;
+/* Keep the service mark upright and the playback position on the rim. */
+.spotify-grooves {
+  background: repeating-radial-gradient(circle, #0c090a 0 2px, #2d2024 2.5px 3px);
 }
-.spotify-vinyl.is-playing {
-  animation: spotifyVinyl 9s linear infinite;
+.ap-city {
+  margin-inline: calc(50% - 50vw);
 }
-@keyframes spotifyVinyl {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .spotify-vinyl.is-playing {
-    animation: none;
-  }
+.ap-city > :is(p,dl,div):not(.sr-only) {
+  left: max(1rem, calc((100vw - 68rem) / 2));
+  right: max(1rem, calc((100vw - 68rem) / 2));
 }
 
 /* ── Worked at · studied at: scan-beam credit rail (worked-at.tsx) ───── */
@@ -2669,9 +2663,9 @@ html[data-seams] [data-ab-stage] .ap-bt-frame {
   }
   html[data-seams] [data-ab-pan] > figure {
     position: absolute;
-    width: min(108vw, 72svh);
+    width: min(82vw, 54svh);
     left: 50%;
-    top: 32%;
+    top: 30%;
     translate: -50% -44.68%;
   }
   html[data-seams] [data-ab-pan] figcaption {
@@ -2679,7 +2673,7 @@ html[data-seams] [data-ab-stage] .ap-bt-frame {
   }
   html[data-seams] [data-reel-window] {
     position: absolute;
-    inset: 55% 0 0;
+    inset: 51% 0 0;
     padding-inline: max(1.25rem, (100vw - 34rem) / 2);
     overflow: hidden;
     background: linear-gradient(transparent, #060406ef 12%, #060406 70%);
@@ -2716,7 +2710,7 @@ html[data-seams] [data-ab-stage] .ap-bt-frame {
 }
 @media (max-width: 1023px) {
   html[data-seams] [data-portrait] {
-    mask-image: linear-gradient(transparent, black 16%, black 64%, transparent 89%);
+    mask-image: radial-gradient(ellipse 50% 48% at 50% 47%, black 66%, transparent 100%);
   }
   html[data-seams] [data-portrait] canvas ~ div {
     visibility: hidden;
@@ -2745,11 +2739,23 @@ html[data-seams] .ap-ridge {
   position: sticky;
   top: 0;
   height: 92svh;
-  background: url("/images/ridge-ascii.svg"), linear-gradient(#11030722, #06040699), url("/images/moon-ridge.webp");
+  background: linear-gradient(transparent 38%, #060406bb), url("/images/moon-ridge.webp");
   background-position: 28% center;
   background-size: cover;
   background-repeat: no-repeat;
   mask-image: linear-gradient(transparent, #000 13%, #000 64%, transparent);
+}
+.ap-ridge > div::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("/images/ridge-ascii.svg");
+  background-size: cover;
+  background-position: inherit;
+  background-repeat: no-repeat;
+  opacity: 0.62;
+  mask-image: radial-gradient(ellipse at 25% 29%, transparent var(--iris-open, 12%), black calc(var(--iris-open, 12%) + 17%));
+  translate: 0 var(--glyph-y, 0px);
 }
 .ap-signoff {
   text-shadow: 0 2px 16px #060204;
@@ -2792,6 +2798,9 @@ html[data-seams] .ap-ridge {
     height: min(82svh, 46rem);
     background-position: 12% top;
     mask-image: linear-gradient(transparent, #000 17%, #000 49%, transparent 86%);
+  }
+  .ap-ridge > div::after {
+    mask-image: radial-gradient(ellipse at 50% 28%, transparent var(--iris-open, 15%), black calc(var(--iris-open, 15%) + 18%));
   }
 }
 
