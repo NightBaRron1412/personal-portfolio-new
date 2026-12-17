@@ -157,6 +157,24 @@ export function Seams() {
           if (enter < 0.96) {
             stage.style.setProperty("--die-read", `inset(0 0 ${100 * (1 - ss(0.78, 0.96, enter))}% 0)`);
           } else stage.style.removeProperty("--die-read");
+          // One camera move: the first die is born in the pupil the vortex
+          // closed on and travels out to its resting place as the iris
+          // opens, so the opening never shows an empty patch of sky.
+          const iso = stage.querySelector<HTMLElement>(".ap-die-iso");
+          const lead = stage.querySelector<HTMLElement>("[data-lead]");
+          if (iso) {
+            const travel = ss(0.6, 0.95, enter);
+            // the lead joins the die to its copy at rest; mid-flight it would float
+            if (lead) lead.style.visibility = travel < 1 && enter > 0 ? "hidden" : "";
+            if (!pupil || travel === 1 || enter === 0) {
+              iso.style.translate = iso.style.scale = "";
+            } else {
+              rest ??= { x: iso.offsetLeft, y: iso.offsetTop };
+              const k = 1 - travel;
+              iso.style.translate = `${((pupil.x - surface.left - rest.x) * k).toFixed(1)}px ${((pupil.y - rest.y) * k).toFixed(1)}px`;
+              iso.style.scale = (0.22 + 0.78 * travel).toFixed(3);
+            }
+          }
         }
         if (throughEye && !diving) {
           portrait.style.removeProperty("--iris-mask");
@@ -199,7 +217,10 @@ export function Seams() {
     }
 
     const surface = { w: 0, h: 0, left: 0 };
+    // the first die's resting point inside the Skills stage (layout space)
+    let rest: { x: number; y: number } | undefined;
     const measure = () => {
+      rest = undefined;
       // The light layer covers the large viewport: on iPhone the toolbar
       // retracts mid-scroll, and a layer sized to the small viewport left a
       // hard-edged band of brighter sky under it during every cut.
@@ -248,6 +269,9 @@ export function Seams() {
       for (const stage of stages) {
         stage.style.removeProperty("--seam-copy");
         stage.style.removeProperty("--die-read");
+        const iso = stage.querySelector<HTMLElement>(".ap-die-iso");
+        if (iso) iso.style.translate = iso.style.scale = "";
+        stage.querySelector<HTMLElement>("[data-lead]")?.style.removeProperty("visibility");
         stage.style.maskImage =
           stage.style.opacity =
           stage.style.pointerEvents =
