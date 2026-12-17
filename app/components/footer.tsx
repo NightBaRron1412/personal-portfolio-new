@@ -11,10 +11,10 @@ export function Footer() {
         type="button"
         onClick={() => window.dispatchEvent(new CustomEvent("terminal:open"))}
         className="flex items-center gap-2 hover:text-ink"
-        aria-label="Amir Shetaia, open a terminal"
       >
         <BrandMark signature className="size-12" />
         <span>© {new Date().getFullYear()} Amir Shetaia</span>
+        <span className="sr-only">Open a terminal</span>
       </button>
       <span className="hidden sm:block">Toronto, Canada</span>
       <button
