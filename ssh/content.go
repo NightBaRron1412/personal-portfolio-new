@@ -1,21 +1,21 @@
 package main
 
-// Portfolio content — mirrors data/profile.ts + data/games.json from the website.
+// Portfolio content mirrors data/profile.ts + data/games.json from the website.
 
 var sections = []string{"Home", "About", "Experience", "Projects", "Skills", "Signals", "Games", "Contact"}
 
 const (
-	pRole = "Senior Software Engineer · Systems, HPC & ML"
-	pLoc  = "Ontario, Canada"
-	pNow  = "Developing GPU drivers for machine learning and data-center workloads on AMD's ROCm open-source platform."
-	pBio  = "Senior Software Engineer at AMD developing GPU drivers for the ROCm platform. Specializing in HPC systems, embedded architecture, and performance optimization. Experienced with OpenMP, performance profiling, and real-time systems. Research background in formal methods, verification & validation, and applications of LLMs in system design."
+	pRole = "Senior Software Engineer at AMD"
+	pLoc  = "Toronto, Ontario, Canada"
+	pNow  = "I build Linux GPU drivers for ROCm at AMD."
+	pBio  = "My work spans GPU drivers, deterministic solvers and real-time systems. At Huawei, I made a parallel Cholesky solver produce the same bits on every run. At Queen's, I studied how to turn system logs into evidence for verification."
 )
 
 var quickFacts = [][2]string{
-	{"Role", "Sr. Software Engineer @ AMD"},
-	{"Location", "Ontario, Canada"},
+	{"Platform", "Linux · AMD ROCm"},
+	{"Languages", "C++ · C · Python"},
 	{"Education", "MASc ECE, Queen's University (4.3/4.3)"},
-	{"Focus", "GPU Drivers · HPC · ML Systems"},
+	{"Focus", "GPU drivers · HPC · verification"},
 }
 
 var links = [][2]string{
@@ -35,18 +35,18 @@ type expItem struct {
 var experience = []expItem{
 	{
 		role: "Senior Software Engineer", company: "AMD",
-		dates: "Jan 2026 — Present", location: "Toronto, ON · On-site",
-		summary: "Developing GPU drivers for machine learning and data-center workloads on the ROCm open-source platform.",
+		dates: "Jan 2026 to Present", location: "Toronto, ON · On-site",
+		summary: "Linux GPU drivers for machine learning and data center workloads on ROCm.",
 		bullets: []string{
-			"Contributing to high-impact projects supporting current and next-gen AMD GPUs.",
-			"Debugging and resolving complex Linux kernel and driver issues from customers and QA.",
-			"Designing new driver features and engaging the open-source community via upstream reviews.",
+			"Support current and next-generation AMD GPUs.",
+			"Trace kernel and driver failures reported by customers and QA.",
+			"Develop driver features and review upstream patches.",
 		},
 		tech: []string{"Embedded Linux", "C++", "GPU Drivers", "ROCm", "Linux Kernel"},
 	},
 	{
 		role: "R&D Software Engineer", company: "Huawei",
-		dates: "Dec 2024 — Jan 2026", location: "Vancouver, BC · Remote",
+		dates: "Dec 2024 to Jan 2026", location: "Vancouver, BC · Remote",
 		summary: "Built deterministic sparse linear solvers in C++ for large-scale optimization, focused on HPC and reproducibility.",
 		bullets: []string{
 			"Made the OptVerse Cholesky solver bit-for-bit reproducible across runs in C++.",
@@ -57,7 +57,7 @@ var experience = []expItem{
 	},
 	{
 		role: "Graduate Research Assistant", company: "CritLab · Queen's University",
-		dates: "Sep 2024 — Dec 2025", location: "Kingston, ON",
+		dates: "Sep 2024 to Dec 2025", location: "Kingston, ON",
 		summary: "Research on integrating LLMs and NLP into formal verification and anomaly-detection systems.",
 		bullets: []string{
 			"Built DeepParse, a hybrid LLM-enhanced log-parsing framework.",
@@ -67,7 +67,7 @@ var experience = []expItem{
 	},
 	{
 		role: "Graduate Teaching Assistant", company: "Queen's University",
-		dates: "Sep 2024 — Dec 2025", location: "Kingston, ON",
+		dates: "Sep 2024 to Dec 2025", location: "Kingston, ON",
 		summary: "TA for ELEC 471 (Safety-Critical Software Engineering) and APSC 142 (Intro to Programming).",
 		bullets: []string{
 			"Delivered tutorials on hazard analysis, HARA, FMEA, STPA, and model checking.",
@@ -77,7 +77,7 @@ var experience = []expItem{
 	},
 	{
 		role: "Cloud Engineer", company: "Huawei",
-		dates: "Dec 2023 — Aug 2024", location: "Cairo, Egypt",
+		dates: "Dec 2023 to Aug 2024", location: "Cairo, Egypt",
 		summary: "Cloud infrastructure and networking within the Packet Switching team.",
 		bullets: []string{
 			"Deployed and optimized high-availability, scalable cloud systems.",
@@ -87,7 +87,7 @@ var experience = []expItem{
 	},
 	{
 		role: "Embedded Software Engineer", company: "Valeo",
-		dates: "Jul 2023 — Nov 2023", location: "Cairo, Egypt",
+		dates: "Jul 2023 to Nov 2023", location: "Cairo, Egypt",
 		summary: "Embedded software for automotive systems: protocol integration, testing, and CI automation.",
 		bullets: []string{
 			"Added Saleae and PicoScope analyzer support to the global integration test tool.",
@@ -97,7 +97,7 @@ var experience = []expItem{
 	},
 	{
 		role: "Software Engineer", company: "Tekomoro",
-		dates: "Sep 2022 — Nov 2023", location: "Cairo, Egypt",
+		dates: "Sep 2022 to Nov 2023", location: "Cairo, Egypt",
 		summary: "Autonomous-driving software for Low-Speed Autonomous Vehicles using LiDAR, cameras, and IMUs.",
 		bullets: []string{
 			"Contributed to perception, localization, and path-planning modules.",
@@ -107,7 +107,7 @@ var experience = []expItem{
 	},
 	{
 		role: "Embedded Software Engineer", company: "Siemens EDA",
-		dates: "Jul 2022 — Nov 2022", location: "Cairo, Egypt",
+		dates: "Jul 2022 to Nov 2022", location: "Cairo, Egypt",
 		summary: "Deep dive into MCU fundamentals, RTOS, AUTOSAR, functional safety, and embedded Linux.",
 		bullets: []string{
 			"Studied CPU architecture, startup/linker flow, interrupts, and bootloaders.",
@@ -117,7 +117,7 @@ var experience = []expItem{
 	},
 	{
 		role: "Co-Founder", company: "Mansoura Robotics Club",
-		dates: "Feb 2021 — Oct 2022", location: "El Mansoura, Egypt",
+		dates: "Feb 2021 to Oct 2022", location: "El Mansoura, Egypt",
 		summary: "Co-founded a student robotics club focused on innovation and hands-on learning.",
 		bullets: []string{
 			"Organized 4 hackathons with 4,000+ combined participants.",
@@ -134,27 +134,27 @@ type projItem struct {
 
 var projects = []projItem{
 	{
-		title: "OptVerse: Deterministic Sparse Linear Solver",
-		role:  "R&D Software Engineer · Huawei",
-		desc:  "Made Huawei's OptVerse Cholesky solver bit-for-bit reproducible across runs in C++/OpenMP without giving up HPC throughput.",
+		title:    "OptVerse: Deterministic Sparse Linear Solver",
+		role:     "R&D Software Engineer · Huawei",
+		desc:     "Made Huawei's OptVerse Cholesky solver bit-for-bit reproducible across runs in C++/OpenMP without giving up HPC throughput.",
 		outcomes: "Reproducible run-to-run output for a parallel sparse Cholesky solver, validated on Hans Mittelmann's optimization benchmarks.",
-		tech: []string{"C++", "OpenMP", "HPC", "Sparse Linear Algebra", "Profiling"},
+		tech:     []string{"C++", "OpenMP", "HPC", "Sparse Linear Algebra", "Profiling"},
 	},
 	{
-		title: "DeepParse: LLM-Enhanced Log Parsing",
-		role:  "Project Lead · CritLab",
-		desc:  "Hybrid log-parsing system combining DeepSeek-R1:8B with the Drain algorithm.",
+		title:    "DeepParse: LLM-Enhanced Log Parsing",
+		role:     "Project Lead · CritLab",
+		desc:     "Hybrid log-parsing system combining DeepSeek-R1:8B with the Drain algorithm.",
 		outcomes: "97.6% accuracy across 16 datasets; improved anomaly detection via LLM-driven template generation.",
-		tech: []string{"LLMs", "DeepSeek-R1", "NLP", "Python"},
-		link: "github.com/NightBaRron1412/DeepParse",
+		tech:     []string{"LLMs", "DeepSeek-R1", "NLP", "Python"},
+		link:     "github.com/NightBaRron1412/DeepParse",
 	},
 	{
-		title: "VehiPlus: Embedded Telematics & Driver Assistance",
-		role:  "Developer",
-		desc:  "Raspberry Pi 4 real-time diagnostics platform: OBD-II telemetry, MQTT, YOLO detection, and on-device ML.",
+		title:    "VehiPlus: Embedded Telematics & Driver Assistance",
+		role:     "Developer",
+		desc:     "Raspberry Pi 4 real-time diagnostics platform: OBD-II telemetry, MQTT, YOLO detection, and on-device ML.",
 		outcomes: "Lane-departure and collision-avoidance alerts at sub-100ms latency, plus an OTA update framework.",
-		tech: []string{"Raspberry Pi", "OBD-II", "MQTT", "YOLO", "TensorFlow"},
-		link: "github.com/NightBaRron1412/VehiPlus",
+		tech:     []string{"Raspberry Pi", "OBD-II", "MQTT", "YOLO", "TensorFlow"},
+		link:     "github.com/NightBaRron1412/VehiPlus",
 	},
 }
 
@@ -185,13 +185,13 @@ var education = []eduItem{
 }
 
 var awards = []string{
-	"HUAWEI ICT Competition 2024 — First Prize Global (Shenzhen) & Grand Prize North Africa, Cloud Track.",
-	"Ideal Student Award 2022 — Mansoura University, for academic performance and leadership.",
+	"HUAWEI ICT Competition 2024 · First Prize Global (Shenzhen) & Grand Prize North Africa, Cloud Track.",
+	"Ideal Student Award 2022 · Mansoura University, for academic performance and leadership.",
 }
 
 var community = []string{
-	"Co-Founder, Mansoura Robotics Club — 4 hackathons, 4,000+ participants (2022–2024).",
-	"HUAWEI ICT Academy Ambassador — promoting ICT education in emerging markets (2024–present).",
+	"Co-Founder, Mansoura Robotics Club · 4 hackathons, 4,000+ participants (2022–2024).",
+	"HUAWEI ICT Academy Ambassador · promoting ICT education in emerging markets (2024–present).",
 }
 
 type gameItem struct {
@@ -200,14 +200,14 @@ type gameItem struct {
 }
 
 var games = []gameItem{
-	{"The Witcher 3: Wild Hunt", "all-time fave", "The RPG yardstick — even the side quests are full-blown stories.", []string{"PC", "PS", "Xbox", "Switch"}},
-	{"God of War Ragnarök", "favorite", "Norse myth, brutal and tender — the best-feeling combat I've played.", []string{"PS5", "PC"}},
-	{"The Last of Us Part II", "favorite", "The benchmark for storytelling in games — it wrecked me, in the best way.", []string{"PS5", "PC"}},
+	{"The Witcher 3: Wild Hunt", "all-time fave", "The RPG yardstick · even the side quests are full-blown stories.", []string{"PC", "PS", "Xbox", "Switch"}},
+	{"God of War Ragnarök", "favorite", "Norse myth, brutal and tender · the best-feeling combat I've played.", []string{"PS5", "PC"}},
+	{"The Last of Us Part II", "favorite", "The benchmark for storytelling in games · it wrecked me, in the best way.", []string{"PS5", "PC"}},
 	{"Detroit: Become Human", "favorite", "Branching android futures where every choice actually mattered.", []string{"PS4", "PC"}},
-	{"Pragmata", "recently played", "Capcom's lunar sci-fi mystery — and it absolutely delivered.", []string{"PS5", "Xbox", "PC"}},
+	{"Pragmata", "recently played", "Capcom's lunar sci-fi mystery · and it absolutely delivered.", []string{"PS5", "Xbox", "PC"}},
 	{"Battlefield 6", "in rotation", "All-out warfare, back to its loud, chaotic best.", []string{"PC", "PS5", "Xbox"}},
 	{"Rainbow Six Siege", "FPS go-to", "The squad-based tac-shooter I keep coming back to.", []string{"PC", "PS5", "Xbox"}},
-	{"EA SPORTS FC 27", "currently playing", "The daily fix — Ultimate Team and Weekend League grind.", []string{"PS5", "PC", "Xbox"}},
+	{"EA SPORTS FC 27", "currently playing", "The daily fix · Ultimate Team and Weekend League grind.", []string{"PS5", "PC", "Xbox"}},
 }
 
 // Player tag shown on the Games view.
