@@ -2795,6 +2795,7 @@ html[data-seams] .ap-signoff {
   top: var(--contact-top);
 }
 .ap-signoff {
+  container-type: inline-size;
   text-shadow: 0 2px 16px #060204;
 }
 .ap-contact :is(input,textarea) {
