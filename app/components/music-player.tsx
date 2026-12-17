@@ -164,7 +164,7 @@ export function MusicPlayer({ className }: { className?: string }) {
 
     const onGesture = (event: MouseEvent) => {
       // A scroll, keyboard action or explicit mute must never start the track.
-      if (event.target instanceof Element && event.target.closest("[data-music]")) return;
+      if (event.target instanceof Element && event.target.closest("[data-music], [data-sound-start]")) return;
       if (event.type === "pointerup") {
         const pointer = event as PointerEvent;
         if (pointer.pointerType !== "touch" || !pointer.isPrimary) return;
@@ -232,11 +232,12 @@ export function MusicPlayer({ className }: { className?: string }) {
       aria-pressed={mounted ? playing : undefined}
       title={mounted ? (playing ? "Mute music" : "Play music") : undefined}
       className={cn(
-        "inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-text-secondary transition-colors hover:border-accent hover:text-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent",
+        "relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-text-secondary transition-colors hover:border-accent hover:text-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent",
         playing && "border-accent/40 text-accent",
         className
       )}
     >
+      <span className="ap-sound-reminder" aria-hidden>Play sound</span>
       {playing ? (
         <Volume2 className="h-[18px] w-[18px]" />
       ) : (

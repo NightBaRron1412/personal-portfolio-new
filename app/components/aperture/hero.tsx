@@ -103,6 +103,7 @@ export function ApertureHero() {
           onRefresh: measure,
           onUpdate: (self) => {
             const p = self.progress;
+            document.documentElement.toggleAttribute("data-past-eye", p > 0.105);
             // the tomoe spin up as you fall toward the pupil
             engine.current?.setSpinSpeed(1 + Math.min(1, p / 0.3) * 1.5);
             if (!cast && p > 0.2 && self.direction > 0) {
@@ -153,6 +154,7 @@ export function ApertureHero() {
         .to(bars.current?.children ?? [], { scaleY: 0, duration: 0.2, ease: "power2.inOut" }, 0.62)
         .set({}, {}, 1);
       return () => {
+        document.documentElement.removeAttribute("data-past-eye");
         setWorld(false);
         engine.current?.setSpinSpeed(1);
         engine.current?.setZoom(1);
@@ -222,14 +224,22 @@ export function ApertureHero() {
           ref={copy}
           className="pointer-events-none absolute inset-x-0 bottom-0 z-10 mx-auto max-w-6xl px-5 pb-10 sm:px-8 sm:pb-14 lg:pb-16"
         >
-          <div aria-hidden className="ap-sound-cue">
-            <span className="ap-sound-invite">
-              <svg viewBox="0 0 35 18" width="35" height="18" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
-                <path d="M1 9h6m4-2v4m4-8v12m4-14v16m4-12v8m4-5v2m4-1h3" />
+          <div className="ap-sound-cue">
+            <button
+              type="button"
+              className="ap-sound-invite"
+              data-sound-start
+              onClick={() => {
+                const player = document.querySelector<HTMLButtonElement>("[data-music]");
+                if (player?.getAttribute("aria-pressed") === "false") player.click();
+              }}
+            >
+              <svg aria-hidden viewBox="0 0 44 28" width="44" height="28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M1 14h4m4-3v6m5-11v16m5-19v22m5-15v8m5-12v16m5-10v4m5-2h4" />
               </svg>
               <span className="pointer-fine:hidden">Tap for sound</span>
               <span className="hidden pointer-fine:inline">Click for sound</span>
-            </span>
+            </button>
           </div>
           <h1
             ref={name}
