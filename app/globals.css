@@ -2952,7 +2952,7 @@ html[data-force-motion="false"] .ap-sound-reminder { transition: none; }
 
 /* Seams: copy inside a scene that is arriving or leaving fades on its own
    curve (--seam-copy, set by Seams), so two scenes' words never overlap. */
-html[data-seams] [data-dive-in] :is(h2, h3, h4, p, blockquote, figcaption, dl) {
+html[data-seams] [data-dive-in] :is(h2, h3, h4, p, blockquote, figcaption, dl, a, button, [data-seam-copy]) {
   opacity: var(--seam-copy, 1);
 }
 
