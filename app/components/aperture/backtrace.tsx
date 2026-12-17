@@ -12,12 +12,12 @@ const FRAMES: Frame[] = [
   { fn: "rocm::amdgpu_driver", at: "AMD", when: "Toronto · 2026 – now", proof: "now" },
   { fn: "solver::deterministic", at: "Huawei R&D", when: "2024 – 2026", proof: "R&D" },
   { fn: "research::llm_logs", at: "Queen's", when: "MASc · 2024 – 2025", proof: "4.3/4.3" },
-  { fn: "cloud::ict_final", at: "Huawei", when: "Global final, Shenzhen 2024", proof: "1st" },
+  { fn: "cloud::ict_final", at: "Huawei", when: "Shenzhen 2024 · ICT Academy Ambassador", proof: "1st" },
   { fn: "embedded::firmware", at: "Siemens EDA, Valeo", when: "2022 – 2023", proof: "Embedded" },
   {
-    fn: "community::talks",
-    at: "workshops and clubs",
-    when: "Talks and workshops",
+    fn: "club::cofounder",
+    at: "Mansoura Robotics Club",
+    when: "Participants across 4 hackathons",
     proof: "4,000+",
   },
   { fn: "main", at: "Mansoura", when: "BEng Mechatronics · 2019 – 2024", proof: "3.80" },
@@ -59,35 +59,54 @@ export function Backtrace() {
           window.dispatchEvent(new CustomEvent(EYES_EVENT, { detail: wake }));
         }
       };
-      // inside the pinned About scene the trace prints over its beat of the
-      // scene's story; on its own, as it rises through the screen
+      // One scroll position controls both the physical reel and its cursor.
+      // A second viewport trigger used to disarm the trace as the rows moved,
+      // briefly restoring the static AMD highlight halfway through the history.
       const about = aboutRunway(el);
+      const reel = el.closest<HTMLElement>("[data-reel]");
+      const windowEl = reel?.parentElement;
+      let stops: number[] = [];
+      const measure = () => {
+        if (!reel || !windowEl || !windowEl.clientHeight) return;
+        const compact = matchMedia("(max-width: 1023px)").matches;
+        stops = [];
+        if (!compact) return;
+        const center = windowEl.clientHeight * 0.43;
+        const top = reel.getBoundingClientRect().top;
+        const centers = rows
+          .map((row) => {
+            const box = row.getBoundingClientRect();
+            return Math.max(0, box.top + box.height / 2 - top - center);
+          })
+          .reverse();
+        const end = Math.max(centers[n - 1], reel.offsetHeight - windowEl.clientHeight * 0.91);
+        stops = [0, ...centers, end];
+      };
+      const paint = (progress: number) => {
+        const position = progress * (n + 1);
+        const index = Math.min(n, Math.floor(position));
+        const t = position - index;
+        if (reel) {
+          const y = stops.length ? stops[index] + (stops[index + 1] - stops[index]) * t : 0;
+          reel.style.transform = stops.length ? `translate3d(0,${-y}px,0)` : "";
+        }
+        set(Math.min(n, Math.round(position)));
+      };
       const st = ScrollTrigger.create({
         trigger: about ?? el,
         start: about ? aboutAt(about, ABOUT_TRACE[0]) : "top 85%",
-        end: about ? aboutAt(about, ABOUT_TRACE[1] - 0.06) : "bottom 85%",
-        invalidateOnRefresh: true,
-        onUpdate: (self) => set(Math.min(n, Math.floor(self.progress * (n + 0.6)))),
-        onLeaveBack: () => set(0),
-      });
-      // Dim the unprinted frames only while the trace is on screen: off screen
-      // it stays fully legible, so nothing reads as faint text out of view.
-      const view = ScrollTrigger.create({
-        trigger: el,
-        start: "top bottom",
-        end: "bottom top",
-        onToggle: (self) => {
-          if (self.isActive) {
-            shown = -1;
-            set(Math.min(n, Math.floor(st.progress * (n + 0.6))));
-          } else {
-            delete el.dataset.armed;
-          }
+        end: about ? aboutAt(about, ABOUT_TRACE[1]) : "bottom 85%",
+        onUpdate: (self) => paint(self.progress),
+        onRefresh: (self) => {
+          measure();
+          paint(self.progress);
         },
       });
+      measure();
+      paint(st.progress);
       return () => {
         st.kill();
-        view.kill();
+        if (reel) reel.style.transform = "";
         delete el.dataset.armed;
         rows.forEach((r) => {
           r.removeAttribute("data-on");
