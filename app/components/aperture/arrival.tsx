@@ -51,7 +51,7 @@ export function Arrival() {
           trigger: line.current,
           start: "top 96%",
           end: () => `center ${Math.round(moonY() + window.innerHeight * 0.06)}px`,
-          scrub: 0.3,
+          scrub: true,
           invalidateOnRefresh: true,
         },
       });
@@ -104,7 +104,7 @@ export function Arrival() {
           start: () => `center ${Math.round(moonY() + window.innerHeight * 0.06)}px`,
           endTrigger: root.current,
           end: "bottom 35%",
-          scrub: 0.5,
+          scrub: true,
           invalidateOnRefresh: true,
         },
       });

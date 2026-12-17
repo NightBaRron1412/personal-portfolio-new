@@ -42,29 +42,30 @@ export function Hud() {
   }, []);
 
   useEffect(() => {
-    let frame = 0;
+    let height = 1;
+    let tops: number[] = [];
     const update = () => {
-      frame = 0;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setDepth(max > 0 ? Math.round((window.scrollY / max) * 100) : 0);
+      const y = window.scrollY;
+      setDepth(Math.min(100, Math.max(0, Math.round(y * 100 / height))));
+      setSection(Math.max(0, tops.filter((top) => top <= y).length - 1));
+    };
+    const measure = () => {
       const probe = window.innerHeight * 0.45;
-      let current = 0;
-      SECTIONS.forEach((s, i) => {
-        const el = document.getElementById(s.id);
-        if (el && el.getBoundingClientRect().top <= probe) current = i;
+      height = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      tops = SECTIONS.map(({ id }) => {
+        const node = document.getElementById(id);
+        return node ? window.scrollY + node.getBoundingClientRect().top - probe : Infinity;
       });
-      setSection(current);
+      update();
     };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    const resize = new ResizeObserver(measure);
+    resize.observe(document.body);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", measure);
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      resize.disconnect();
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", measure);
     };
   }, []);
 
@@ -72,8 +73,7 @@ export function Hud() {
     <div
       aria-hidden
       className={cn(
-        // a small glass chip, so where it crosses content it reads as a chip, not text on text
-        "pointer-events-none fixed right-20 bottom-6 z-40 hidden items-center gap-4 rounded-full border border-hairline bg-obsidian/70 px-3.5 py-2 font-mono text-[10.5px] tracking-[0.16em] text-ink-faint uppercase tabular-nums backdrop-blur-md transition-[opacity,transform] duration-500 lg:flex",
+        "pointer-events-none fixed right-20 bottom-6 z-40 hidden items-center gap-4 px-3.5 py-2 font-mono text-[10.5px] tracking-[0.16em] text-ink-faint uppercase tabular-nums [text-shadow:0_1px_5px_black] transition-[opacity,transform] duration-500 lg:flex",
         docksHidden && "translate-y-3 opacity-0"
       )}
     >

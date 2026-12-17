@@ -2807,7 +2807,7 @@ html[data-seams] [data-ab-stage] .ap-bt-frame {
     position: absolute;
     width: min(108vw, 86svh);
     left: 50%;
-    top: 29%;
+    top: 31%;
     translate: -53.09% -44.68%;
   }
   html[data-seams] [data-ab-pan] figcaption {
@@ -2815,14 +2815,14 @@ html[data-seams] [data-ab-stage] .ap-bt-frame {
   }
   html[data-seams] [data-reel-window] {
     position: absolute;
-    inset: 40% 0 0;
+    inset: 44% 0 0;
     padding-inline: max(1.25rem, (100vw - 34rem) / 2);
     overflow: hidden;
     background: linear-gradient(transparent, #060406ef 12%, #060406 70%);
     mask-image: linear-gradient(transparent, black 13%, black 90%, transparent);
   }
   html[data-seams] [data-reel] {
-    padding-top: 13svh;
+    padding-top: 11svh;
   }
   html[data-seams] [data-credits] {
     position: static;
@@ -2848,5 +2848,13 @@ html[data-seams] [data-ab-stage] .ap-bt-frame {
   }
   html[data-seams] [data-credits] .ap-scan {
     padding-block: 0.75rem;
+  }
+}
+@media (max-width: 1023px) {
+  html[data-seams] [data-portrait] {
+    mask-image: linear-gradient(transparent, black 16%, black 64%, transparent 89%);
+  }
+  html[data-seams] [data-portrait] canvas ~ div {
+    visibility: hidden;
   }
 }

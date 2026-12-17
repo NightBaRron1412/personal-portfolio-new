@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, Github, Linkedin, Mail } from "lucide-react";
 import { profile } from "@/data/profile";
-import { scrollToId, cn } from "@/lib/utils";
+import { scrollToId } from "@/lib/utils";
 import { ScrollTrigger, SplitText, gsap } from "@/lib/gsap";
 import { EYE_NAMES, FramekindEye } from "../eye/framekind-eye";
 import type { FramekindEyeEngine } from "../eye/framekind/engine";
@@ -127,7 +127,7 @@ export function ApertureHero() {
           end: () => `+=${Math.round(window.innerHeight * 1.2)}`,
           pin: true,
           pinSpacing: false,
-          scrub: 0.6,
+          scrub: true,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             const p = self.progress;
@@ -256,7 +256,7 @@ export function ApertureHero() {
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-linear-to-t from-obsidian via-obsidian/80 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-linear-to-t from-obsidian via-obsidian/90 to-transparent"
           />
 
           <Crows ref={crows} className="absolute inset-0 z-20" />
@@ -276,7 +276,7 @@ export function ApertureHero() {
             Senior Software Engineer <span className="text-ink-muted">at</span> AMD
           </p>
           <p className="mt-2 max-w-xl text-[16px] leading-snug text-ink-muted sm:text-[18px]">
-            GPU drivers for ROCm, deterministic solvers, and the systems underneath.
+            GPU drivers for ROCm. Deterministic solvers. Reproducible results.
           </p>
           <div className="pointer-events-auto mt-7 flex flex-wrap items-center gap-3">
             <button
@@ -328,7 +328,7 @@ export function ApertureHero() {
             className="pointer-events-auto mt-2 inline-flex items-center gap-2 text-ink-muted transition-colors hover:text-ember-text"
             aria-label="Scroll to about"
           >
-            Scroll <ArrowDown className={cn("size-3.5", !reduced && "animate-bounce")} />
+            Scroll <ArrowDown className="size-3.5" />
           </button>
         </div>
 

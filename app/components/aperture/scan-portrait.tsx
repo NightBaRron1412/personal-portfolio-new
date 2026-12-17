@@ -219,7 +219,14 @@ void main() {
   // settled grade: black and white, with only the saturated red rim light kept crimson
   float redness = smoothstep(0.55, 0.85, (tex.r - max(tex.g, tex.b)) / max(tex.r, 0.02)) * smoothstep(0.08, 0.25, tex.r);
   vec3 bw = mix(vec3(pow(lum, 1.08)) * vec3(1.0, 0.98, 0.98), vec3(0.86, 0.07, 0.1) * (0.3 + tex.r * 1.1), redness);
-  vec3 photo = mix(mono, bw, smoothstep(0.9, 1.0, uProg));
+  // Recover local contrast at phone scale without a larger render target.
+  vec2 stepPx = vec2(1.0 / 900.0, 1.0 / 1200.0);
+  vec3 around = (texture2D(uImg, tuv + stepPx).rgb + texture2D(uImg, tuv - stepPx).rgb
+    + texture2D(uImg, tuv + vec2(stepPx.x, -stepPx.y)).rgb
+    + texture2D(uImg, tuv + vec2(-stepPx.x, stepPx.y)).rgb) * 0.25;
+  float detail = dot(tex - around, vec3(0.2126, 0.7152, 0.0722));
+  bw = clamp(bw * 1.09 + detail * 0.54, 0.0, 1.0);
+  vec3 photo = mix(mono, bw, smoothstep(0.76, 0.96, uProg));
 
   // the scan's wireframe: rows bend over the face and columns bow out with
   // it, a lit node at every vertex, depth contours between
@@ -303,11 +310,11 @@ void main() {
 
   float vig = smoothstep(1.1, 0.35, length((uv - vec2(0.5, 0.45)) * vec2(1.0, 0.85)));
   col *= mix(0.6, 1.0, vig);
-  col += (hash(uv * uRes + fract(uTime) * 91.0) - 0.5) * 0.028;
+  col += (hash(uv * uRes + fract(uTime) * 91.0) - 0.5) * 0.009;
   gl_FragColor = vec4(col, 1.0);
 }`;
 
-const POINTS = 48912;
+const POINTS = "48,912";
 const XRAY = "/images/portrait-xray.webp";
 
 /** The irises in the photo, in texture coordinates; matches EYE_L and EYE_R in the shader. */
@@ -343,7 +350,6 @@ export function ScanPortrait({
   const canvas = useRef<HTMLCanvasElement>(null);
   const hud = useRef<HTMLDivElement>(null);
   const status = useRef<HTMLSpanElement>(null);
-  const points = useRef<HTMLSpanElement>(null);
   const zread = useRef<HTMLSpanElement>(null);
   const tapHint = useRef<HTMLParagraphElement>(null);
   const { hydrated, motionEnabled } = useMotionPreference();
@@ -453,7 +459,7 @@ export function ScanPortrait({
     };
 
     const readout = (now: number) => {
-      if (!status.current || !points.current || !zread.current) return;
+      if (!status.current || !zread.current) return;
       const p = state.prog;
       status.current.textContent =
         now - tsuAt < TSU_MS
@@ -461,7 +467,7 @@ export function ScanPortrait({
           : p <= 0
             ? "STANDBY"
             : p < 1
-              ? `SCANNING ${String(Math.round(p * 100)).padStart(3, "0")}%`
+              ? "SCANNING"
               : egg.full
                 ? "FULL BODY X-RAY"
                 : state.eye > 0.5
@@ -471,7 +477,6 @@ export function ScanPortrait({
                   : over && state.lens > 0.5
                     ? "X-RAY"
                     : "LOCKED";
-      points.current.textContent = Math.round(p * POINTS).toLocaleString("en-US");
       if (tapHint.current) tapHint.current.style.opacity = p >= 1 && !egg.full ? "1" : "0";
       if (depthPx && (over || now - lastMove < 1500)) {
         const ix = Math.min(89, Math.max(0, Math.round(state.mx * 89)));
@@ -549,7 +554,7 @@ export function ScanPortrait({
       gl.uniform1f(U.eye, Math.max(state.eye, 1 - steady));
       gl.uniform1f(U.mange, Math.max(state.mange, 1 - steady));
       gl.uniform1f(U.tsu, state.tsu);
-      gl.uniform2f(U.look, state.lx * steady, state.ly * steady);
+      gl.uniform2f(U.look, fine ? state.lx * steady : 0, fine ? state.ly * steady : 0);
       gl.uniform2f(U.res, cv.width, cv.height);
       gl.uniform2f(U.mouse, state.mx, state.my);
       const [cx, cy] = cover();
@@ -818,7 +823,7 @@ export function ScanPortrait({
           <span ref={status}>STANDBY</span>
         </p>
         <p className="absolute right-5 bottom-5 text-right">
-          <span ref={points}>0</span> PTS
+          <span>{POINTS}</span> PTS
           <br />Z{" "}
           <span ref={zread} className="text-ember-text">
             0.000
@@ -829,7 +834,6 @@ export function ScanPortrait({
           ref={tapHint}
           className="absolute bottom-5 left-5 hidden opacity-0 transition-opacity duration-700 pointer-coarse:block"
         >
-          <span className="mr-1.5 inline-block size-1.5 animate-pulse rounded-full bg-ember align-middle" />
           DOUBLE-TAP · X-RAY
         </p>
       </div>
