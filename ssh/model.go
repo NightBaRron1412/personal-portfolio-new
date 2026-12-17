@@ -366,9 +366,9 @@ func (m model) View() string {
 		accent = colArcade
 		// CRT pulse: border flickers between hot magenta and cyan.
 		if (m.frame/8)%2 == 0 {
-			border = "#ff2d95"
+			border = colArcade
 		} else {
-			border = "#22d3ee"
+			border = colAccent
 		}
 	}
 	ph := float64(m.frame) * 0.015
