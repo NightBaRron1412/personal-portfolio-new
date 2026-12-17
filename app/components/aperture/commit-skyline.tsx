@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 import { useMotionGSAP } from "../ds/use-motion";
-import { drawCrow, loadCrowAtlas, type Crow } from "./crow-engine";
+import { drawCrow, wingStroke, loadCrowAtlas, type Crow } from "./crow-engine";
 import { storyEnd } from "./seams";
 
 type HeatDay = { date: string; count: number; level: number };
@@ -54,7 +54,12 @@ function loadMoon(done: () => void) {
  * light, the busiest days burn at the top, and crows lift off the tallest
  * towers and fly into the moon. Ends on the best day, labelled.
  */
-function draw(cv: HTMLCanvasElement, scene: Scene, p: number, r: {width: number; height: number}) {
+function draw(
+  cv: HTMLCanvasElement,
+  scene: Scene,
+  p: number,
+  r: { width: number; height: number }
+) {
   if (!r.width || !r.height) return;
   const dpr = Math.min(1.6, window.devicePixelRatio || 1);
   const w = Math.round(r.width * dpr);
@@ -128,7 +133,14 @@ function draw(cv: HTMLCanvasElement, scene: Scene, p: number, r: {width: number;
       const gy = (di - 3) * 1.6;
       const s = (wi / nc) * 0.6;
       const grow = ss(s, s + 0.32, p);
-      bars.push({ gx, gy, v: day.count, h: 0.12 + Math.sqrt(day.count) * grow, dep: P(gx, gy, 0)[2], day });
+      bars.push({
+        gx,
+        gy,
+        v: day.count,
+        h: 0.12 + Math.sqrt(day.count) * grow,
+        dep: P(gx, gy, 0)[2],
+        day,
+      });
     });
   });
   bars.sort((a, b) => a.dep - b.dep);
@@ -217,15 +229,14 @@ function draw(cv: HTMLCanvasElement, scene: Scene, p: number, r: {width: number;
     const oy = my + (hash(i + 3) - 0.5) * R * 1.4;
     const crow: Crow = {
       x: lerp(t[0], ox, f),
-      y: lerp(t[1], oy, f) - Math.sin(f * Math.PI) * 60,
+      y: lerp(t[1], oy, f) - Math.sin(f * Math.PI) * R * (0.24 + hash(i) * 0.4),
       vx: ox - t[0],
-      vy: (oy - t[1]) * 0.3,
+      vy: (oy - t[1]) * 0.3 - Math.cos(f * Math.PI) * R * 0.5,
       size: (phone ? 22 : 30) * (1 - f * 0.55) * (0.85 + hash(i + 5) * 0.3),
       depth: 1,
       alpha: Math.min(1, f * 4),
-      phase: p * 90 + i * 2.1,
+      ...wingStroke(f * 5, i),
       hz: 0,
-      glide: 0,
       gliding: false,
       modeLeft: 0,
       seed: i,
@@ -274,7 +285,7 @@ export function CommitSkyline() {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const prog = useRef(1);
-  const size = useRef({width:0,height:0});
+  const size = useRef({ width: 0, height: 0 });
 
   useEffect(() => {
     let alive = true;
@@ -319,7 +330,10 @@ export function CommitSkyline() {
     loadCrowAtlas();
     loadMoon(paint);
     paint();
-    const ro = new ResizeObserver(([entry]) => {size.current = entry.contentRect; paint();});
+    const ro = new ResizeObserver(([entry]) => {
+      size.current = entry.contentRect;
+      paint();
+    });
     if (canvas.current) ro.observe(canvas.current);
     return () => ro.disconnect();
   }, [paint]);
@@ -372,76 +386,77 @@ export function CommitSkyline() {
       className="group/sky relative data-[pin=on]:h-[205svh]"
     >
       <div className="ap-track">
-      <div
-        data-dive-in
-        data-dive-out
-        className="relative h-[78svh] min-h-[460px] group-data-[pin=on]/sky:sticky group-data-[pin=on]/sky:top-0 group-data-[pin=on]/sky:h-svh"
-      >
-        {/* where the moon settles on the canvas: the way on, into References */}
-        <i data-portal aria-hidden className="ap-sky-portal" />
-        <canvas data-free
-          ref={canvas}
-          aria-hidden
-          className="absolute inset-y-0 left-1/2 block h-full w-screen -translate-x-1/2"
-        />
-        <p className="absolute top-[92px] left-0 font-mono text-[11.5px] text-ink-faint lg:top-[120px] lg:text-[12.5px]">
-          <a
-            href={`https://github.com/${data?.user.login ?? LOGIN}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline decoration-hairline-strong underline-offset-4 hover:text-ember-text hover:decoration-ember"
-          >
-            github.com/{data?.user.login ?? LOGIN}
-          </a>{" "}
-          ·{" "}
-          <span className={cn(live ? "text-ember-text" : "")}>
-            {live
-              ? "last 12 months, one tower a day"
-              : state === "loading"
-                ? "acquiring…"
-                : "no signal"}
-          </span>
-        </p>
-
-        {state === "error" ? (
-          <div className="absolute bottom-10 left-0 flex flex-wrap items-center gap-3 font-mono text-[12px]">
-            <p className="text-ink-faint">GitHub is offline.</p>
-            <button
-              type="button"
-              onClick={() => {
-                setState("loading");
-                setAttempt((a) => a + 1);
-              }}
-              className="min-h-11 rounded-pill border border-hairline-strong px-4 text-ink transition-colors hover:border-ember hover:text-ember-text"
+        <div
+          data-dive-in
+          data-dive-out
+          className="relative h-[78svh] min-h-[460px] group-data-[pin=on]/sky:sticky group-data-[pin=on]/sky:top-0 group-data-[pin=on]/sky:h-svh"
+        >
+          {/* where the moon settles on the canvas: the way on, into References */}
+          <i data-portal aria-hidden className="ap-sky-portal" />
+          <canvas
+            data-free
+            ref={canvas}
+            aria-hidden
+            className="absolute inset-y-0 left-1/2 block h-full w-screen -translate-x-1/2"
+          />
+          <p className="absolute top-[92px] left-0 font-mono text-[11.5px] text-ink-faint lg:top-[120px] lg:text-[12.5px]">
+            <a
+              href={`https://github.com/${data?.user.login ?? LOGIN}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline decoration-hairline-strong underline-offset-4 hover:text-ember-text hover:decoration-ember"
             >
-              Retry
-            </button>
-          </div>
-        ) : null}
+              github.com/{data?.user.login ?? LOGIN}
+            </a>{" "}
+            ·{" "}
+            <span className={cn(live ? "text-ember-text" : "")}>
+              {live
+                ? "last 12 months, one tower a day"
+                : state === "loading"
+                  ? "acquiring…"
+                  : "no signal"}
+            </span>
+          </p>
 
-        {live ? (
-          <>
-            <p className="sr-only">
-              {data.stats.totalCommits.toLocaleString("en-US")} contributions on {active} active
-              days over the last six months
-              {scene.best
-                ? `, with the busiest day at ${scene.best.count} on ${scene.best.date}`
-                : ""}
-              .
-            </p>
-            <dl className="ap-sky-read absolute bottom-10 left-0 flex flex-wrap gap-x-8 gap-y-3">
-              {readouts.map((r) => (
-                <div key={r.l} className="flex flex-col-reverse">
-                  <dt className="mt-1.5 font-mono text-[11px] text-ink-faint uppercase">{r.l}</dt>
-                  <dd className="font-headline text-[clamp(1.6rem,3.4vw,2.75rem)] leading-none font-extrabold tracking-[-0.02em] text-ember-text tabular-nums">
-                    {r.v.toLocaleString("en-US")}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </>
-        ) : null}
-      </div>
+          {state === "error" ? (
+            <div className="absolute bottom-10 left-0 flex flex-wrap items-center gap-3 font-mono text-[12px]">
+              <p className="text-ink-faint">GitHub is offline.</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setState("loading");
+                  setAttempt((a) => a + 1);
+                }}
+                className="min-h-11 rounded-pill border border-hairline-strong px-4 text-ink transition-colors hover:border-ember hover:text-ember-text"
+              >
+                Retry
+              </button>
+            </div>
+          ) : null}
+
+          {live ? (
+            <>
+              <p className="sr-only">
+                {data.stats.totalCommits.toLocaleString("en-US")} contributions on {active} active
+                days over the last six months
+                {scene.best
+                  ? `, with the busiest day at ${scene.best.count} on ${scene.best.date}`
+                  : ""}
+                .
+              </p>
+              <dl className="ap-sky-read absolute bottom-10 left-0 flex flex-wrap gap-x-8 gap-y-3">
+                {readouts.map((r) => (
+                  <div key={r.l} className="flex flex-col-reverse">
+                    <dt className="mt-1.5 font-mono text-[11px] text-ink-faint uppercase">{r.l}</dt>
+                    <dd className="font-headline text-[clamp(1.6rem,3.4vw,2.75rem)] leading-none font-extrabold tracking-[-0.02em] text-ember-text tabular-nums">
+                      {r.v.toLocaleString("en-US")}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          ) : null}
+        </div>
       </div>
     </div>
   );

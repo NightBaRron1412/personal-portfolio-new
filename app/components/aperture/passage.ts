@@ -1,4 +1,4 @@
-import { drawCrow, loadCrowAtlas } from "./crow-engine";
+import { drawCrow, wingStroke, loadCrowAtlas } from "./crow-engine";
 
 type Point = { x: number; y: number };
 const tau = Math.PI * 2;
@@ -50,8 +50,8 @@ export function passage(canvas: HTMLCanvasElement) {
     bloom.addColorStop(1, "#20000000");
     ctx.fillStyle = bloom;
     ctx.fillRect(-w, -h, 2 * w, 2 * h);
-    if (sky && scene !== "testimonials" && moon.naturalWidth) {
-      const r = m * (scene === "games" ? 0.07 + p * 0.43 : 0.17 + p * p * 0.95);
+    if (scene === "signals" && moon.naturalWidth) {
+      const r = m * (0.17 + p * p * 0.95);
       ctx.save();
       ctx.beginPath();
       ctx.arc(0, 0, r, 0, tau);
@@ -90,16 +90,15 @@ export function passage(canvas: HTMLCanvasElement) {
         if (i % 10 === 0 && i < 140) {
           const flight = scene === "testimonials" ? 1 : -1;
           drawCrow(ctx, {
-            x: x + flight * w * (p - 0.5) * 0.75,
-            y: y - m * p * 0.24,
+            x: x + flight * w * (p - 0.5) * (0.55 + d * 0.55),
+            y: y - m * p * (0.12 + b * 0.28),
             vx: flight,
             vy: -0.23,
             size: m * (0.014 + d * 0.048) * Math.min(4, depth),
             depth: 1,
             alpha: 0.96,
-            phase: p * 17 + i * 3.1,
+            ...wingStroke(p * 5, i / 10),
             hz: 0,
-            glide: 0,
             gliding: false,
             modeLeft: 0,
             seed: i,
