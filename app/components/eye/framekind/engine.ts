@@ -561,6 +561,7 @@ export class FramekindEyeEngine {
       stencil: false,
       preserveDrawingBuffer: false,
       powerPreference: "high-performance",
+      failIfMajorPerformanceCaveat: true,
     });
     if (!gl) throw new Error("WebGL2 unavailable");
     this.gl = gl;
@@ -782,14 +783,12 @@ export class FramekindEyeEngine {
   /** Magnify the eye around its center (1 = normal). Glyphs keep their size. */
   setZoom(z: number) {
     this.zoom = Math.max(1, z);
-    if (!this.running) this.renderStill();
   }
 
   /** Fade an image into the dark of the eye (the pupil once zoomed in). size is its radius in eye units. */
   setMoon(mix: number, size = this.moonSize) {
     this.moonMix = Math.min(1, Math.max(0, mix));
     this.moonSize = size;
-    if (!this.running) this.renderStill();
   }
 
   /** Load the image that setMoon fades in. */
@@ -859,9 +858,8 @@ export class FramekindEyeEngine {
   }
 
   resize() {
-    const rect = this.canvas.getBoundingClientRect();
-    const vw = Math.max(240, Math.round(rect.width) || 240);
-    const vh = Math.max(240, Math.round(rect.height) || 240);
+    const vw = Math.max(240, this.canvas.clientWidth);
+    const vh = Math.max(240, this.canvas.clientHeight);
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5) * this.renderScale;
     let rw = Math.round(vw * dpr);
     let rh = Math.round(vh * dpr);
