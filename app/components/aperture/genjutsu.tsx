@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
-import { setNavigator } from "@/lib/navigate";
+import { anchorFor, setNavigator } from "@/lib/navigate";
 import { useLenis } from "../ds/smooth-scroll";
 import { useReducedMotion } from "../ds/use-motion";
 import { TomoeMark } from "./tomoe";
@@ -17,7 +17,13 @@ export function GenjutsuTransition() {
   const red = useRef<HTMLDivElement>(null);
   const dark = useRef<HTMLDivElement>(null);
   const mark = useRef<HTMLDivElement>(null);
-  const lenis = useLenis();
+  const instance = useLenis();
+  // Lenis arrives after hydration. Re-registering at that moment used to
+  // cancel a visitor's first click before the iris covered the screen.
+  const scroll = useRef(instance);
+  useEffect(() => {
+    scroll.current = instance;
+  }, [instance]);
   const reduced = useReducedMotion();
   const busy = useRef(false);
 
@@ -27,27 +33,28 @@ export function GenjutsuTransition() {
       return;
     }
     const jump = (el: HTMLElement) => {
+      const lenis = scroll.current;
       // The hero is pinned, so its element position includes the pin offset: go to the very top instead.
       if (el.id === "home") {
         if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
         else window.scrollTo({ top: 0, behavior: "instant" });
         return;
       }
-      const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
-      if (lenis) lenis.scrollTo(el, { immediate: true, force: true, offset: -margin });
-      else el.scrollIntoView({ behavior: "instant", block: "start" });
+      // Lenis already subtracts the target's scroll-margin and the root's
+      // scroll-padding; adding them again here landed jumps ~200px low.
+      const target = anchorFor(el);
+      if (lenis) lenis.scrollTo(target, { immediate: true, force: true });
+      else target.scrollIntoView({ behavior: "instant", block: "start" });
     };
+    let transition: gsap.core.Timeline | undefined;
     setNavigator((id) => {
       const el = document.getElementById(id);
       if (!el || !root.current) return false;
       if (busy.current) return true;
       busy.current = true;
-      // Jump on a wall-clock timer, not inside the timeline: GSAP slows its clock on
-      // janky frames (lag smoothing), and the page must land even if the ripple lags.
-      window.setTimeout(() => jump(el), 520);
       const open = "circle(0% at 50% 50%)";
       const full = "circle(150% at 50% 50%)";
-      gsap
+      transition = gsap
         .timeline({
           onComplete: () => {
             busy.current = false;
@@ -55,6 +62,7 @@ export function GenjutsuTransition() {
           },
         })
         .set(root.current, { autoAlpha: 1 })
+        .call(() => jump(el), [], 0.5)
         .fromTo(
           red.current,
           { clipPath: open },
@@ -82,8 +90,14 @@ export function GenjutsuTransition() {
         .to(red.current, { clipPath: open, duration: 0.42, ease: "power3.inOut" }, 0.86);
       return true;
     });
-    return () => setNavigator(null);
-  }, [lenis, reduced]);
+    const overlay = root.current;
+    return () => {
+      transition?.kill();
+      if (overlay) gsap.set(overlay, { autoAlpha: 0 });
+      busy.current = false;
+      setNavigator(null);
+    };
+  }, [reduced]);
 
   return (
     <div

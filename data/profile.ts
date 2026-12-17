@@ -483,6 +483,8 @@ export const profile = {
       quote:
         "During our volunteering activities at the Faculty of Engineering, I witnessed Amir's unwavering work ethic and dedication to excellence. He's an exceptional team player and proficient communicator who readily shares expertise and collaborates toward team objectives. A true tech enthusiast with contagious enthusiasm, and I wholeheartedly recommend him for any role.",
       name: "Hoda Saleh",
+      trailer: "Acked-by",
+      pull: "A true tech enthusiast with contagious enthusiasm.",
       title: "Volunteer Colleague, Faculty of Engineering MU",
       avatar: "/images/avatars/Huda Saleh.png"
     },
@@ -490,6 +492,8 @@ export const profile = {
       quote:
         "It's difficult to recommend Amir because he has so many outstanding aspects. To sum it up: he's one of the top engineers I've met. Excellent leader, technical skills continuously exceed expectations, eager to learn, and delivers tasks on time without effort. Each point deserves its own recommendation.",
       name: "Khaled Zoheir",
+      trailer: "Reviewed-by",
+      pull: "To sum it up: he's one of the top engineers I've met.",
       title: "Former Manager",
       avatar: "/images/avatars/Khaled Zohier.jpg"
     },
@@ -497,6 +501,8 @@ export const profile = {
       quote:
         "Amir is a highly motivated and hardworking individual, one of the brightest students I've worked with. He consistently delivered tasks on time, solved problems smartly, and performed exceptionally well in technical internships.",
       name: "Abdelrhman Mosad",
+      trailer: "Reviewed-by",
+      pull: "One of the brightest students I've worked with.",
       title: "Instructor & Embedded Software Engineer II",
       avatar: "/images/avatars/Abdulrahman Mosad.jpg"
     },
@@ -504,6 +510,8 @@ export const profile = {
       quote:
         "Amir is the perfect person for the perfect job. As a leader, his priority is always the team. As an instructor, he brings people from nothing to deep knowledge, laying solid foundations and creating well-educated individuals who can solve real-world problems.",
       name: "Mohamed Khalil",
+      trailer: "Acked-by",
+      pull: "He brings people from nothing to deep knowledge.",
       title: "M.Sc. Mechatronics, Team Colleague",
       avatar: "/images/avatars/Mohamed Khalil.jpg"
     },
@@ -511,6 +519,8 @@ export const profile = {
       quote:
         "Amir is an excellent team leader with outstanding knowledge. He genuinely supports his team and provides every possible way for them to succeed. A natural mentor and leader who elevates those around him.",
       name: "Mahmoud Ebrahim",
+      trailer: "Tested-by",
+      pull: "A natural mentor and leader who elevates those around him.",
       title: "Former Direct Report, Robotics & Embedded Systems Engineer",
       avatar: "/images/avatars/Mahmoud Ibrahim.jpg"
     },
@@ -518,6 +528,8 @@ export const profile = {
       quote:
         "Amir is a hardworking team leader with exceptional leadership skills and deep knowledge of embedded systems. He actively shares his expertise with others and creates an environment where team members grow and succeed.",
       name: "Mahmoud Labib",
+      trailer: "Acked-by",
+      pull: "Creates an environment where team members grow and succeed.",
       title: "Team Colleague, Process Development Engineer",
       avatar: "/images/avatars/Mahmoud Labib.jpg"
     }

@@ -68,3 +68,13 @@ converted to vector outlines. Licensed under the SIL Open Font License 1.1.
 [Depth Anything V2 Small](https://github.com/DepthAnything/Depth-Anything-V2) (Apache-2.0),
 run through the [Depth-Anything-ONNX](https://github.com/fabio-sim/Depth-Anything-ONNX) export.
 Only the generated map ships with the site; the model does not.
+
+## Spotify
+
+Spotify mark from [Simple Icons 13.21.0](https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/spotify.svg), CC0. Spotify retains its trademark rights.
+
+## ApertureName
+
+The hero name uses a static subset of [Hubot Sans](https://github.com/github/hubot-sans) at weight 800 and width 112, renamed ApertureName. [Copyright and SIL Open Font License 1.1](public/licenses/hero-name.txt).
+
+The phone display faces ApertureText (width 100, weights 400 through 900) and ApertureWide (width 112, weight 800) are renamed subsets of the same font under the [SIL Open Font License 1.1](public/licenses/hero-name.txt).

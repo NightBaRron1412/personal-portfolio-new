@@ -221,7 +221,7 @@
   }
 
   html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
   }
 
   html {
@@ -1111,11 +1111,9 @@ button:focus-visible {
 @keyframes menu-in {
   from {
     opacity: 0;
-    transform: translateY(-6px);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 @media (max-width: 767px), (pointer: coarse) {
@@ -1271,123 +1269,10 @@ button:focus-visible {
   --ap-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
-/* Live dot: the one ambient loop allowed outside the hero. */
-@keyframes ap-live-pulse {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.55;
-    transform: scale(0.84);
-  }
-}
-.ap-live-dot {
-  animation: ap-live-pulse 2.4s ease-in-out infinite;
-  box-shadow: 0 0 10px currentColor;
-}
 /* SplitText line masks: keep descenders visible while lines slide up. */
 .ap-split-line {
   padding-bottom: 0.08em;
   margin-bottom: -0.08em;
-}
-
-/* ──────────────────────────────────────────────────────────────
-   APERTURE: boot overlay, tomoe cursor
-   ────────────────────────────────────────────────────────────── */
-@property --ap-eye-w {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 0px;
-}
-@property --ap-eye-h {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 0px;
-}
-/* The intro: an almond-shaped opening in the dark, rimmed in crimson. */
-.ap-boot {
-  position: fixed;
-  inset: 0;
-  z-index: 110;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse var(--ap-eye-w) var(--ap-eye-h) at 50% 50%,
-    transparent 0 88%,
-    rgba(255, 70, 90, 0.95) 94%,
-    rgba(120, 6, 20, 0.9) 97%,
-    #050304 100%
-  );
-  animation: ap-eye-open 1.35s cubic-bezier(0.76, 0, 0.24, 1) 0.1s both;
-}
-.ap-boot-glow {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 70vw;
-  height: 2px;
-  translate: -50% -50%;
-  background: radial-gradient(
-    closest-side,
-    rgba(255, 90, 110, 1),
-    rgba(240, 24, 46, 0.6) 60%,
-    transparent
-  );
-  filter: blur(6px);
-  animation: ap-eye-glow 1.35s ease-out 0.1s both;
-}
-@keyframes ap-eye-open {
-  0% {
-    --ap-eye-w: 0px;
-    --ap-eye-h: 1px;
-  }
-  32% {
-    --ap-eye-w: 76vw;
-    --ap-eye-h: 3px;
-  }
-  44% {
-    --ap-eye-w: 80vw;
-    --ap-eye-h: 6px;
-  }
-  99% {
-    --ap-eye-w: 220vmax;
-    --ap-eye-h: 200vmax;
-    visibility: visible;
-  }
-  100% {
-    --ap-eye-w: 220vmax;
-    --ap-eye-h: 200vmax;
-    visibility: hidden;
-  }
-}
-@keyframes ap-eye-glow {
-  0% {
-    opacity: 0;
-    scale: 0 1;
-  }
-  30% {
-    opacity: 1;
-    scale: 1 1;
-  }
-  50% {
-    opacity: 1;
-    scale: 1.05 4;
-  }
-  80%,
-  100% {
-    opacity: 0;
-    scale: 1.4 30;
-  }
-}
-.ap-skip-boot .ap-boot,
-[data-force-motion="false"] .ap-boot {
-  display: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  html:not([data-force-motion="true"]) .ap-boot {
-    display: none;
-  }
 }
 
 /* Cursor: Bibata Original (GPL-3.0, public/cursors/LICENSE) recolored to ink and crimson.
@@ -1437,26 +1322,12 @@ button:focus-visible {
   }
 }
 
-/* Hero atmosphere: blood moon, mist, crows crossing. Sits above the opaque eye canvas in screen blend. */
-.ap-atmo {
-  mix-blend-mode: screen;
-}
-.ap-moon {
-  position: absolute;
-  top: calc(1% - 12vmin);
-  right: -30vmin;
-  width: 70vmin;
-  height: 70vmin;
-  opacity: 0.55;
-  animation: ap-moon-breathe 9s ease-in-out infinite alternate;
-}
 .ap-moon-img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  /* a touch of atmosphere: soften the limb so it never reads as a cut-out disc */
-  filter: blur(0.3px) saturate(1.05);
+
   mask-image: radial-gradient(closest-side, #000 93%, transparent 100%);
 }
 .ap-moon-halo {
@@ -1469,15 +1340,29 @@ button:focus-visible {
     rgba(160, 12, 30, 0.12) 55%,
     transparent 75%
   );
-  filter: blur(8px);
+}
+/* The same cloud field continues past the opening shot. Keep the
+   center of the eye clear, including the still frame without WebGL. */
+#home .ap-atmo {
+  background: url("/images/crimson-mist.webp") center / cover no-repeat;
+  mask-image: radial-gradient(circle at 50% 29%, transparent 17vw, #000d 35vw);
+}
+@media (min-width: 640px) {
+  #home .ap-atmo {
+    mask-image: radial-gradient(circle at 50% 38%, transparent 19svh, #000d 43svh);
+  }
+}
+@media (min-width: 1024px) {
+  #home .ap-atmo {
+    mask-image: radial-gradient(circle at 50% 34%, transparent 18svh, #000e 42svh);
+  }
 }
 .ap-mist {
   position: absolute;
   width: 90vmax;
   height: 40vmax;
   border-radius: 999px;
-  filter: blur(40px);
-  opacity: 0.55;
+  opacity: 0.48;
 }
 .ap-mist-a {
   left: -30vmax;
@@ -1490,21 +1375,6 @@ button:focus-visible {
   top: 8vmax;
   background: radial-gradient(closest-side, rgba(90, 6, 18, 0.6), transparent);
   animation: ap-mist-drift 34s ease-in-out -12s infinite alternate-reverse;
-}
-@media (min-width: 640px) {
-  .ap-moon {
-    top: calc(2% - 20vmin);
-    right: -32vmin;
-    width: 90vmin;
-    height: 90vmin;
-    opacity: 0.7;
-  }
-}
-@keyframes ap-moon-breathe {
-  to {
-    opacity: 0.85;
-    transform: scale(1.02);
-  }
 }
 @keyframes ap-mist-drift {
   to {
@@ -1577,6 +1447,9 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
 
 /* Genjutsu world: the shared sky behind everything below the hero */
 .ap-world {
+  /* reach under a retracting phone toolbar so no band of page shows below */
+  bottom: auto;
+  height: 100lvh;
   opacity: 0;
   transition: opacity 0.6s ease;
 }
@@ -1587,18 +1460,33 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
 .ap-genjutsu-sky {
   position: absolute;
   inset: 0;
+}
+.ap-genjutsu-sky {
   background:
     radial-gradient(120% 70% at 78% -8%, rgba(150, 10, 30, 0.34), transparent 60%),
     radial-gradient(90% 60% at 10% 110%, rgba(90, 6, 20, 0.28), transparent 65%),
     var(--color-obsidian, #070506);
 }
-.ap-world-moon {
+.ap-world-sky {
+  background:
+    radial-gradient(110% 70% at 78% 0%, #8c081b38, transparent 65%),
+    linear-gradient(155deg, #07050696, #070506c4 54%, #07050689),
+    #070506 url("/images/crimson-mist.webp") center / cover no-repeat;
+}
+.ap-lunar-disc {
   position: absolute;
-  top: -14vmin;
-  right: -16vmin;
-  width: 46vmin;
-  height: 46vmin;
-  opacity: 0.2;
+  left: 50%;
+  top: 50%;
+  width: min(88vw, 58svh);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+html[data-seams] .ap-lunar-disc {
+  position: fixed;
+  left: var(--ap-moon-x, 50vw);
+  top: var(--ap-moon-y, 48svh);
+  width: var(--ap-moon-d, 80vw);
+  opacity: var(--ap-moon-o, 0);
 }
 .ap-world-mist {
   opacity: 0.32;
@@ -1793,7 +1681,7 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
   gap: 6px;
   padding: 0 6px;
   font: 500 10px var(--font-mono);
-  color: #6a5a5d;
+  color: #8e7f82; /* 5.3:1 on the die's #070506 (was 3.1:1) */
   transition: color 0.3s;
 }
 .ap-die-rung::after {
@@ -1826,146 +1714,21 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
   opacity: 0;
 }
 
-/* ── Archive tunnel (phones) ─────────────────────────────────── */
-.ap-tun {
-  position: absolute;
-  inset: 0;
-  perspective: 700px;
-  perspective-origin: 50% 50%;
-}
-.ap-tun-ring {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 88vw;
-  height: 58svh;
-  margin: -29svh 0 0 -44vw;
-  border: 1px solid #f0283c;
-  border-radius: 22px;
-  opacity: 0;
-}
-.ap-tun-card {
-  --w: min(84vw, 380px);
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: var(--w);
-  margin-left: calc(var(--w) / -2);
-  border-radius: 20px;
-  background: var(--ap-core);
-  border: 1px solid #3a2328;
-  padding: 20px;
-  will-change: transform, opacity;
-  transition:
-    border-color 0.3s,
-    box-shadow 0.3s;
-}
-.ap-tun-card[data-front="true"] {
-  border-color: #f0283c;
-  box-shadow: 0 0 50px rgba(240, 40, 60, 0.27);
-}
-.ap-tun-streak {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 2px;
-  height: 60px;
-  margin-left: -1px;
-  background: linear-gradient(rgba(255, 90, 106, 0), #ff5a6a, rgba(255, 90, 106, 0));
-  box-shadow: 0 0 6px #f0283c;
-  transform-origin: 50% 0;
-  opacity: 0;
-}
-.ap-tun-scan {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: #fff;
-  box-shadow:
-    0 0 14px 3px #f0283c,
-    0 0 40px 6px rgba(240, 40, 60, 0.4);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 2;
-}
-.ap-tun-card {
-  overflow: hidden;
-}
-.ap-tun-tick {
-  display: grid;
-  width: 26px;
-  height: 32px;
-  place-items: center;
-}
-.ap-tun-tick::after {
-  content: "";
-  width: 14px;
-  height: 2px;
-  background: #4a3237;
-  transition:
-    width 0.3s,
-    background-color 0.3s,
-    box-shadow 0.3s;
-}
-.ap-tun-tick[data-state="done"]::after {
-  background: #7a1624;
-}
-.ap-tun-tick[data-state="on"]::after {
-  width: 22px;
-  background: #f0283c;
-  box-shadow: 0 0 10px #f0283c;
-}
-
 @media (min-width: 1024px) {
   .ap-die-iso {
-    left: 27%;
-    top: 54%;
+    left: 25%;
+    top: 60%;
   }
   .ap-die-plate {
-    --s: min(25vw, 330px, 40vh);
-  }
-  .ap-die-lbl {
-    font-size: 12px;
-    left: 12px;
-    bottom: 9px;
+    --s: min(23vw, 300px, 30svh);
   }
   .ap-die-lead {
-    display: none;
+    left: 46%;
+    top: 50%;
+    width: 6%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, #f0283c);
   }
-  .ap-die-rung {
-    min-height: 30px;
-    font-size: 12px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .ap-tun-ring {
-    width: min(70vw, 1000px);
-    height: 66vh;
-    margin: -33vh 0 0 calc(min(70vw, 1000px) / -2);
-    border-radius: 28px;
-  }
-  .ap-tun-card {
-    --w: min(46vw, 620px);
-    padding: 36px 40px;
-    border-radius: 26px;
-  }
-}
-.ap-tun-cut {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 2px;
-  z-index: 15;
-  background: #fff;
-  box-shadow:
-    0 0 24px 6px #f0283c,
-    0 0 90px 30px rgba(240, 40, 60, 0.35);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
 }
 
 /* ── Experience: circuit run (aperture/circuit-run.tsx) ───────────────── */
@@ -2204,9 +1967,10 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
   animation-delay: 0.08s;
 }
 @keyframes ap-cr-rise {
+  /* never an empty card: a fast fling remounts it on every chip */
   from {
-    opacity: 0;
-    transform: translateY(12px);
+    opacity: 0.3;
+    transform: translateY(8px);
   }
 }
 @media (min-width: 1024px) {
@@ -2287,6 +2051,19 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
     monospace;
   letter-spacing: -0.04em;
 }
+.ap-ds-v [data-val] {
+  transition:
+    color 0.5s ease,
+    text-shadow 0.5s ease;
+}
+/* the final grade glows in neon inside the readout, never over the sheet */
+.ap-ds-v [data-val][data-lit] {
+  color: #fff;
+  text-shadow:
+    0 0 6px rgba(255, 64, 84, 0.9),
+    0 0 22px rgba(240, 40, 60, 0.65),
+    0 0 48px rgba(240, 40, 60, 0.35);
+}
 .ap-ds-v small {
   font-size: 15px;
   color: var(--color-ink-faint);
@@ -2312,21 +2089,6 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
   padding-top: 8px;
 }
 /* the GPA, huge and hollow, behind the sheet */
-.ap-ds-ghost {
-  position: absolute;
-  left: 50%;
-  top: 56%;
-  font:
-    800 clamp(140px, 42vw, 460px) / 1 var(--font-mono),
-    monospace;
-  letter-spacing: -0.06em;
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgba(240, 40, 60, 0.32);
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  user-select: none;
-}
 .ap-ds-scrim {
   position: absolute;
   inset: 0;
@@ -2419,7 +2181,7 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
     height: 300px;
   }
   .ap-ds-v {
-    font-size: 64px;
+    font-size: 76px;
   }
   .ap-ds-v small {
     font-size: 22px;
@@ -2436,38 +2198,34 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
     font-size: 12.5px;
     padding-top: 15px;
   }
+  /* the sheet is wide enough here to hide the whole number behind it, so the
+     neon GPA rides in front: a hollow outline, screen-blended so the specs read through */
   .ap-ds-seal,
   .ap-ds-splash {
     width: 300px;
     margin: -150px 0 0 -150px;
   }
   .ap-ds-cap {
-    bottom: 9svh;
+    bottom: max(48px, 7svh);
   }
   .ap-ds-cap b {
-    font-size: 64px;
+    font-size: clamp(38px, 6svh, 64px);
   }
   .ap-ds-cap span {
     font-size: 17px;
   }
 }
 
-/* phone Spotify disc: the cover turns like a record while a track plays */
-.spotify-vinyl {
-  position: relative;
+/* Keep the service mark upright and the playback position on the rim. */
+.spotify-grooves {
+  background: repeating-radial-gradient(circle, #0c090a 0 2px, #2d2024 2.5px 3px);
 }
-.spotify-vinyl.is-playing {
-  animation: spotifyVinyl 9s linear infinite;
+.ap-city {
+  margin-inline: calc(50% - 50vw);
 }
-@keyframes spotifyVinyl {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .spotify-vinyl.is-playing {
-    animation: none;
-  }
+.ap-city > :is(p,dl,div):not(.sr-only) {
+  left: max(1rem, calc((100vw - 68rem) / 2));
+  right: max(1rem, calc((100vw - 68rem) / 2));
 }
 
 /* ── Worked at · studied at: scan-beam credit rail (worked-at.tsx) ───── */
@@ -2577,4 +2335,715 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
 .ap-scan-ro [data-ro-k] {
   color: #ff6b7a;
   text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------------------------
+   Easter eggs: the GPU hang (a frozen, torn frame) and the secret toast.
+   ------------------------------------------------------------------------ */
+.ap-gpu-hang {
+  backdrop-filter: grayscale(1) contrast(1.5) brightness(0.55);
+  -webkit-backdrop-filter: grayscale(1) contrast(1.5) brightness(0.55);
+  background: repeating-linear-gradient(0deg, rgba(240, 24, 46, 0.07) 0 2px, transparent 2px 4px);
+  animation: ap-hang-tear 1.9s steps(1, end) both;
+}
+@keyframes ap-hang-tear {
+  0% {
+    clip-path: inset(0 0 0 0);
+    transform: translateX(0);
+  }
+  18% {
+    clip-path: inset(0 0 58% 0);
+    transform: translateX(-6px);
+  }
+  22% {
+    clip-path: inset(0 0 0 0);
+    transform: translateX(0);
+  }
+  61% {
+    clip-path: inset(34% 0 0 0);
+    transform: translateX(9px);
+  }
+  66% {
+    clip-path: inset(0 0 0 0);
+    transform: translateX(0);
+  }
+}
+.ap-secret-toast {
+  animation: ap-secret-in 3.4s var(--ease-spring, cubic-bezier(0.2, 0.9, 0.2, 1)) both;
+}
+@keyframes ap-secret-in {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  10%,
+  86% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-force-motion="true"]) .ap-gpu-hang {
+    animation: none;
+  }
+  html:not([data-force-motion="true"]) .ap-secret-toast {
+    animation-name: ap-secret-fade;
+  }
+}
+html[data-force-motion="false"] .ap-gpu-hang {
+  animation: none;
+}
+html[data-force-motion="false"] .ap-secret-toast {
+  animation-name: ap-secret-fade;
+}
+@keyframes ap-secret-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  88% {
+    opacity: 1;
+  }
+}
+/* the shell's prompt line shows focus with its caret; a box around it reads as a form field */
+.ap-term-input:focus-visible {
+  outline: none;
+}
+
+/* Section titles resolve letter by letter out of an ember blur (DecoderText). */
+[data-decode="armed"] .ap-decode-ch {
+  opacity: 0;
+}
+[data-decode="run"] .ap-decode-ch {
+  display: inline-block;
+  animation: ap-decode 0.62s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes ap-decode {
+  0% {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(0.22em) scaleY(1.25);
+    color: var(--ap-ember-text);
+    text-shadow: 0 0 18px var(--ap-ember);
+  }
+  55% {
+    opacity: 1;
+    filter: blur(0);
+    color: var(--ap-ember-text);
+  }
+  100% {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    text-shadow: none;
+  }
+}
+
+/* The still eye (no WebGL2) turns slowly, like the live one at rest. */
+.ap-still-eye-spin {
+  transform-origin: 0 0;
+  animation: ap-still-eye-spin 14s linear infinite;
+}
+@keyframes ap-still-eye-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-force-motion="true"]) .ap-still-eye-spin {
+    animation: none;
+  }
+}
+html[data-force-motion="false"] .ap-still-eye-spin {
+  animation: none;
+}
+
+/* route change fade (app/template.tsx) */
+.ap-route-in {
+  animation: ap-route-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes ap-route-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-force-motion="true"]) .ap-route-in {
+    animation: none;
+  }
+}
+html[data-force-motion="false"] .ap-route-in {
+  animation: none;
+}
+
+/* About backtrace (aperture/backtrace.tsx): printed whole by default; once armed,
+   frames appear as they are printed and the current one burns ember. */
+.ap-bt-proof {
+  color: var(--ap-ink-faint);
+}
+.ap-bt:not([data-armed]) .ap-bt-frame:first-child :is(.ap-bt-proof, .ap-bt-n, .ap-bt-fn),
+.ap-bt-frame[data-cur] :is(.ap-bt-proof, .ap-bt-n, .ap-bt-fn) {
+  color: var(--ap-ember-text);
+}
+.ap-bt[data-armed] .ap-bt-frame:not([data-on]) {
+  opacity: 0.68;
+}
+.ap-bt-caret {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  vertical-align: -0.2em;
+  background: var(--ap-ember);
+  animation: ap-bt-blink 1s steps(1) infinite;
+}
+@keyframes ap-bt-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-force-motion="true"]) .ap-bt-caret {
+    animation: none;
+  }
+}
+html[data-force-motion="false"] .ap-bt-caret {
+  animation: none;
+}
+
+/* ── Contact finale: the blood moon behind the last line ─────────────── */
+/* ── References: crow clone (aperture/crow-quotes.tsx) ────────────────── */
+.ap-cq-q [data-w] {
+  transition: none;
+}
+.ap-cq-q [data-w][data-on] {
+  color: var(--ap-ember-text);
+}
+
+/* ── Live Signals: commit skyline (aperture/commit-skyline.tsx) ─────── */
+.ap-sky-read {
+  opacity: var(--city, 1);
+}
+
+/* Touch devices: a section far from the viewport renders nothing but its
+   heading (anchor jumps still land), and no layer is promoted ahead of time.
+   iOS 26 keeps backing stores for will-change and animated layers off screen,
+   and together they pushed the tab past its 2 GB limit (see SmoothScroll). */
+@media (pointer: coarse) {
+  section[data-cull] > :not([data-section-head]) {
+    display: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    will-change: auto !important;
+  }
+}
+
+/* Seams (see seams.tsx): with motion on, a section's heading leaves the flow
+   (it stays for screen readers and anchor jumps), sections lose their
+   padding so pinned stages meet. */
+html[data-seams] .ap-shot-section {
+  position: relative;
+  padding-block: 0;
+}
+html[data-seams] .ap-shot-section > [data-section-rule] {
+  display: none;
+}
+html[data-seams] .ap-shot-section > [data-section-head] {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+html[data-seams] [data-dive-in] {
+  isolation: isolate;
+}
+/* stages that dive into each other sit back to back */
+html[data-seams] [data-seam-list] > * {
+  margin-block-end: 0;
+}
+/* the skyline's moon once it has risen (commit-skyline.tsx draws it on a
+   full-bleed canvas: R = 0.17 or 0.2 of the short side, at 76% or 68% across
+   and 19% down); an empty box the camera dives into */
+.ap-sky-portal {
+  position: absolute;
+  top: 19%;
+  left: calc(50% + 26vw);
+  width: calc(2 * min(17vw, 17svh));
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+@media (max-width: 639px) {
+  .ap-sky-portal {
+    left: calc(50% + 18vw);
+    width: calc(2 * min(20vw, 20svh));
+  }
+}
+
+/* Extend sticky containment equally across each cut. The parent owns the
+   story height, so neither its position nor the next anchor ever moves. */
+.ap-track {
+  display: contents;
+}
+html[data-seams] .ap-track {
+  display: block;
+  position: relative;
+  top: -100svh;
+  height: calc(100% + 200svh);
+  pointer-events: none;
+}
+html[data-seams] [data-about-runway] > .ap-track {
+  top: 0;
+  height: calc(100% + 100svh);
+}
+html[data-seams] .ap-track > * {
+  pointer-events: auto;
+}
+.ap-passage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100lvh;
+  z-index: 21;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* The photograph and its scan share one optical center. */
+html[data-seams] [data-portrait] {
+  transform-origin: 53.09% 44.68%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  mask-image: radial-gradient(ellipse 50% 46% at 50% 45%, black 69%, transparent 100%);
+}
+html[data-seams] [data-portrait] > div {
+  mask-image: var(--iris-mask, none);
+}
+html[data-seams] [data-ab-stage] :is([data-reel-window], figcaption, [data-portrait] canvas ~ *) {
+  opacity: var(--about-ink, 1);
+}
+html[data-seams] [data-ab-stage] {
+  margin-inline: calc(50% - 50vw);
+}
+html[data-seams] [data-ab-pan] {
+  max-width: 68rem;
+  margin: auto;
+  height: 100%;
+  padding-block: 72px 150px;
+}
+html[data-seams] [data-credits] {
+  position: absolute;
+  inset: auto 0 0;
+}
+html[data-seams] [data-ab-stage] .ap-bt {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+html[data-seams] [data-ab-stage] .ap-bt-frame {
+  transition: none;
+}
+@media (max-width: 1023px) {
+  html[data-seams] [data-ab-pan] {
+    display: block;
+    padding: 0;
+  }
+  html[data-seams] [data-ab-pan] > figure {
+    position: absolute;
+    width: min(82vw, 54svh);
+    left: 50%;
+    top: 30%;
+    translate: -50% -44.68%;
+  }
+  html[data-seams] [data-ab-pan] figcaption {
+    display: none;
+  }
+  html[data-seams] [data-reel-window] {
+    position: absolute;
+    inset: 54% 0 env(safe-area-inset-bottom, 0px);
+    padding-inline: max(1.25rem, (100vw - 34rem) / 2);
+    overflow: hidden;
+    background: linear-gradient(transparent, #060406ef 12%, #060406 70%);
+    mask-image: linear-gradient(transparent, black 13%, black 90%, transparent);
+  }
+  html[data-seams] [data-reel] {
+    padding-top: 4svh;
+  }
+  html[data-seams] [data-ab-stage] .ap-bt ol {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+}
+
+@media (min-width: 1024px) {
+  html[data-seams] [data-ab-stage] .ap-bt {
+    font-size: clamp(14px, 1.12vw, 16px);
+  }
+  html[data-seams] .ap-bt-frame .text-ink-faint,
+  html[data-seams] .ap-bt-frame:not([data-cur]) .ap-bt-proof {
+    color: #bdb7bf;
+  }
+  html[data-seams] .ap-bt-frame[data-cur] .ap-bt-n { color: var(--ap-ember-text); }
+  html[data-seams] [data-ab-pan] {
+    width: calc(100% - 4rem);
+  }
+  html[data-seams] [data-credits] {
+    width: min(68rem, calc(100% - 4rem));
+    margin-inline: auto;
+  }
+}
+@media (min-width: 1024px) and (max-height: 849px) {
+  html[data-seams] [data-credits] { display: none; }
+  html[data-seams] [data-ab-pan] { padding-block: 76px 32px; }
+  html[data-seams] [data-ab-stage] .ap-bt-frame {
+    padding-block: 0.2rem;
+  }
+  html[data-seams] [data-ab-stage] .ap-bt {
+    font-size: clamp(13px, 1.9svh, 15px);
+  }
+}
+@media (max-width: 1023px) {
+  html[data-seams] [data-portrait] {
+    mask-image: radial-gradient(ellipse 50% 48% at 50% 47%, black 66%, transparent 100%);
+  }
+  html[data-seams] [data-portrait] canvas ~ div {
+    visibility: hidden;
+  }
+}
+
+/* The ridge holds during the approach. Fields stay in document flow,
+   so the virtual keyboard can bring each one into view. */
+.ap-contact {
+  display: grid;
+  gap: clamp(2.5rem, 7vw, 8rem);
+  align-items: center;
+  min-height: 90svh;
+  --contact-top: clamp(8rem, 25svh, 18rem);
+  padding-block: var(--contact-top) 3rem;
+}
+.ap-ridge {
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  pointer-events: none;
+}
+html[data-seams] .ap-ridge {
+  top: -100svh;
+}
+.ap-ridge > div {
+  position: sticky;
+  top: 0;
+  height: 92svh;
+  background: linear-gradient(transparent 38%, #060406bb);
+  background-position: 28% center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  mask-image: linear-gradient(transparent, #000 13%, #000 64%, transparent);
+}
+/* The photograph loads once Contact is within a screen of the viewport, not
+   with the first screen (Ridge sets data-near). */
+.ap-ridge[data-near] > div {
+  background-image: linear-gradient(transparent 38%, #060406bb), url("/images/moon-ridge.webp");
+}
+.ap-ridge canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* The eye opens as the game vortex clears. Let some glyphs remain
+     inside the disc so the moon keeps moving at rest. */
+  mask-image: radial-gradient(circle at var(--disc-x) var(--disc-y),
+    #0009, #000b var(--iris-open, 16%), #000 calc(var(--iris-open, 16%) + 8%));
+}
+.ap-ridge > div:has(canvas[data-live])::after {
+  content: none;
+}
+.ap-ridge > div::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("/images/ridge-ascii.svg");
+  background-size: cover;
+  background-position: inherit;
+  background-repeat: no-repeat;
+  opacity: 0.62;
+  mask-image: radial-gradient(ellipse at 25% 29%, transparent var(--iris-open, 12%), black calc(var(--iris-open, 12%) + 17%));
+  /* The glyphs share the photograph's coordinates. Moving this fine grid
+     across the same high-frequency features caused shimmer on Retina. */
+}
+/* The track starts one viewport early. Sticky positioning locks the
+   headline to the landscape even during asynchronous WebKit scrolling.
+   The trailing spacer cancels the margin and leaves the form in flow. */
+html[data-seams] .ap-signoff-track {
+  margin-top: -100svh;
+  align-self: start;
+}
+html[data-seams] .ap-signoff-track::after {
+  content: "";
+  display: block;
+  height: 100svh;
+  pointer-events: none;
+}
+html[data-seams] .ap-signoff {
+  position: sticky;
+  top: var(--contact-top);
+}
+.ap-signoff {
+  container-type: inline-size;
+  text-shadow: 0 2px 16px #060204;
+}
+.ap-contact :is(input,textarea) {
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid #83686d;
+  background: transparent;
+  padding-inline: 0;
+  font-size: 1rem;
+  box-shadow: none;
+}
+.ap-contact :is(input,textarea):focus-visible {
+  border-color: var(--ap-ember-text);
+  outline: 1px solid var(--ap-ember-text);
+  outline-offset: 5px;
+}
+@media (min-width: 1024px) {
+  .ap-contact {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ap-signoff {
+    padding-top: min(15svh, 10rem);
+  }
+}
+@media (max-width: 1023px) {
+  .ap-contact {
+    --contact-top: min(46svh, 26rem);
+    padding: var(--contact-top) 0.5rem 2rem;
+  }
+  /* Release the landscape with the headline, before the form crosses it. */
+  .ap-ridge {
+    bottom: auto;
+    height: min(82svh, 46rem);
+  }
+  html[data-seams] .ap-ridge {
+    height: calc(100svh + min(82svh, 46rem));
+  }
+  .ap-ridge > div {
+    height: min(82svh, 46rem);
+    background-position: 12% top;
+    mask-image: linear-gradient(transparent, #000 17%, #000 49%, transparent 86%);
+  }
+  .ap-ridge > div::after {
+    mask-image: radial-gradient(ellipse at 50% 28%, transparent var(--iris-open, 15%), black calc(var(--iris-open, 15%) + 18%));
+  }
+}
+
+.ap-index-entry {
+  height: clamp(44px, 8svh, 72px);
+}
+@media (min-width: 1024px) {
+  .ap-index-entry { height: clamp(72px, 12svh, 115px); }
+}
+.ap-index { grid-template-rows: repeat(8, clamp(44px, 8svh, 72px)); }
+@media (min-width: 1024px) {
+  .ap-index { grid-template-rows: repeat(4, clamp(72px, 12svh, 115px)); }
+}
+
+/* One full-width falloff behind the controls, including the safe top edge. */
+.ap-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 96px;
+  background: linear-gradient(to bottom, #060406ed, #06040699 41%, transparent);
+  pointer-events: none;
+  z-index: -1;
+}
+@media (max-width: 639px) {
+  .ap-nav-actions > button {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  html[data-seams] .ap-bt-frame {
+    padding-block: 0.69rem;
+    column-gap: 0.45rem;
+  }
+  html[data-seams] .ap-bt-frame[data-cur] {
+    border-color: #dc233d77;
+  }
+  html[data-seams] .ap-bt-proof {
+    font-size: 1rem;
+  }
+}
+
+/* Preserve the landscape projection of the eye shader. Its center
+   stays above the headline even on a shallow laptop display. */
+.ap-hero-crows {
+  mask-image: radial-gradient(ellipse 25% 12% at 50% 29%, #0002 12%, #000);
+}
+@media (min-width: 1024px) {
+  .ap-hero-eye {
+    --eye-height: min(138%, 93vw);
+    inset-inline: 0;
+    height: var(--eye-height);
+    top: calc(34% - var(--eye-height) / 2);
+  }
+  .ap-hero-crows {
+    mask-image: radial-gradient(ellipse 19% 24% at 50% 34%, #0002 15%, #000);
+  }
+}
+@media (min-width: 1024px) and (max-height: 780px) {
+  .ap-hero-eye { --eye-height: min(119%, 93vw); }
+}
+
+/* The label is part of the speaker's hit area, including on iOS.
+   Keep it clear of the iris and reserve no space in the nav. */
+.ap-sound-reminder {
+  position: absolute;
+  top: calc(100% - 2px);
+  right: -3.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  min-height: 46px;
+  padding-inline: 0.55rem;
+  font: 600 0.75rem/1 var(--font-jetbrains), monospace;
+  letter-spacing: 0.035em;
+  color: #fff2f3;
+  text-shadow: 0 1px 5px #000, 0 0 12px #000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms ease, visibility 0s 200ms;
+}
+.ap-sound-reminder svg { color: #ff4b62; }
+.ap-sound-reminder::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 4px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #f82846 40%, #f82846 65%, transparent);
+}
+.ap-sound-mouse { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .ap-sound-touch { display: none; }
+  .ap-sound-mouse { display: inline; }
+  [data-music]:hover .ap-sound-reminder { color: #ff8492; }
+}
+html[data-sound-invite]:not([data-past-eye]) .ap-nav:not(:has(#mobile-navigation)) .ap-sound-reminder {
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0s;
+}
+html[data-sound-invite] [data-music] { color: #ff7281; }
+@media (prefers-reduced-motion: reduce) {
+  .ap-sound-reminder { transition: none; }
+}
+html[data-force-motion="false"] .ap-sound-reminder { transition: none; }
+
+/* Seams: copy inside a scene that is arriving or leaving fades on its own
+   curve (--seam-copy, set by Seams), so two scenes' words never overlap. */
+html[data-seams] [data-dive-in] :is(h2, h3, h4, p, blockquote, figcaption, dl, a, button, [data-seam-copy]) {
+  opacity: var(--seam-copy, 1);
+}
+
+/* The chip arrives at full contrast. Its labels unroll after the
+   fibers have cleared, independent of the outgoing copy fade. */
+html[data-seams] #skills [data-dive-in] > :is(ol, [data-die-copy]) {
+  opacity: var(--seam-copy, 1);
+  clip-path: var(--die-read, none);
+}
+html[data-seams] #skills [data-die-copy] :is(h3, p) {
+  opacity: 1;
+}
+
+/* Three experiments, with the same optical center across each cut. */
+.ap-instrument {
+  background: radial-gradient(ellipse at 50% 46%, #a20e231c, transparent 68%);
+}
+.ap-case-track {
+  width: 3.5rem;
+  height: 1px;
+  background: #ffffff36;
+}
+.ap-case-track::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--ap-ember-text);
+  transform-origin: left;
+  transform: scaleX(var(--case-progress, 1));
+}
+.ap-case-line { color: var(--ap-ink); }
+@supports (background-clip: text) {
+  @media (forced-colors: none) {
+    [data-pin="on"] [data-phrase] {
+      background: linear-gradient(96deg, #fff8f8 calc(var(--read, 120%) - 14%), #ff909c var(--read, 120%), #aaa3ab calc(var(--read, 120%) + 14%));
+      background-clip: text;
+      color: transparent;
+    }
+  }
+}
+@media (max-width: 1023px) {
+  [data-case] {
+    width: min(100%, 32rem);
+    margin-inline: auto;
+  }
+  [data-pin="on"] [data-case] {
+    gap: clamp(1rem, 3svh, 2rem);
+    padding-top: 3rem;
+  }
+  [data-pin="on"] .ap-instrument svg {
+    height: min(64vw, 36svh);
+  }
+}
+@media (max-height: 740px) and (max-width: 1023px) {
+  [data-pin="on"] .ap-instrument svg { height: 30svh; }
+  [data-pin="on"] .ap-case-copy :is(dl,div.mt-5) { margin-top: 0.8rem; }
+  [data-pin="on"] .ap-case-line { font-size: 1rem; }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  [data-pin="on"] [data-case] { width: 100%; grid-template-columns: 1fr 1fr; }
+  [data-pin="on"] .ap-instrument svg { height: 54svh; }
+  [data-pin="on"] .ap-case-copy h3 { font-size: 2rem; }
+}
+
+/* The shelf releases the iris for the final match cut. A feathered edge
+   keeps the outside rings from exposing the moving canvas bounds. */
+html[data-seams] #games [data-dive-out] > :not(canvas) {
+  opacity: var(--shelf-ink, 1);
+}
+html[data-seams] #games [data-dive-out] > canvas {
+  --moon-dx: 0vw;
+  transform: translate(calc(var(--moon-dx) * var(--vortex-lift, 0)), calc(-25svh * var(--vortex-lift, 0)))
+    scale(calc(1 - 0.31 * var(--vortex-lift, 0)));
+  mask-image: radial-gradient(ellipse closest-side, black 57%, transparent 100%);
+}
+@media (min-width: 1024px) {
+  html[data-seams] #games [data-dive-out] > canvas { --moon-dx: -24vw; }
+}
+
+/* Keep the display face and the custom name on small screens. Native UI
+   fonts handle body copy and labels without downloading four more families. */
+@media (max-width: 767px) {
+  html:root {
+    --font-inter: system-ui;
+    --font-mona: system-ui;
+    --font-space-grotesk: var(--font-hubot);
+    --font-jetbrains: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
 }

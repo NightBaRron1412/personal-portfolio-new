@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 import { useMotionGSAP } from "../ds/use-motion";
+import { storyEnd } from "./seams";
 
 export type DieLayer = {
   group: string;
@@ -147,6 +148,7 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
       const lead = q("[data-lead]")[0] as HTMLElement;
       const finale = q("[data-final]")[0] as HTMLElement;
       let last = -2;
+      let px = plates[0]?.offsetWidth || 180;
 
       // the stack assembles while the section scrolls into view, so the stage
       // is never an empty frame when it pins
@@ -159,14 +161,13 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
         const seg = cl(p / 0.93, 0, 0.9999) * n;
         const k = Math.floor(seg);
         const t = seg - k;
-        const px = plates[0]?.offsetWidth || 180;
         const gap = px * (0.05 + 0.1 * ss(0.6, 1, intro) - 0.08 * outro);
         stack.style.transform = `rotateX(${57 - 6 * outro}deg) rotateZ(${-40 + p * 22}deg)`;
         let activeZ = 0;
         plates.forEach((pl, i) => {
           // assembly: each die drops into place in turn
           const drop = 1 - ss(i * 0.08, i * 0.08 + 0.4, intro);
-          let z = i * gap + drop * (260 + i * 40);
+          let z = i * gap + drop * (150 + i * 18);
           let op = 1 - drop;
           const lift = i === k ? ss(0, 0.2, t) * (1 - ss(0.86, 1, t)) * (1 - outro) : 0;
           z += lift * px * (0.3 - k * 0.03);
@@ -195,37 +196,26 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
         tsvs.forEach((v, j) => {
           const x = (j % 2 ? 0.32 : -0.32) * px;
           const y = (j < 2 ? -0.32 : 0.32) * px;
-          v.style.height = `${Math.max(0, activeZ)}px`;
-          v.style.transform = `translate3d(${x}px,${y}px,0) rotateX(90deg)`;
+          v.style.height = "120px";
+          v.style.transform = `translate3d(${x}px,${y}px,0) rotateX(90deg) scaleY(${Math.max(0, activeZ) / 120})`;
           v.style.opacity = intro >= 1 && outro < 0.5 && k > 0 ? "0.85" : "0";
         });
         rungs.forEach((r, j) => {
           const i = n - 1 - j;
           r.dataset.state = i === k && outro < 0.6 ? "on" : i < k || outro >= 0.6 ? "done" : "";
         });
-        // the panel for the lifted die develops with the same scroll
+        // The copy hands over with the die: the outgoing layer lifts away at the
+        // end of its stretch and the next one rises in, both scrubbed by scroll,
+        // so the text never swaps in a single frame.
         panels.forEach((panel, i) => {
-          const live = i === k;
-          panel.style.visibility = live ? "visible" : "hidden";
-          panel.setAttribute("aria-hidden", live ? "false" : "true");
-          if (!live) return;
-          // L1 is already developed when the pin starts, so the stage opens full
-          const local = Math.max(intro >= 1 ? t : 0, k === 0 ? 0.62 * ss(0.4, 1, pre) : 0);
-          panel.style.opacity = (1 - ss(0.9, 0.94, p)).toFixed(3);
-          gsap.set(panel.querySelector("[data-head]"), {
-            yPercent: 110 * (1 - ss(0.02, 0.16, local)),
-          });
-          gsap.set(panel.querySelector("[data-kicker]"), { autoAlpha: ss(0, 0.1, local) });
-          panel.querySelectorAll<HTMLElement>("[data-chip]").forEach((c, j) => {
-            const a = ss(0.14 + j * 0.03, 0.24 + j * 0.03, local);
-            c.style.opacity = a.toFixed(3);
-            c.style.transform = `translateY(${(1 - a) * 10}px) scale(${0.9 + 0.1 * a})`;
-          });
-          panel.querySelectorAll<HTMLElement>("[data-proof]").forEach((c, j) => {
-            const a = ss(0.4 + j * 0.08, 0.52 + j * 0.08, local);
-            c.style.opacity = a.toFixed(3);
-            c.style.transform = `translateX(${(1 - a) * -14}px)`;
-          });
+          if (i !== k) {
+            panel.style.opacity = "0";
+            return;
+          }
+          const enter = k === 0 ? 1 : ss(0, 0.12, t);
+          const leave = k === n - 1 ? 0 : ss(0.88, 1, t);
+          panel.style.opacity = String(enter * (1 - leave) * (1 - ss(0.9, 0.94, p)));
+          panel.style.translate = `0 ${(10 * (1 - enter) - 10 * leave).toFixed(1)}px`;
         });
         lead.style.opacity = intro >= 1 ? String(1 - outro) : "0";
         finale.style.opacity = outro.toFixed(3);
@@ -239,13 +229,15 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
       run(0);
       const enter = ScrollTrigger.create({
         trigger: el,
-        start: "top 85%",
-        end: "top top",
+        // Settle the first live layer behind the fibers before they open.
+        start: "top 100%",
+        end: "top 44%",
         onUpdate: (self) => {
           pre = self.progress;
           run(lastP);
         },
         onRefresh: (self) => {
+          px = plates[0]?.offsetWidth || px;
           pre = self.progress;
           run(lastP);
         },
@@ -253,7 +245,7 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
       const st = ScrollTrigger.create({
         trigger: el,
         start: "top top",
-        end: "bottom bottom",
+        end: storyEnd(el),
         onUpdate: (self) => run(self.progress),
         onRefresh: (self) => run(self.progress),
       });
@@ -279,11 +271,17 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
     <div
       ref={root}
       className="relative -mx-4 sm:-mx-6 lg:mx-0"
-      style={{ height: `${n * 85 + 70}svh` }}
+      style={{ height: `${n * 68 + 80}svh` }}
     >
-      <div className="sticky top-0 h-svh overflow-hidden ap-stage-fade">
+      <div className="ap-track">
+      <div
+        data-dive-in
+        data-dive-out
+        data-portal-sel="[data-plate] .ap-die-face" data-portal-pick="last"
+        className="sticky top-0 h-svh overflow-hidden ap-stage-fade"
+      >
         <div aria-hidden className="ap-die-sky" />
-        <div className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6 lg:inset-x-0 lg:top-[120px] lg:text-[12.5px]">
+        <div data-die-copy className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6 lg:inset-x-0 lg:top-[120px] lg:text-[12.5px]">
           <span data-hud className="text-ember-text">
             L1 / {pad(n)} · {layers[0].short.toUpperCase()}
           </span>
@@ -344,14 +342,13 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
         </div>
         <span aria-hidden data-lead className="ap-die-lead" />
 
-        <div className="absolute inset-x-4 top-[60%] z-10 grid sm:inset-x-6 lg:top-1/2 lg:right-[120px] lg:left-[54%] lg:-translate-y-1/2">
+        <div data-die-copy className="absolute inset-x-4 top-[60%] z-10 grid sm:inset-x-6 lg:top-1/2 lg:right-[120px] lg:left-[54%] lg:-translate-y-1/2">
           {layers.map((l, i) => (
             <div
               key={l.group}
               data-panel
-              aria-hidden={i === 0 ? "false" : "true"}
               className="[grid-area:1/1]"
-              style={{ visibility: i === 0 ? "visible" : "hidden" }}
+              style={{ opacity: i === 0 ? 1 : 0 }}
             >
               <p data-kicker className="flex justify-between font-mono text-[12px] text-ink-faint">
                 <span>
@@ -396,15 +393,18 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
           ))}
         </div>
 
-        <div
-          data-final
-          className="pointer-events-none absolute inset-x-4 top-[62%] z-10 text-center opacity-0 lg:top-1/2 lg:right-[120px] lg:left-[54%] lg:-translate-y-1/2 lg:text-left"
-        >
-          <p className="font-headline text-[clamp(2rem,9vw,3rem)] lg:text-[clamp(3rem,5vw,4.5rem)] leading-none font-extrabold tracking-[-0.03em] text-ink [font-stretch:112%]">
-            Silicon to model.
-          </p>
-          <p className="mt-3 font-mono text-[12px] text-ink-muted">From GPU drivers to LLMs</p>
+        <div className="pointer-events-none absolute inset-0 z-10">
+          <div
+            data-final
+            className="absolute inset-x-4 top-[62%] text-center opacity-0 lg:top-1/2 lg:right-[120px] lg:left-[54%] lg:-translate-y-1/2 lg:text-left"
+          >
+            <p className="font-headline text-[clamp(2rem,9vw,3rem)] lg:text-[clamp(3rem,5vw,4.5rem)] leading-none font-extrabold tracking-[-0.03em] text-ink [font-stretch:112%]">
+              Silicon to model.
+            </p>
+            <p className="mt-3 font-mono text-[12px] text-ink-muted">From GPU drivers to LLMs</p>
+          </div>
         </div>
+      </div>
       </div>
     </div>
   );

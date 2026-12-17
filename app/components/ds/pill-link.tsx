@@ -82,7 +82,7 @@ export function PillLink({
     className,
   );
 
-  if (external || download) {
+  if (external || download || href.endsWith(".pdf")) {
     return (
       <a
         href={href}

@@ -57,7 +57,7 @@ pnpm dev          # http://localhost:3000
 
 ```bash
 node scripts/gen-icons.mjs      # favicon.ico, icon.svg, apple-icon, PWA icons
-node scripts/gen-og.mjs         # public/og-image.png (social card)
+node scripts/gen-og.mjs         # homepage and case study artwork (requires Playwright Chromium)
 node scripts/gen-games.mjs      # game covers + metadata from data/games.json (Steam, keyless)
 node scripts/gen-worldmap.mjs   # dotted world map + pins
 ```

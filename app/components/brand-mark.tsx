@@ -5,7 +5,13 @@ import { useId } from "react";
  * and app icons. Letters are Kaushan Script (SIL OFL) converted to paths, so no
  * font loads. Inline SVG: crisp at any size, no request.
  */
-export function BrandMark({ className }: { className?: string }) {
+export function BrandMark({
+  className,
+  signature = false,
+}: {
+  className?: string;
+  signature?: boolean;
+}) {
   const moon = `brandmark-moon-${useId().replace(/:/g, "")}`;
   return (
     <svg viewBox="0 0 512 512" className={className} aria-hidden="true" focusable="false">
@@ -16,7 +22,7 @@ export function BrandMark({ className }: { className?: string }) {
           <stop offset="1" stopColor="#5a0610" />
         </radialGradient>
       </defs>
-      <rect width="512" height="512" rx="112" fill="#0b0809" />
+      {!signature && <rect width="512" height="512" rx="112" fill="#0b0809" />}
       <circle cx="318" cy="196" r="118" fill={`url(#${moon})`} />
       <path d={LETTERS} fill="#f1ece6" stroke="#0b0809" strokeWidth="10" paintOrder="stroke" />
     </svg>
