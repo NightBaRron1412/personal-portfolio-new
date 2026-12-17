@@ -3,16 +3,20 @@
 // says why in its log instead of only in the downloadable artifact.
 import { readdirSync, readFileSync } from "node:fs";
 
-const dir = "lighthouse-report";
-let files = [];
-try {
-  files = readdirSync(dir).filter((f) => f.endsWith(".json") && !f.startsWith("manifest"));
-} catch {
-  console.log("no lighthouse-report directory");
-  process.exit(0);
+const files = [];
+for (const dir of ["lighthouse-report", "lighthouse-report/mobile"]) {
+  try {
+    files.push(
+      ...readdirSync(dir)
+        .filter((f) => f.endsWith(".json") && !f.startsWith("manifest"))
+        .map((f) => `${dir}/${f}`)
+    );
+  } catch {
+    console.log(`no ${dir} directory`);
+  }
 }
 for (const f of files) {
-  const lhr = JSON.parse(readFileSync(`${dir}/${f}`, "utf8"));
+  const lhr = JSON.parse(readFileSync(f, "utf8"));
   if (!lhr.categories) continue;
   console.log(`\n${lhr.finalDisplayedUrl ?? lhr.finalUrl}`);
   for (const [key, cat] of Object.entries(lhr.categories)) {

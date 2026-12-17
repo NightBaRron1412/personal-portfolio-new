@@ -237,7 +237,13 @@ export function MusicPlayer({ className }: { className?: string }) {
         className
       )}
     >
-      <span className="ap-sound-reminder" aria-hidden>Play sound</span>
+      <span className="ap-sound-reminder" aria-hidden>
+        <svg viewBox="0 0 44 28" width="22" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+          <path d="M1 14h4m4-3v6m5-11v16m5-19v22m5-15v8m5-12v16m5-10v4m5-2h4" />
+        </svg>
+        <span className="pointer-fine:hidden">Tap for sound</span>
+        <span className="hidden pointer-fine:inline">Click for sound</span>
+      </span>
       {playing ? (
         <Volume2 className="h-[18px] w-[18px]" />
       ) : (

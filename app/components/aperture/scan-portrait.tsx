@@ -308,6 +308,20 @@ void main() {
     col = mix(col, s.rgb, s.a * uEye);
   }
 
+  // Through the pupil: past the cornea the pupil widens until it is the
+  // whole frame, a black aperture rimmed in crimson. The next scene opens
+  // inside it (Seams), the same way the hero eye opens onto the moon.
+  if (uDive > 0.5) {
+    vec2 pp = (tuv - EYE_R) * vec2(1.0, 1.3333) / IRIS;
+    float pr = length(pp);
+    float open = smoothstep(0.5, 0.86, uDive);
+    float R = mix(0.24, 2.8, open * open);
+    float hole = 1.0 - smoothstep(R * 0.96, R, pr);
+    float lip = exp(-pow((pr - R) / (0.06 * R + 0.01), 2.0)) * open;
+    col = mix(col, vec3(0.012, 0.004, 0.007), hole);
+    col += vec3(1.0, 0.09, 0.13) * lip * 0.75;
+  }
+
   float vig = smoothstep(1.1, 0.35, length((uv - vec2(0.5, 0.45)) * vec2(1.0, 0.85)));
   col *= mix(0.6, 1.0, vig);
   col += (hash(uv * uRes + fract(uTime) * 91.0) - 0.5) * 0.009;

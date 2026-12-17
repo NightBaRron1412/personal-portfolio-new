@@ -111,6 +111,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${inter.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable} ${hubotSans.variable} ${monaSans.variable}`}
     >
       <head>
+        <link rel="preload" as="font" type="font/woff2" href="/fonts/aperture-name.woff2" crossOrigin="anonymous" />
         <link rel="preload" as="font" type="font/woff2" href="/fonts/ApertureText.woff2" media="(max-width: 767px)" crossOrigin="anonymous" />
       </head>
       <body className="font-sans antialiased text-[15px] sm:text-base" suppressHydrationWarning data-darkreader-skip>

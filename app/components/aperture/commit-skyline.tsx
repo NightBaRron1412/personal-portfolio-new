@@ -35,7 +35,7 @@ function grid(days: HeatDay[]) {
   return cols;
 }
 
-type Scene = { cols: HeatDay[][]; max: number; best: HeatDay | null };
+type Scene = { cols: HeatDay[][]; max: number; best: HeatDay | null; empty?: boolean };
 
 let moonImg: HTMLImageElement | null = null;
 function loadMoon(done: () => void) {
@@ -111,15 +111,22 @@ function draw(
   const nc = Math.max(1, cols.length);
   // a year of weeks is long: on a narrow screen let the city run corner to corner
   // Fit the entire projected year at the widest point of the orbit.
-  const cell = Math.min(W * 0.96 / (Math.hypot(nc, 11) * Math.SQRT1_2 * Math.sqrt(3)), H / 30);
+  // On a laptop or desktop the city is a skyline in the frame, not a wall:
+  // about 60% of the width, its towers well under the readouts and the nav.
+  const wide = W >= 1024;
+  const span = phone ? 0.96 : wide ? 0.6 : 0.8;
+  const cell = Math.min(
+    (W * span) / (Math.hypot(nc, 11) * Math.SQRT1_2 * Math.sqrt(3)),
+    H / (wide ? 46 : 30)
+  );
   // heights follow the square root of the count: one 200-commit day must not
   // flatten every ordinary day of the year into the ground
-  const hk = Math.min(cell * 2.2, (H * 0.3) / Math.sqrt(Math.max(1, max)));
+  const hk = Math.min(cell * 2.2, (H * (wide ? 0.2 : 0.3)) / Math.sqrt(Math.max(1, max)));
   const ang = lerp(-0.55, 0.35, ss(0, 1, p));
   const ca = Math.cos(ang);
   const sa = Math.sin(ang);
   const cx = W * 0.5;
-  const cy = H * (phone ? 0.58 : 0.6);
+  const cy = H * (phone ? 0.58 : wide ? 0.56 : 0.6);
   const P = (gx: number, gy: number, z: number): [number, number, number] => {
     const rx = gx * ca - gy * sa;
     const ry = gx * sa + gy * ca;
@@ -196,6 +203,13 @@ function draw(
     x.beginPath();
     top.forEach((q, k) => (k ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])));
     x.closePath();
+    if (scene.empty) {
+      // no data yet: the bare lot reads as a faint survey grid, not a black hole
+      x.strokeStyle = "rgba(255,70,90,0.28)";
+      x.lineWidth = 0.8;
+      x.stroke();
+      continue;
+    }
     const hot = lv > 0.75;
     x.fillStyle = hot
       ? "#ff3a50"
@@ -329,7 +343,7 @@ export function CommitSkyline() {
     if (!data) {
       // no data yet: an empty lot, 52 weeks of bare foundations
       const days = Array.from({ length: 364 }, (_, i) => ({ date: String(i), count: 0, level: 0 }));
-      return { cols: grid(days), max: 1, best: null };
+      return { cols: grid(days), max: 1, best: null, empty: true };
     }
     const days = data.heatmap;
     const best = days.reduce<HeatDay | null>((a, d) => (!a || d.count > a.count ? d : a), null);

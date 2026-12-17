@@ -110,6 +110,13 @@ export function Seams() {
         }
         const throughEye = i === 0 && portrait;
         const last = i === stages.length - 1;
+        if (!caption && i > 0 && !last) {
+          // Words never cross words: the outgoing scene's copy is gone before
+          // the incoming scene's copy starts to develop. Figures still blend.
+          const copy = ss(0.3, 0.55, enter) * (1 - ss(0.04, 0.28, leave));
+          if (copy === 1) stage.style.removeProperty("--seam-copy");
+          else stage.style.setProperty("--seam-copy", copy.toFixed(3));
+        }
         if (last && signoff && ridge) {
           // Keep the ridge's permanent top and bottom feathering. Only
           // expose the lunar texture once the foreground cover has cleared.
@@ -127,7 +134,7 @@ export function Seams() {
         }
         const arrive =
           i === 1 ? ss(0.47, 0.72, enter) : last ? 1 : ss(0, 0.16, enter);
-        const depart = throughEye ? ss(0.62, 0.99, leave)
+        const depart = throughEye ? ss(0.84, 1, leave)
           : scenes[i] === "games" ? ss(0.21, 0.63, leave)
           : ss(0.78, 1, leave);
         const alpha = arrive * (1 - depart);
@@ -162,12 +169,14 @@ export function Seams() {
             const scale =
               1 +
               (Math.max(2.6, (w / Math.max(1, origin.size / 0.036)) * 1.35) - 1) *
-                ss(0, 0.7, leave);
+                // the push starts inside the steady frame (the shader zooms
+                // into the iris); the frame only grows once it is all iris
+                ss(0.22, 0.78, leave) ** 1.5;
             portrait.style.transform = `translate3d(${x - origin.x}px,${y - origin.y}px,0) scale(${scale})`;
           }
           if (throughEye) {
             iris.style.opacity = "0";
-            const radius = Math.hypot(w, h) * 0.6 * ss(0.46, 1, leave) ** 1.65;
+            const radius = Math.hypot(w, h) * 0.6 * ss(0.78, 1, leave) ** 1.65;
             const left = (w - nextWidth.get(next)!) / 2;
             next.style.clipPath = `circle(${radius}px at ${x - left}px ${y}px)`;
           } else {
@@ -232,6 +241,7 @@ export function Seams() {
         caption.style.opacity = caption.style.translate = "";
       });
       for (const stage of stages) {
+        stage.style.removeProperty("--seam-copy");
         stage.style.maskImage =
           stage.style.opacity =
           stage.style.clipPath =
