@@ -174,7 +174,10 @@ export function Seams() {
             const scene = scenes[i];
             const intensity = ss(0, 0.34, leave) * (1 - ss(0.6, 1, leave));
             const edge = field.draw(scene, leave, origin, variants[i]);
-            if (scene !== "games") {
+            if (scene === "games") {
+              // A fling can skip the last frame of the incoming wipe.
+              stage.style.maskImage = "";
+            } else {
               stage.style.maskImage = edge.outgoing;
               next.style.maskImage = edge.incoming;
             }
