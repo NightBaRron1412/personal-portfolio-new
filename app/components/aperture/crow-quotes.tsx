@@ -5,7 +5,7 @@ import { Fragment, useRef } from "react";
 import { profile } from "@/data/profile";
 import { ScrollTrigger } from "@/lib/gsap";
 import { useMotionGSAP } from "../ds/use-motion";
-import { drawCrow, loadCrowAtlas, type Crow } from "./crow-engine";
+import { drawCrow, wingStroke, loadCrowAtlas, type Crow } from "./crow-engine";
 import { storyEnd } from "./seams";
 
 const PEOPLE = profile.testimonials;
@@ -62,7 +62,11 @@ export function CrowQuotes() {
             const wx = b.left + b.width / 2;
             const wy = b.top + b.height / 2;
             const angle = Math.atan2(wy - q.top - q.height * 0.6, wx - q.left - q.width / 2);
-            return {wx: wx - r.left, wy: wy - r.top, ang: angle - 0.6 + (hash(k + 3*i) - 0.5)*0.8};
+            return {
+              wx: wx - r.left,
+              wy: wy - r.top,
+              ang: angle - 0.6 + (hash(k + 3 * i) - 0.5) * 0.8,
+            };
           });
         });
       };
@@ -102,16 +106,19 @@ export function CrowQuotes() {
           const { wx, wy, ang } = centers[i][k];
           const dist = fly * fly * Math.hypot(W, H) * 0.75;
           const crow: Crow = {
-            x: wx + Math.cos(ang) * dist,
-            y: wy + Math.sin(ang) * dist * 0.8 - fly * H * 0.25,
+            x: wx + Math.cos(ang) * dist + Math.sin(fly * Math.PI) * (hash(k + 4) - 0.5) * W * 0.22,
+            y: wy + Math.sin(ang) * dist * 0.8 - fly * H * (0.16 + 0.24 * hash(k + 2)),
             vx: Math.cos(ang),
             vy: Math.sin(ang) * 0.3,
-            size: (26 + 12 * hash(k * 9)) * scale * (0.2 + 0.8 * g) * (1 + fly * 0.5),
+            size:
+              (26 + 12 * hash(k * 9)) *
+              scale *
+              (0.2 + 0.8 * g) *
+              (1 + fly * (hash(k + 5) * 1.6 - 0.5)),
             depth: 1,
             alpha: 1 - ss(0.85, 1, f),
-            phase: t * 60 + k * 1.7,
+            ...wingStroke(fly * 4 + g, k),
             hz: 0,
-            glide: 0,
             gliding: false,
             modeLeft: 0,
             seed: k,
@@ -127,7 +134,10 @@ export function CrowQuotes() {
         end: storyEnd(el),
         invalidateOnRefresh: true,
         onUpdate: (self) => render(self.progress),
-        onRefresh: (self) => { centers = measure(); render(self.progress); },
+        onRefresh: (self) => {
+          centers = measure();
+          render(self.progress);
+        },
       });
       render(st.progress);
       return () => {
@@ -192,67 +202,68 @@ export function CrowQuotes() {
         style={{ height: `calc(${PEOPLE.length} * 65svh + 80svh)` }}
       >
         <div className="ap-track">
-        <div
-          data-dive-in
-          data-dive-out
-          data-portal-sel="[data-slide] img"
-          data-portal-pick="last"
-          className="sticky top-0 h-svh"
-        >
-          {PEOPLE.map((t, i) => {
-            const ws = t.pull.split(" ");
-            return (
-              <div
-                key={t.name}
-                data-slide
-                className="absolute inset-0 grid content-center gap-6 opacity-0 lg:grid-cols-[minmax(0,200px)_minmax(0,1fr)] lg:items-center lg:gap-16"
-              >
-                <div data-who className="flex items-center gap-4 lg:block">
-                  <Image
-                    src={t.avatar}
-                    alt=""
-                    width={400}
-                    height={400}
-                    className="size-16 rounded-full object-cover grayscale contrast-[1.08] sm:size-20 lg:size-[200px]"
-                  />
-                  <div className="lg:mt-5">
-                    <p className="font-headline text-[17px] font-semibold text-ink lg:text-[19px]">
-                      {t.name}
+          <div
+            data-dive-in
+            data-dive-out
+            data-portal-sel="[data-slide] img"
+            data-portal-pick="last"
+            className="sticky top-0 h-svh"
+          >
+            {PEOPLE.map((t, i) => {
+              const ws = t.pull.split(" ");
+              return (
+                <div
+                  key={t.name}
+                  data-slide
+                  className="absolute inset-0 grid content-center gap-6 opacity-0 lg:grid-cols-[minmax(0,200px)_minmax(0,1fr)] lg:items-center lg:gap-16"
+                >
+                  <div data-who className="flex items-center gap-4 lg:block">
+                    <Image
+                      src={t.avatar}
+                      alt=""
+                      width={400}
+                      height={400}
+                      className="size-16 rounded-full object-cover grayscale contrast-[1.08] sm:size-20 lg:size-[200px]"
+                    />
+                    <div className="lg:mt-5">
+                      <p className="font-headline text-[17px] font-semibold text-ink lg:text-[19px]">
+                        {t.name}
+                      </p>
+                      <p className="mt-1 max-w-[30ch] font-mono text-[11.5px] leading-relaxed text-ink-faint lg:text-[12.5px]">
+                        {t.title}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-mono text-[12px] text-ink-faint">
+                      <span className="text-ember-text">{String(i + 1).padStart(2, "0")}</span> /{" "}
+                      {String(PEOPLE.length).padStart(2, "0")}
                     </p>
-                    <p className="mt-1 max-w-[30ch] font-mono text-[11.5px] leading-relaxed text-ink-faint lg:text-[12.5px]">
-                      {t.title}
+                    <p
+                      data-q
+                      className="ap-cq-q mt-4 font-headline text-[clamp(2rem,5.4vw,4.75rem)] leading-[1.04] font-bold tracking-[-0.035em] text-ink"
+                    >
+                      {ws.map((w, k) => (
+                        <Fragment key={k}>
+                          <span data-w className="inline-block">
+                            {k === 0 ? "“" : ""}
+                            {w}
+                            {k === ws.length - 1 ? "”" : ""}
+                          </span>
+                          {k < ws.length - 1 ? " " : null}
+                        </Fragment>
+                      ))}
                     </p>
                   </div>
                 </div>
-                <div className="min-w-0">
-                  <p className="font-mono text-[12px] text-ink-faint">
-                    <span className="text-ember-text">{String(i + 1).padStart(2, "0")}</span> /{" "}
-                    {String(PEOPLE.length).padStart(2, "0")}
-                  </p>
-                  <p
-                    data-q
-                    className="ap-cq-q mt-4 font-headline text-[clamp(2rem,5.4vw,4.75rem)] leading-[1.04] font-bold tracking-[-0.035em] text-ink"
-                  >
-                    {ws.map((w, k) => (
-                      <Fragment key={k}>
-                        <span data-w className="inline-block">
-                          {k === 0 ? "“" : ""}
-                          {w}
-                          {k === ws.length - 1 ? "”" : ""}
-                        </span>
-                        {k < ws.length - 1 ? " " : null}
-                      </Fragment>
-                    ))}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
-          <canvas data-free
-            ref={canvas}
-            className="pointer-events-none absolute inset-y-0 left-1/2 block h-full w-screen -translate-x-1/2"
-          />
-        </div>
+              );
+            })}
+            <canvas
+              data-free
+              ref={canvas}
+              className="pointer-events-none absolute inset-y-0 left-1/2 block h-full w-screen -translate-x-1/2"
+            />
+          </div>
         </div>
       </div>
     </div>

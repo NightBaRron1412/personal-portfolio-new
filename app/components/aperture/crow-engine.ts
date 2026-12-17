@@ -16,7 +16,18 @@ const ATLAS_SRC = "/crows/crow-atlas.webp";
 const ATLAS = { w: 264, h: 370, frames: 25, ax: 131, ay: 208 } as const;
 const LENGTH = 258;
 /** Frame with the wings held out level, used while gliding. */
-const GLIDE_FRAME = 8;
+const GLIDE_FRAME = 7;
+const tau = Math.PI * 2;
+const spread = (GLIDE_FRAME + 0.5) / ATLAS.frames;
+
+// Three wingbeats and a coast. Sampling by distance makes the same pose
+// reappear when the reader reverses scroll, even during a held glide.
+export function wingStroke(beats: number, seed: number) {
+  const cycle = 4.2 + 0.5 * Math.sin(seed * 7.13);
+  const t = (beats * (1 + 0.14 * Math.cos(seed * 2.1)) + seed * 1.618) % cycle;
+  const glide = clamp(Math.min(t - 3, cycle - t) * 5, 0, 1);
+  return { phase: tau * (spread + Math.min(3, t)), glide };
+}
 
 /** A loose feather: "duck feather" by weirdybeardy (OpenGameArt, CC0), tinted ink-dark. */
 const FEATHER_SRC = "/crows/feather.webp";
@@ -96,16 +107,19 @@ export function drawCrow(ctx: CanvasRenderingContext2D, c: Crow) {
   if (!atlas) return;
   const r = ATLAS;
   const turn = (((c.phase / (Math.PI * 2)) % 1) + 1) % 1;
-  const frame = c.glide > 0.55 ? GLIDE_FRAME : Math.floor(turn * r.frames) % r.frames;
+  const frame = Math.floor(turn * r.frames);
   const facing = c.vx >= 0 ? 1 : -1;
   const pitch = clamp(Math.atan2(c.vy, Math.abs(c.vx) + 1e-3), -0.5, 0.5) * 0.7;
   // size is pixels per body unit; the bird is about 1.45 units beak to tail
   const k = (c.size * 1.45) / LENGTH;
   ctx.save();
   ctx.globalAlpha = c.alpha;
-  ctx.translate(c.x, c.y);
+  const bank = Math.sin(c.seed * 3.7 + c.x * 0.009) * (0.11 + 0.16 * c.glide);
+  const lift = Math.cos(c.phase - 0.45) * c.size * 0.055 * (1 - c.glide);
+  ctx.translate(c.x, c.y + lift);
   ctx.scale(facing * k, k);
-  ctx.rotate(pitch);
+  ctx.rotate(pitch + bank * 0.46);
+  ctx.transform(1, 0, bank, 1 - Math.abs(bank) * 0.55, 0, 0);
   ctx.drawImage(atlas, frame * r.w, 0, r.w, r.h, -r.ax, -r.ay, r.w, r.h);
   ctx.restore();
 }
@@ -200,8 +214,13 @@ export function stepCrow(c: Crow, dt: number, t: number, speed: number) {
     c.gliding = !c.gliding;
     c.modeLeft = c.gliding ? rand(0.7, 1.8) : rand(1.1, 2.8);
   }
-  c.glide = clamp(c.glide + (c.gliding ? dt * 2.2 : -dt * 3), 0, 1);
-  c.phase += dt * Math.PI * 2 * c.hz * (1 - c.glide * 0.92);
+  // Finish the current stroke before locking the wings at full extension.
+  const remaining = (spread + 1 - ((c.phase / tau) % 1)) % 1;
+  const step = dt * c.hz;
+  const hold = c.gliding && (c.glide > 0 || remaining <= step);
+  if (!hold) c.phase += tau * step;
+  else c.phase = spread * tau;
+  c.glide = hold ? Math.min(1, c.glide + dt * 3) : 0;
 
   const dir = c.vx >= 0 ? 1 : -1;
   const wander = Math.sin(t * 0.45 + c.seed) * 0.16 + Math.sin(t * 1.1 + c.seed * 3) * 0.06;
