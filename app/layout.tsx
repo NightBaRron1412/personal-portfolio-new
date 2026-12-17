@@ -110,6 +110,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       data-scroll-behavior="smooth"
       className={`${inter.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable} ${hubotSans.variable} ${monaSans.variable}`}
     >
+      <head>
+        <link rel="preload" as="font" type="font/woff2" href="/fonts/ApertureText.woff2" media="(max-width: 767px)" crossOrigin="anonymous" />
+      </head>
       <body className="font-sans antialiased text-[15px] sm:text-base" suppressHydrationWarning data-darkreader-skip>
         <Providers>{children}</Providers>
         <noscript><style>{`[data-reveal] { opacity: 1 !important; transform: none !important; filter: none !important; }`}</style></noscript>
