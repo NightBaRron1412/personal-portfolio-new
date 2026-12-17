@@ -24,7 +24,7 @@ export function Nav() {
         menuButton.current?.focus();
       }
     };
-    const desktop = window.matchMedia("(min-width: 1280px)");
+    const desktop = window.matchMedia("(min-width: 1152px)");
     const resize = () => { if (desktop.matches) setOpen(false); };
     const outside = (event: PointerEvent) => {
       if (!headerRef.current?.contains(event.target as Node)) setOpen(false);
