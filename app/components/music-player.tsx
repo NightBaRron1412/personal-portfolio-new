@@ -228,9 +228,9 @@ export function MusicPlayer({ className }: { className?: string }) {
       type="button"
       data-music
       onClick={toggle}
-      aria-label={mounted ? (playing ? "Mute music" : "Play music") : "Toggle music"}
+      aria-label={mounted ? (playing ? "Mute music" : "Play sound") : "Toggle music"}
       aria-pressed={mounted ? playing : undefined}
-      title={mounted ? (playing ? "Mute music" : "Play music") : undefined}
+      title={mounted ? (playing ? "Mute music" : "Play sound") : undefined}
       className={cn(
         "relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-text-secondary transition-colors hover:border-accent hover:text-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent",
         playing && "border-accent/40 text-accent",
@@ -238,11 +238,7 @@ export function MusicPlayer({ className }: { className?: string }) {
       )}
     >
       <span className="ap-sound-reminder" aria-hidden>
-        <svg viewBox="0 0 44 28" width="22" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-          <path d="M1 14h4m4-3v6m5-11v16m5-19v22m5-15v8m5-12v16m5-10v4m5-2h4" />
-        </svg>
-        <span className="pointer-fine:hidden">Tap for sound</span>
-        <span className="hidden pointer-fine:inline">Click for sound</span>
+        Play sound
       </span>
       {playing ? (
         <Volume2 className="h-[18px] w-[18px]" />
