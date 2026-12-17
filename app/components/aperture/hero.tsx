@@ -9,7 +9,7 @@ import { EYE_NAMES, FramekindEye } from "../eye/framekind-eye";
 import type { FramekindEyeEngine } from "../eye/framekind/engine";
 import { useMotionGSAP } from "../ds/use-motion";
 import { PillLink } from "../ds/pill-link";
-import { Crows, type CrowsApi } from "./crows";
+import { nameFlight } from "./name-flight";
 import { HeroAtmosphere } from "./atmosphere";
 
 /** The Sharingan line: 1, 2, 3 tomoe, the Mangekyō forms, then Rinne Sharingan. */
@@ -23,7 +23,7 @@ export function ApertureHero() {
   const runway = useRef<HTMLDivElement>(null);
   const copy = useRef<HTMLDivElement>(null);
   const cue = useRef<HTMLDivElement>(null);
-  const crows = useRef<CrowsApi>(null);
+  const glyphs = useRef<HTMLCanvasElement>(null);
   const engine = useRef<FramekindEyeEngine | null>(null);
   const [eye, setEye] = useState(3);
   // "unsupported" = no WebGL2: the eye is a still drawing, so it can't be clicked or counted.
@@ -36,7 +36,7 @@ export function ApertureHero() {
     return () => window.removeEventListener("secrets:complete", unlock);
   }, []);
 
-  // Scroll dive, shot by shot: letterbox bars close in, the name contracts
+  // Scroll dive, shot by shot: letterbox bars close in, the name streams
   // toward the pupil, the eye pushes in and spins up, glitches as the genjutsu
   // is cast, then the camera flies through the pupil, where the blood moon
   // forms out of glyphs and resolves into the real moon (drawn by Arrival from
@@ -46,7 +46,8 @@ export function ApertureHero() {
   useMotionGSAP(
     ({ reduced: r }) => {
       if (r || !section.current) return;
-      let burst = false;
+      if (!name.current || !glyphs.current) return;
+      const flight = nameFlight(name.current, glyphs.current);
       let cast = false;
       let world = false;
       const setWorld = (on: boolean) => {
@@ -59,8 +60,7 @@ export function ApertureHero() {
         : [];
       gsap.set(runway.current, { height: "40svh" });
       const dive = { k: 0, m: 0, h: 0 };
-      const words = Array.from(name.current?.querySelectorAll<HTMLElement>("[data-word]") ?? []);
-      const paths: { x: number; y: number }[] = [];
+      const type = { progress: 0 };
       let moonLoaded = false;
       const moon = document.querySelector<HTMLElement>(".ap-lunar-disc");
       // The stage has reached its final position before the moon becomes
@@ -70,18 +70,7 @@ export function ApertureHero() {
       const measure = () => {
         const st = stage.current;
         if (!st || !moon) return;
-        // Measure layout coordinates, which don't include the current tween.
-        // Both words converge on the same pupil even if the name wraps.
-        const title = name.current;
-        const block = copy.current;
-        if (title && block) {
-          words.forEach((word, i) => {
-            paths[i] = {
-              x: block.offsetWidth / 2 - title.offsetLeft - word.offsetLeft - word.offsetWidth / 2,
-              y: window.innerHeight * 0.48 - block.offsetTop - title.offsetTop - word.offsetTop - word.offsetHeight / 2,
-            };
-          });
-        }
+        flight.measure(st);
         const width = st.offsetWidth;
         const height = st.offsetHeight;
         const radius = (width > height ? height / 2.55 : width / 2) * 1.18;
@@ -114,11 +103,6 @@ export function ApertureHero() {
           onRefresh: measure,
           onUpdate: (self) => {
             const p = self.progress;
-            if (!burst && p > 0.04 && self.direction > 0) {
-              burst = true;
-              crows.current?.burst(0.5, 0.48);
-            }
-            if (p < 0.01) burst = false;
             // the tomoe spin up as you fall toward the pupil
             engine.current?.setSpinSpeed(1 + Math.min(1, p / 0.3) * 1.5);
             if (!cast && p > 0.2 && self.direction > 0) {
@@ -138,20 +122,11 @@ export function ApertureHero() {
           { scaleY: 1, duration: 0.16, ease: "power2.out" },
           0
         )
-        // The lens pulls both words together as the eye moves forward.
-        // Keep the silhouette intact until the pull is under way.
-        .to(
-          words,
-          {
-            x: (i) => paths[i].x,
-            y: (i) => paths[i].y,
-            scale: 0.025,
-            duration: 0.25,
-            ease: "power2.in",
-          },
-          0.035
-        )
-        .to(words, { autoAlpha: 0, duration: 0.12, ease: "power1.inOut" }, 0.15)
+        .to(type, {
+          progress: 1,
+          duration: 0.36,
+          onUpdate: () => flight.draw(type.progress),
+        }, 0.02)
         .to(rest, { autoAlpha: 0, y: -36, duration: 0.16, stagger: 0.02, ease: "power2.in" }, 0)
         // a slow push, then the fall into the pupil
         .to(stage.current, { scale: 1.18, duration: 0.14, ease: "power1.out" }, 0)
@@ -185,6 +160,7 @@ export function ApertureHero() {
         moon?.style.removeProperty("--ap-moon-o");
         tl.scrollTrigger?.kill();
         tl.kill();
+        flight.dispose();
         gsap.set(runway.current, { clearProps: "height" });
       };
     },
@@ -239,7 +215,7 @@ export function ApertureHero() {
             className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-linear-to-t from-obsidian via-obsidian/90 to-transparent"
           />
 
-          <Crows ref={crows} className="absolute inset-0 z-20" />
+
         </div>
 
         <div
@@ -322,6 +298,8 @@ export function ApertureHero() {
             Scroll <ArrowDown className="size-3.5" />
           </button>
         </div>
+
+        <canvas ref={glyphs} aria-hidden width={0} height={0} className="pointer-events-none absolute inset-0 z-20 h-full w-full" />
 
         {/* letterbox bars for the dive */}
         <div ref={bars} aria-hidden className="pointer-events-none absolute inset-0 z-40">

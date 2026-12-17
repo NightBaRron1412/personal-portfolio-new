@@ -1,13 +1,8 @@
 "use client";
 
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "../ds/use-motion";
-import { CrowBurst, CrowSky, loadCrowAtlas } from "./crow-engine";
-
-export type CrowsApi = {
-  /** Scatter the flock outward from a point given in 0..1 of the box (center by default). */
-  burst: (x?: number, y?: number) => void;
-};
+import { CrowSky, loadCrowAtlas } from "./crow-engine";
 
 type Scene = {
   resize: (w: number, h: number) => void;
@@ -53,48 +48,6 @@ function frameLoop(fn: (dt: number) => boolean | void) {
   raf = requestAnimationFrame(tick);
   return () => cancelAnimationFrame(raf);
 }
-
-/**
- * A murder of crows that bursts out toward the viewer. Draws nothing until
- * burst() is called, and stops its frame loop once the last bird is gone.
- */
-export const Crows = forwardRef<CrowsApi, { className?: string; count?: number }>(function Crows(
-  { className, count = 14 },
-  ref
-) {
-  const [scene] = useState(() => new CrowBurst());
-  const { canvas, ctx } = useCanvasScene(scene);
-  const reduced = useReducedMotion();
-  const stop = useRef<(() => void) | null>(null);
-
-  useEffect(() => () => stop.current?.(), []);
-
-  useImperativeHandle(
-    ref,
-    () => ({
-      burst(x = 0.5, y = 0.5) {
-        if (reduced || !ctx.current) return;
-        scene.burst(x, y, count);
-        stop.current?.();
-        stop.current = frameLoop((dt) => {
-          scene.step(dt);
-          if (ctx.current) scene.draw(ctx.current);
-          return scene.active;
-        });
-      },
-    }),
-    [reduced, count, scene, ctx]
-  );
-
-  return (
-    <canvas
-      ref={canvas}
-      aria-hidden
-      className={className}
-      style={{ pointerEvents: "none", width: "100%", height: "100%" }}
-    />
-  );
-});
 
 /** A few crows crossing the sky behind the hero, flapping and gliding. Off for reduced motion. */
 export function SkyCrows({ className }: { className?: string }) {
