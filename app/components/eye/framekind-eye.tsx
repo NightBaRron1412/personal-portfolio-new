@@ -68,6 +68,7 @@ export function FramekindEye({
         clickEvolves,
         sequence,
         cursorTracking: !reduced,
+        adaptiveQuality: !reduced,
         fontFamily: monoFontStack(),
         onEyeChange: (e, c) => cbs.current.onEyeChange?.(e, c),
       });
