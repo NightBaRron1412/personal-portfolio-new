@@ -57,7 +57,7 @@ pnpm dev          # http://localhost:3000
 
 ```bash
 node scripts/gen-icons.mjs      # favicon.ico, icon.svg, apple-icon, PWA icons
-node scripts/gen-og.mjs         # public/og-image.png (social card)
+node scripts/gen-og.mjs         # homepage and case study artwork (requires Playwright Chromium)
 node scripts/gen-games.mjs      # game covers + metadata from data/games.json (Steam, keyless)
 node scripts/gen-worldmap.mjs   # dotted world map + pins
 ```
@@ -75,7 +75,7 @@ Set these in `.env.local` (dev) and on Vercel (prod). All are optional — featu
 | `GITHUB_TOKEN` | Optional — higher rate limits for the GitHub activity feed |
 | `NEXT_PUBLIC_ENABLE_ANALYTICS` / `NEXT_PUBLIC_ENABLE_SPEED_INSIGHTS` | Toggle Vercel Analytics / Speed Insights |
 
-> Background music lives at `public/audio/menu.mp3`. Use a track you have the rights to.
+> Background music lives at `public/audio/senya.mp3` (licensed by the site owner).
 
 ## Deployment
 

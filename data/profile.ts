@@ -108,7 +108,7 @@ export const profile = {
       logo: "/images/logos/amd.svg",
       role: "Senior Software Engineer",
       type: "Permanent Full-time",
-      dates: "Jan 2026 — Present",
+      dates: "Jan 2026 – Present",
       location: "Toronto, Ontario, Canada · On-site",
       summary:
         "Developing GPU drivers for machine learning and data center workloads on the ROCm open-source platform.",
@@ -127,7 +127,7 @@ export const profile = {
       companyUrl: "https://www.huawei.com",
       logo: "/images/logos/Huawei_Standard_logo.svg.png",
       role: "R&D Software Engineer",
-      dates: "Dec 2024 — Jan 2026",
+      dates: "Dec 2024 – Jan 2026",
       location: "Vancouver, BC (Remote)",
       summary:
         "Developed deterministic sparse linear solvers in C++ for large-scale optimization problems with a focus on HPC and reproducibility.",
@@ -146,7 +146,7 @@ export const profile = {
       companyUrl: "https://critlab.smithengineering.queensu.ca/",
       logo: "/images/logos/critlab-logo.svg",
       role: "Laboratory Manager",
-      dates: "Sep 2025 — Dec 2025",
+      dates: "Sep 2025 – Dec 2025",
       location: "Kingston, ON",
       summary:
         "Managed equipment and physical environment of the Safety Critical Software Engineering research lab.",
@@ -164,7 +164,7 @@ export const profile = {
       companyUrl: "https://critlab.smithengineering.queensu.ca/",
       logo: "/images/logos/critlab-logo.svg",
       role: "Graduate Research Assistant",
-      dates: "Sep 2024 — Dec 2025",
+      dates: "Sep 2024 – Dec 2025",
       location: "Kingston, ON",
       summary:
         "Research on integrating Large Language Models (LLMs) and NLP techniques into formal verification and anomaly detection systems.",
@@ -181,7 +181,7 @@ export const profile = {
       companyUrl: "https://www.queensu.ca",
       logo: "/images/logos/QueensLogo_colour.png",
       role: "Graduate Teaching Assistant",
-      dates: "Sep 2024 — Dec 2025",
+      dates: "Sep 2024 – Dec 2025",
       location: "Kingston, ON",
       summary:
         "Teaching assistant for ELEC 471 (Safety Critical Software Engineering) and APSC 142 (Intro to Computer Programming).",
@@ -198,7 +198,7 @@ export const profile = {
       companyUrl: "https://www.packtpub.com",
       logo: "/images/logos/Packt-Logo.png",
       role: "Technical Reviewer & Editor",
-      dates: "Jan 2023 — Oct 2024",
+      dates: "Jan 2023 – Oct 2024",
       location: "London, UK (Remote)",
       summary:
         "Technical reviewer for published books, ensuring accuracy, clarity, and relevance of technical content.",
@@ -215,7 +215,7 @@ export const profile = {
       companyUrl: "https://www.huawei.com",
       logo: "/images/logos/Huawei_Standard_logo.svg.png",
       role: "Cloud Engineer",
-      dates: "Dec 2023 — Aug 2024",
+      dates: "Dec 2023 – Aug 2024",
       location: "Cairo, Egypt",
       summary:
         "Worked on cloud infrastructure and networking solutions within the Packet Switching team.",
@@ -232,7 +232,7 @@ export const profile = {
       companyUrl: "https://www.valeo.com",
       logo: "/images/logos/Valeo_Logo.svg.png",
       role: "Embedded Software Engineer",
-      dates: "Jul 2023 — Nov 2023",
+      dates: "Jul 2023 – Nov 2023",
       location: "Cairo, Egypt",
       summary:
         "Developed embedded software for automotive systems with focus on protocol integration, testing, and CI automation.",
@@ -250,7 +250,7 @@ export const profile = {
       companyUrl: "https://www.linkedin.com/company/tekomoro/",
       logo: "/images/logos/Tekomoro.png",
       role: "Software Engineer",
-      dates: "Sep 2022 — Nov 2023",
+      dates: "Sep 2022 – Nov 2023",
       location: "Cairo, Egypt",
       summary:
         "Developed autonomous driving software for Low-Speed Autonomous Vehicles using LiDARs, cameras, and IMUs.",
@@ -267,7 +267,7 @@ export const profile = {
       companyUrl: "https://www.linkedin.com/company/uccd-mansoura-engineering/",
       logo: "/images/logos/UCCD.png",
       role: "Embedded Systems Instructor",
-      dates: "Feb 2022 — Feb 2023",
+      dates: "Feb 2022 – Feb 2023",
       location: "El Mansoura, Egypt",
       summary:
         "Delivered hands-on training in embedded systems, covering microcontrollers, sensors, and real-time applications.",
@@ -284,7 +284,7 @@ export const profile = {
       companyUrl: "https://eda.sw.siemens.com",
       logo: "/images/logos/siemens-ag-logo.svg",
       role: "Embedded Software Engineer",
-      dates: "Jul 2022 — Nov 2022",
+      dates: "Jul 2022 – Nov 2022",
       location: "Cairo, Egypt",
       summary:
         "Gained hands-on experience with MCU fundamentals, RTOS, AUTOSAR, functional safety, and embedded Linux development.",
@@ -297,28 +297,12 @@ export const profile = {
         "Practiced Embedded Linux development using Buildroot and related tools, gaining exposure to kernel, drivers, and board bring-up workflows."
       ],
       tech: ["Embedded Software", "Embedded Linux", "RTOS", "C++", "AUTOSAR"]
-    },
-    {
-      company: "Mansoura Robotics Club",
-      companyUrl: "https://www.mansourarobotics.org/",
-      logo: "/images/logos/Mansoura Robotics.png",
-      role: "Co-Founder",
-      dates: "Feb 2021 — Oct 2022",
-      location: "El Mansoura, Egypt",
-      summary:
-        "Co-founded a student-run robotics club focused on innovation, hands-on learning, and community building.",
-      bullets: [
-        "Co-founded a student-run robotics club at Mansoura University focused on innovation, hands-on learning, and community building.",
-        "Organized 4 major hackathons with a combined attendance of over 4,000 participants.",
-        "Established partnerships with multinational companies including MathWorks and Dassault Systèmes.",
-        "Led workshops, training sessions, and robotics competitions to promote STEM and practical engineering skills among students."
-      ],
-      tech: ["Project Management", "Team Leadership", "Presentation Skills", "Event Planning", "Embedded Software"]
     }
   ],
   projects: [
     {
       title: "OptVerse: Deterministic Sparse Linear Solver",
+      slug: "optverse",
       role: "R&D Software Engineer · Huawei",
       description:
         "Made Huawei's OptVerse Cholesky solver bit-for-bit reproducible across runs in C++/OpenMP without giving up HPC throughput.",
@@ -331,7 +315,7 @@ export const profile = {
       images: [],
       details: {
         problem:
-          "Parallel sparse Cholesky factorization produced run-to-run variation — non-associative floating-point reductions and non-deterministic OpenMP scheduling gave slightly different results each run, blocking reproducible benchmarking and root-cause debugging.",
+          "Parallel sparse Cholesky factorization produced run-to-run variation: non-associative floating-point reductions and non-deterministic OpenMP scheduling gave slightly different results each run, blocking reproducible benchmarking and root-cause debugging.",
         approach:
           "Traced the non-determinism to parallel reduction order and floating-point accumulation order; introduced deterministic reduction/scheduling strategies with controlled accumulation, then profiled the hot paths to recover the throughput the determinism constraints cost.",
         results:
@@ -340,6 +324,7 @@ export const profile = {
     },
     {
       title: "DeepParse: LLM-Enhanced Log Parsing Framework",
+      slug: "deepparse",
       role: "Project Lead",
       description: "Hybrid log parsing system combining DeepSeek-R1:8B and Drain algorithm achieving 97.6% accuracy across 16 datasets.",
       tech: ["LLMs", "DeepSeek-R1", "NLP", "Python", "Log Parsing"],
@@ -356,6 +341,7 @@ export const profile = {
     },
     {
       title: "VehiPlus: Embedded Telematics & Driver Assistance Platform",
+      slug: "vehiplus",
       role: "Developer",
       description: "Raspberry Pi 4 based real-time diagnostics platform combining OBD-II telemetry, MQTT messaging, YOLO object detection, and ML for driver assistance.",
       tech: ["Raspberry Pi", "OBD-II", "MQTT", "YOLO", "TensorFlow", "MobileNet"],
@@ -374,6 +360,7 @@ export const profile = {
   otherProjects: [
     {
       title: "Money Dashboard",
+      tag: "Product",
       category: "Product · Personal Finance",
       description:
         "A full-stack finance dashboard for accounts, cards, investments, budgets, savings goals, and multi-currency reporting, with Gemini-powered insights and voice transaction entry.",
@@ -383,6 +370,7 @@ export const profile = {
     },
     {
       title: "Recipe Box",
+      tag: "AI",
       category: "Product · AI Automation",
       description:
         "An Arabic-first recipe PWA and Telegram bot that turns social links, videos, photos, and text into structured recipes using Gemini and a serverless media resolver.",
@@ -392,6 +380,7 @@ export const profile = {
     },
     {
       title: "Studio Manager",
+      tag: "Product",
       category: "Desktop · Offline-first",
       description:
         "A fully Arabic, RTL desktop system for photography studios covering sales, customers, debts, bookings, expenses, reporting, and local-first data storage.",
@@ -401,6 +390,7 @@ export const profile = {
     },
     {
       title: "StockPulse",
+      tag: "Research",
       category: "Research Tool · Market Analysis",
       description:
         "A self-hosted stock research system that scans the S&P 500, combines multiple signals, advises on portfolio risk, and delivers Telegram and Discord alerts without auto-trading.",
@@ -410,6 +400,7 @@ export const profile = {
     },
     {
       title: "Personal AI Companion",
+      tag: "AI",
       category: "AI Product · Arabic-first",
       description:
         "A private AI companion with streaming chat, persistent editable memories, an evolving personality, Arabic dialect controls, and multi-model Google Gemma support.",
@@ -419,6 +410,7 @@ export const profile = {
     },
     {
       title: "Tetris AI Agent",
+      tag: "AI",
       category: "Interactive AI · Game Agent",
       description:
         "A browser-based Tetris agent that evaluates placements in real time, improves its heuristic weights through hill climbing, and visualizes its decisions alongside a manual play mode.",
@@ -428,6 +420,7 @@ export const profile = {
     },
     {
       title: "ATmega32-CTOS",
+      tag: "Systems",
       category: "Embedded · Driver Library",
       description:
         "A layered bare-metal driver suite for ATmega32 microcontrollers, with clean MCAL and HAL interfaces spanning core peripherals and reusable hardware modules.",
@@ -437,6 +430,7 @@ export const profile = {
     },
     {
       title: "Automated Planning",
+      tag: "Research",
       category: "Graduate Work · Planning Systems",
       description:
         "Graduate-level planning systems across epidemic control, manufacturing, warehouse automation, epistemic reasoning, and space-colony domains.",
@@ -489,6 +483,8 @@ export const profile = {
       quote:
         "During our volunteering activities at the Faculty of Engineering, I witnessed Amir's unwavering work ethic and dedication to excellence. He's an exceptional team player and proficient communicator who readily shares expertise and collaborates toward team objectives. A true tech enthusiast with contagious enthusiasm, and I wholeheartedly recommend him for any role.",
       name: "Hoda Saleh",
+      trailer: "Acked-by",
+      pull: "A true tech enthusiast with contagious enthusiasm.",
       title: "Volunteer Colleague, Faculty of Engineering MU",
       avatar: "/images/avatars/Huda Saleh.png"
     },
@@ -496,6 +492,8 @@ export const profile = {
       quote:
         "It's difficult to recommend Amir because he has so many outstanding aspects. To sum it up: he's one of the top engineers I've met. Excellent leader, technical skills continuously exceed expectations, eager to learn, and delivers tasks on time without effort. Each point deserves its own recommendation.",
       name: "Khaled Zoheir",
+      trailer: "Reviewed-by",
+      pull: "To sum it up: he's one of the top engineers I've met.",
       title: "Former Manager",
       avatar: "/images/avatars/Khaled Zohier.jpg"
     },
@@ -503,6 +501,8 @@ export const profile = {
       quote:
         "Amir is a highly motivated and hardworking individual, one of the brightest students I've worked with. He consistently delivered tasks on time, solved problems smartly, and performed exceptionally well in technical internships.",
       name: "Abdelrhman Mosad",
+      trailer: "Reviewed-by",
+      pull: "One of the brightest students I've worked with.",
       title: "Instructor & Embedded Software Engineer II",
       avatar: "/images/avatars/Abdulrahman Mosad.jpg"
     },
@@ -510,6 +510,8 @@ export const profile = {
       quote:
         "Amir is the perfect person for the perfect job. As a leader, his priority is always the team. As an instructor, he brings people from nothing to deep knowledge, laying solid foundations and creating well-educated individuals who can solve real-world problems.",
       name: "Mohamed Khalil",
+      trailer: "Acked-by",
+      pull: "He brings people from nothing to deep knowledge.",
       title: "M.Sc. Mechatronics, Team Colleague",
       avatar: "/images/avatars/Mohamed Khalil.jpg"
     },
@@ -517,6 +519,8 @@ export const profile = {
       quote:
         "Amir is an excellent team leader with outstanding knowledge. He genuinely supports his team and provides every possible way for them to succeed. A natural mentor and leader who elevates those around him.",
       name: "Mahmoud Ebrahim",
+      trailer: "Tested-by",
+      pull: "A natural mentor and leader who elevates those around him.",
       title: "Former Direct Report, Robotics & Embedded Systems Engineer",
       avatar: "/images/avatars/Mahmoud Ibrahim.jpg"
     },
@@ -524,6 +528,8 @@ export const profile = {
       quote:
         "Amir is a hardworking team leader with exceptional leadership skills and deep knowledge of embedded systems. He actively shares his expertise with others and creates an environment where team members grow and succeed.",
       name: "Mahmoud Labib",
+      trailer: "Acked-by",
+      pull: "Creates an environment where team members grow and succeed.",
       title: "Team Colleague, Process Development Engineer",
       avatar: "/images/avatars/Mahmoud Labib.jpg"
     }

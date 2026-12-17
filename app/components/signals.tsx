@@ -1,12 +1,7 @@
 "use client";
 
-import { GitHubPanel } from "./github-panel";
-import { Reveal } from "./reveal";
+import { CommitSkyline } from "./aperture/commit-skyline";
 
 export function Signals() {
-  return (
-    <Reveal>
-      <GitHubPanel />
-    </Reveal>
-  );
+  return <CommitSkyline />;
 }

@@ -52,7 +52,7 @@ export function StatusCard() {
           className="num text-accent block text-[2.75rem] font-bold leading-none tracking-tight sm:text-5xl"
         />
         <div className="mono mt-3 text-xs text-text-faint" suppressHydrationWarning>
-          {date ?? "—"} · Toronto
+          {date ?? "…"} · Toronto
         </div>
       </div>
 

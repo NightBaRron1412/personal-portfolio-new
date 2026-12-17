@@ -1,71 +1,63 @@
-import { createRequire } from "node:module";
-const require = createRequire(import.meta.url);
-const sharp = require(
-  process.cwd() + "/node_modules/.pnpm/sharp@0.34.5/node_modules/sharp"
-);
+// Render with the same fonts and assets as the landing page.
+// Run from the project root after pnpm exec playwright install chromium.
+import { chromium } from "@playwright/test";
+import { readFileSync } from "node:fs";
 
-const W = 1200;
-const H = 630;
-
-const svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#2dd4bf"/>
-      <stop offset="0.52" stop-color="#a78bfa"/>
-      <stop offset="1" stop-color="#f0abfc"/>
-    </linearGradient>
-    <radialGradient id="og-hl" cx="0.3" cy="0.24" r="0.9">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.30"/>
-      <stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/>
-    </radialGradient>
-    <filter id="og-sh" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="1.5" stdDeviation="3" flood-color="#06201b" flood-opacity="0.45"/>
-    </filter>
-    <radialGradient id="glow" cx="82%" cy="16%" r="65%">
-      <stop offset="0" stop-color="#2dd4bf" stop-opacity="0.26"/>
-      <stop offset="0.45" stop-color="#a78bfa" stop-opacity="0.14"/>
-      <stop offset="1" stop-color="#0a0e14" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.20"/>
-      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/>
-    </linearGradient>
-    <pattern id="dots" width="34" height="34" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="2" fill="#ffffff" fill-opacity="0.045"/>
-    </pattern>
-  </defs>
-
-  <rect width="${W}" height="${H}" fill="#0a0e14"/>
-  <rect width="${W}" height="${H}" fill="url(#dots)"/>
-  <rect width="${W}" height="${H}" fill="url(#glow)"/>
-
-  <!-- AS monogram tile -->
-  <g transform="translate(80,76)">
-    <rect width="104" height="104" rx="26" fill="url(#brand)"/>
-    <rect width="104" height="104" rx="26" fill="url(#og-hl)"/>
-    <rect width="104" height="104" rx="26" fill="url(#sheen)"/>
-    <rect x="1.5" y="1.5" width="101" height="101" rx="24.5" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.5"/>
-    <text x="52" y="56" font-family="'DejaVu Sans',Arial,sans-serif" font-size="56" font-weight="bold" fill="#ffffff" filter="url(#og-sh)" text-anchor="middle" dominant-baseline="central" letter-spacing="-2">AS</text>
-  </g>
-
-  <!-- eyebrow + accent rule -->
-  <text x="82" y="312" font-family="'DejaVu Sans Mono',monospace" font-size="25" letter-spacing="2" fill="#2dd4bf">SENIOR SOFTWARE ENGINEER · AMD ROCm</text>
-  <rect x="82" y="330" width="132" height="4" rx="2" fill="url(#brand)"/>
-
-  <!-- name -->
-  <text x="78" y="430" font-family="'DejaVu Sans',Arial,sans-serif" font-weight="bold" font-size="100" fill="#f5f7fa">Amir Shetaia</text>
-
-  <!-- tagline -->
-  <text x="82" y="500" font-family="'DejaVu Sans',Arial,sans-serif" font-size="37" fill="#9aa4b2">GPU drivers · HPC optimization · ML systems</text>
-
-  <!-- footer -->
-  <text x="82" y="572" font-family="'DejaVu Sans Mono',monospace" font-size="25" fill="#6b7280">amirshetaia.com</text>
-</svg>`;
-
-// Flatten onto the solid bg to strip the alpha channel — WhatsApp's crawler
-// refuses to render PNGs that carry alpha, even when fully opaque.
-await sharp(Buffer.from(svg))
-  .flatten({ background: "#0a0e14" })
-  .png()
-  .toFile("public/og-image.png");
-console.log("og-image.png written (1200x630, opaque/no-alpha)");
+const data = (path, type) => `data:${type};base64,${readFileSync(path).toString("base64")}`;
+const sky = data("public/images/crimson-mist.webp", "image/webp");
+const mark = data("app/icon.svg", "image/svg+xml");
+const font = data("public/fonts/ApertureWide.woff2", "font/woff2");
+const body = data("public/fonts/ApertureText.woff2", "font/woff2");
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+  await page.setContent(`<style>
+    @font-face {font-family:Wide;src:url(${font});font-weight:800}
+    @font-face {font-family:Text;src:url(${body});font-weight:100 900}
+    body {margin:0;background:linear-gradient(78deg,#070508 1%,#080409d9 36%,#07050814 96%),url(${sky}) center/cover;
+      color:#fff8f6;font-family:Text;overflow:hidden}
+    header {position:absolute;left:71px;top:60px;display:flex;align-items:center;gap:18px;font:25px monospace}
+    svg {position:absolute;right:-38px;top:7px;width:616px}
+    main {position:absolute;left:72px;top:168px}
+    h1 {margin:0;font:800 122px/.91 Wide;letter-spacing:-7px}
+    strong {color:#ff243d;font-weight:inherit}
+    p {font:650 36px/1.2 Text;margin:54px 0 8px;letter-spacing:-1px}
+    small {font:460 28px Text;color:#d5bfc3}
+  </style>
+  <header><img width="64" height="64" src="${mark}">amir.shetaia</header>
+  <svg viewBox="-310 -310 620 620">
+    <defs>
+      <radialGradient id="iris" fx=".4" fy=".38">
+        <stop stop-color="#ff7781"/><stop offset=".54" stop-color="#ee0b29"/>
+        <stop offset=".9" stop-color="#940014"/><stop offset="1" stop-color="#130008"/>
+      </radialGradient>
+      <radialGradient id="moon"><stop stop-color="#ff002b" stop-opacity=".85"/>
+        <stop offset="1" stop-color="#fd041e" stop-opacity="0"/></radialGradient>
+    </defs>
+    <circle r="308" fill="url(#moon)"/>
+    <circle r="201" fill="url(#iris)" stroke="#080307" stroke-width="6"/>
+    <g font-family="monospace" font-size="9" fill="#25000a" opacity=".56" text-anchor="middle">
+      ${Array.from({length:41},(_,i)=>{
+        const y=(i-20)*9;
+        const n=Math.floor(Math.sqrt(185**2-y*y)/6);
+        const row=Array.from({length:2*n+1},(_,j)=>" .:-*01#%+"[Math.floor(5+5*Math.sin(74*i+39*j+i*j))%10]).join("");
+        return `<text y="${y+3}" xml:space="preserve">${row}</text>`;
+      }).join("")}
+    </g>
+    <circle r="112" fill="none" stroke="#110008" stroke-width="5" opacity=".8"/>
+    <circle r="39" fill="#080307"/>
+    ${[32,152,272].map(a=>`<g transform="rotate(${a}) scale(4)" fill="#080307">
+      <circle cy="-28" r="9"/><path d="M0 -37 A9 9 0 0 1 0 -19 A17 17 0 0 0 -19 -9 A24 24 0 0 1 0 -37 Z"/>
+    </g>`).join("")}
+  </svg>
+  <main><h1>Amir<br><strong>Shetaia</strong></h1>
+    <p>Senior Software Engineer at AMD</p><small>GPU drivers for ROCm</small>
+  </main>`);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({path:"public/og-image.png"});
+  await page.locator("main").evaluate(el => el.remove());
+  await page.locator("svg").evaluate(el => Object.assign(el.style,{width:"410px",right:"12px",top:"-8px"}));
+  await page.screenshot({path:"public/og/case-study.png"});
+} finally {
+  await browser.close();
+}

@@ -10,29 +10,28 @@ import (
 	"github.com/charmbracelet/lipgloss"
 )
 
-// Brand gradient stops (teal -> purple -> magenta) — same as the website.
+// Keep the terminal legible on dark backgrounds, including the arcade mode.
 var brandStops = [][3]int{
-	{45, 212, 191},  // #2dd4bf
-	{167, 139, 250}, // #a78bfa
-	{240, 171, 252}, // #f0abfc
+	{240, 40, 60},
+	{255, 90, 106},
+	{255, 198, 194},
 }
 
-// Arcade-mode palette (Konami easter egg): hot magenta -> cyan -> yellow.
 var arcadeStops = [][3]int{
-	{255, 45, 149}, // #ff2d95
-	{34, 211, 238}, // #22d3ee
-	{253, 224, 71}, // #fde047
+	{255, 212, 194},
+	{255, 63, 87},
+	{248, 248, 247},
 }
 
 const (
-	colText    = "#e6e9ef"
-	colDim     = "#9aa4b2"
-	colFaint   = "#5b6472"
-	colAccent  = "#2dd4bf"
-	colArcade  = "#ff2d95"
-	colBg      = "#0a0e14"
-	colBorder  = "#243044"
-	colBorderA = "#3a2740"
+	colText    = "#f4f5f7"
+	colDim     = "#c5babe"
+	colFaint   = "#a5969c"
+	colAccent  = "#ff5a6a"
+	colArcade  = "#ff8190"
+	colBg      = "#070506"
+	colBorder  = "#563138"
+	colBorderA = "#9b3544"
 )
 
 var (
@@ -40,7 +39,7 @@ var (
 	stDim     = lipgloss.NewStyle().Foreground(lipgloss.Color(colDim))
 	stFaint   = lipgloss.NewStyle().Foreground(lipgloss.Color(colFaint))
 	stAccent  = lipgloss.NewStyle().Foreground(lipgloss.Color(colAccent))
-	stAccent2 = lipgloss.NewStyle().Foreground(lipgloss.Color("#a78bfa"))
+	stAccent2 = lipgloss.NewStyle().Foreground(lipgloss.Color("#ffb2ac"))
 	stLabel   = lipgloss.NewStyle().Foreground(lipgloss.Color(colAccent)).Bold(true)
 	stBadge   = lipgloss.NewStyle().Foreground(lipgloss.Color(colBg)).
 			Background(lipgloss.Color(colAccent)).Bold(true)
@@ -103,9 +102,9 @@ func paintG(s string, bold bool, stops [][3]int, phase float64) string {
 	return b.String()
 }
 
-func gradient(s string) string                  { return paintG(s, false, brandStops, 0) }
-func gradientBold(s string) string              { return paintG(s, true, brandStops, 0) }
-func gradientFlow(s string, ph float64) string  { return paintG(s, true, brandStops, ph) }
+func gradient(s string) string                 { return paintG(s, false, brandStops, 0) }
+func gradientBold(s string) string             { return paintG(s, true, brandStops, 0) }
+func gradientFlow(s string, ph float64) string { return paintG(s, true, brandStops, ph) }
 
 // bar renders a gradient-filled progress bar of the given width.
 func bar(frac float64, width int, stops [][3]int) string {
