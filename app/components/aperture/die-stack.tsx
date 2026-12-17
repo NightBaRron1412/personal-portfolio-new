@@ -273,7 +273,7 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
         className="sticky top-0 h-svh overflow-hidden ap-stage-fade"
       >
         <div aria-hidden className="ap-die-sky" />
-        <div className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6 lg:inset-x-0 lg:top-[120px] lg:text-[12.5px]">
+        <div data-die-copy className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6 lg:inset-x-0 lg:top-[120px] lg:text-[12.5px]">
           <span data-hud className="text-ember-text">
             L1 / {pad(n)} · {layers[0].short.toUpperCase()}
           </span>
@@ -334,7 +334,7 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
         </div>
         <span aria-hidden data-lead className="ap-die-lead" />
 
-        <div className="absolute inset-x-4 top-[60%] z-10 grid sm:inset-x-6 lg:top-1/2 lg:right-[120px] lg:left-[54%] lg:-translate-y-1/2">
+        <div data-die-copy className="absolute inset-x-4 top-[60%] z-10 grid sm:inset-x-6 lg:top-1/2 lg:right-[120px] lg:left-[54%] lg:-translate-y-1/2">
           {layers.map((l, i) => (
             <div
               key={l.group}

@@ -4,7 +4,8 @@ import { useRef } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { useMotionGSAP } from "../ds/use-motion";
 import { passage } from "./passage";
-import { eyeDive, irisPx, pupilRadius } from "./about-story";
+import { irisFlight } from "./iris-flight";
+import { eyeDive } from "./about-story";
 
 // The last small viewport of every story belongs to the shared iris.
 // Match h-svh even as Safari retracts its toolbar.
@@ -70,6 +71,7 @@ export function Seams() {
     const iris = layer.current;
     if (reduced || !iris) return;
     const field = passage(iris);
+    const light = iris.getContext("2d");
     const html = document.documentElement;
     html.setAttribute("data-seams", "");
 
@@ -113,7 +115,7 @@ export function Seams() {
         if (!caption && i > 0 && !last) {
           // Words never cross words: the outgoing scene's copy is gone before
           // the incoming scene's copy starts to develop. Figures still blend.
-          const copy = ss(0.3, 0.55, enter) * (1 - ss(0.04, 0.28, leave));
+          const copy = (i === 1 ? ss(0.8, 0.96, enter) : ss(0.3, 0.55, enter)) * (1 - ss(0.04, 0.28, leave));
           if (copy === 1) stage.style.removeProperty("--seam-copy");
           else stage.style.setProperty("--seam-copy", copy.toFixed(3));
         }
@@ -134,7 +136,7 @@ export function Seams() {
         }
         const arrive =
           i === 1 ? ss(0.47, 0.72, enter) : last ? 1 : ss(0, 0.16, enter);
-        const depart = throughEye ? ss(0.84, 1, leave)
+        const depart = throughEye ? ss(0.09, 0.37, leave)
           : scenes[i] === "games" ? ss(0.21, 0.63, leave)
           : ss(0.78, 1, leave);
         const alpha = arrive * (1 - depart);
@@ -143,8 +145,8 @@ export function Seams() {
         stage.style.pointerEvents = enter < 0.5 || leave > 0.5 ? "none" : "";
         if (i === 1 && enter < 1) stage.style.maskImage = "";
         if (throughEye && !diving) {
-          eyeDive.delete(portrait);
-          portrait.style.transform = "";
+          if (leave === 1) eyeDive.set(portrait, 1);
+          else eyeDive.delete(portrait);
           stage.style.removeProperty("--about-ink");
         }
         if (!diving) {
@@ -159,31 +161,13 @@ export function Seams() {
           const h = cuts[i].end - cuts[i].start;
           const w = window.innerWidth;
 
-          let scaleNow = 1;
-          const travel = throughEye ? ss(0, 0.56, leave) : ss(0.14, 0.95, leave);
-          const x = origin.x + (w / 2 - origin.x) * travel;
-          const y = origin.y + (h / 2 - origin.y) * travel;
-
           if (throughEye) {
             eyeDive.set(portrait, leave);
-            stage.style.setProperty("--about-ink", String(1 - ss(0, 0.26, leave)));
-            const scale =
-              1 +
-              (Math.max(2.6, (w / Math.max(1, origin.size / 0.036)) * 1.35) - 1) *
-                // the push starts inside the steady frame (the shader zooms
-                // into the iris); the frame only grows once it is all iris
-                ss(0.22, 0.78, leave) ** 1.5;
-            portrait.style.transform = `translate3d(${x - origin.x}px,${y - origin.y}px,0) scale(${scale})`;
-            scaleNow = scale;
-          }
-          if (throughEye) {
-            iris.style.opacity = "0";
-            // Skills opens inside the pupil itself, just inside its crimson
-            // lip, so the eye never goes dark: the pupil is the window.
-            const pupil = pupilRadius(leave) * (irisPx.get(portrait) ?? 0) * scaleNow * 0.6;
-            const radius = Math.max(pupil, Math.hypot(w, h) * 0.6 * ss(0.9, 1, leave) ** 1.65);
+            stage.style.setProperty("--about-ink", String(1 - ss(0, 0.17, leave)));
+            const { x, y, opening } = irisFlight(light, w, h, origin, leave);
+            iris.style.opacity = String(ss(0.08, 0.21, leave) * (1 - ss(0.91, 1, leave)));
             const left = (w - nextWidth.get(next)!) / 2;
-            next.style.clipPath = `circle(${radius}px at ${x - left}px ${y}px)`;
+            next.style.clipPath = `circle(${opening}px at ${x - left}px ${y}px)`;
           } else {
             const scene = scenes[i];
             const intensity = ss(0, 0.34, leave) * (1 - ss(0.6, 1, leave));
@@ -204,7 +188,6 @@ export function Seams() {
 
     const nextWidth = new Map<HTMLElement, number>();
     const measure = () => {
-      if (portrait) portrait.style.transform = "";
       // The light layer covers the large viewport: on iPhone the toolbar
       // retracts mid-scroll, and a layer sized to the small viewport left a
       // hard-edged band of brighter sky under it during every cut.
@@ -258,7 +241,6 @@ export function Seams() {
       }
       if (portrait) {
         eyeDive.delete(portrait);
-        portrait.style.transform = "";
         stages[0]?.style.removeProperty("--about-ink");
       }
       if (ridge) {

@@ -2924,6 +2924,15 @@ html[data-seams] [data-dive-in] :is(h2, h3, h4, p, blockquote, figcaption, dl) {
   opacity: var(--seam-copy, 1);
 }
 
+/* Expose the silicon first. Keep labels inside the pupil until it
+   has cleared the type on both the desktop and phone layouts. */
+html[data-seams] #skills [data-dive-in] > :is(ol, [data-die-copy]) {
+  opacity: var(--seam-copy, 1);
+}
+html[data-seams] #skills [data-die-copy] :is(h3, p) {
+  opacity: 1;
+}
+
 /* Three experiments, with the same optical center across each cut. */
 .ap-instrument {
   background: radial-gradient(ellipse at 50% 46%, #a20e231c, transparent 68%);

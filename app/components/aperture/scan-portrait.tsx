@@ -6,7 +6,7 @@ import { useMotionPreference } from "../../motion-provider";
 import { cn } from "@/lib/utils";
 import { findSecret, type SecretId } from "@/lib/secrets";
 import { EYES_EVENT } from "./backtrace";
-import { ABOUT_SCAN, aboutAt, aboutRunway, eyeDive, irisPx } from "./about-story";
+import { ABOUT_SCAN, aboutAt, aboutRunway, eyeDive } from "./about-story";
 
 const VERT = `
 attribute vec2 aPos;
@@ -194,10 +194,8 @@ vec3 xray(vec2 tuv, float body, float lum) {
 
 void main() {
   vec2 uv = vec2(vUv.x, 1.0 - vUv.y);
-  // Logarithmic optical push. Re-sample the source and shade the iris
-  // at the new scale instead of magnifying a rasterized eye decal.
-  float zoom = exp2(4.6 * smoothstep(0.0, 0.82, uDive));
-  vec2 tuv = EYE_R + (parallax(toTex(uv)) - EYE_R) / zoom;
+  // Keep the portrait at its native scale as the iris takes over.
+  vec2 tuv = parallax(toTex(uv));
   float d = depthAt(tuv);
   float body = smoothstep(0.22, 0.34, d);
 
@@ -306,20 +304,6 @@ void main() {
     vec4 sr = eyeArt(tuv, EYE_R, spin, lum);
     vec4 s = sl.a > sr.a ? sl : sr;
     col = mix(col, s.rgb, s.a * uEye);
-  }
-
-  // Through the pupil: past the cornea the pupil widens until it is the
-  // whole frame, a black aperture rimmed in crimson. The next scene opens
-  // inside it (Seams), the same way the hero eye opens onto the moon.
-  if (uDive > 0.5) {
-    vec2 pp = (tuv - EYE_R) * vec2(1.0, 1.3333) / IRIS;
-    float pr = length(pp);
-    float open = smoothstep(0.5, 0.86, uDive);
-    float R = mix(0.24, 2.8, open * open);
-    float hole = 1.0 - smoothstep(R * 0.96, R, pr);
-    float lip = exp(-pow((pr - R) / (0.06 * R + 0.01), 2.0)) * open;
-    col = mix(col, vec3(0.012, 0.004, 0.007), hole);
-    col += vec3(1.0, 0.09, 0.13) * lip * 0.75;
   }
 
   float vig = smoothstep(1.1, 0.35, length((uv - vec2(0.5, 0.45)) * vec2(1.0, 0.85)));
@@ -530,7 +514,11 @@ export function ScanPortrait({
 
     const portrait = el.closest<HTMLElement>("[data-portrait]");
     const draw = (now: number) => {
-      if (!ready) return;
+      if (!ready || !cv.width || !cv.height) return;
+      // The passage has covered the portrait. Avoid shading invisible
+      // pixels on a fling, and resume from the current playhead on reverse.
+      const dive = portrait ? eyeDive.get(portrait) ?? 0 : 0;
+      if (dive >= 0.37) return;
       const s = (now - t0) / 1000;
       // on touch, or when the pointer rests, the head drifts on its own
       if (now - lastMove > 1500) {
@@ -575,7 +563,6 @@ export function ScanPortrait({
       gl.uniform1f(U.prog, state.prog);
       gl.uniform1f(U.time, s);
       gl.uniform1f(U.aspect, cv.width / cv.height);
-      const dive = portrait ? eyeDive.get(portrait) ?? 0 : 0;
       const steady = 1 - Math.min(1, dive * 5);
       gl.uniform1f(U.dive, dive);
       gl.uniform1f(U.lens, state.lens * steady);
@@ -589,7 +576,6 @@ export function ScanPortrait({
       gl.uniform2f(U.mouse, state.mx, state.my);
       const [cx, cy] = cover();
       gl.uniform2f(U.cover, cx, cy);
-      if (portrait) irisPx.set(portrait, (0.0158 / (cx * 0.9)) * cv.clientWidth);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       readout(now);
     };
