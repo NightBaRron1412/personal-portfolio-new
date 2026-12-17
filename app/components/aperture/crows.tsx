@@ -15,7 +15,7 @@ type Scene = {
   draw: (c: CanvasRenderingContext2D) => void;
 };
 
-/** Sizes a canvas to its box at up to 2x DPR and keeps the scene told about it. */
+/** Sizes a canvas to its box within a half-megapixel budget and keeps the scene told about it. */
 function useCanvasScene(scene: Scene) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const ctx = useRef<CanvasRenderingContext2D | null>(null);
@@ -26,7 +26,7 @@ function useCanvasScene(scene: Scene) {
     ctx.current = el.getContext("2d");
     const fit = () => {
       const { width, height } = el.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(500000 / (width * height)));
       el.width = Math.max(1, Math.round(width * dpr));
       el.height = Math.max(1, Math.round(height * dpr));
       ctx.current?.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -106,7 +106,7 @@ export function SkyCrows({ className }: { className?: string }) {
     const el = canvas.current;
     const c2d = ctx.current;
     if (!el || !c2d || reduced) return;
-    let visible = true;
+    let visible = false;
     let stop: (() => void) | null = null;
     const run = () => {
       stop?.();

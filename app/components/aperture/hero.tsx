@@ -60,28 +60,32 @@ export function ApertureHero() {
       gsap.set(runway.current, { height: "40svh" });
       const dive = { k: 0, m: 0, h: 0 };
       let moonLoaded = false;
-      const root = document.documentElement;
+      const moon = document.querySelector<HTMLElement>(".ap-lunar-disc");
+      // The stage has reached its final position before the moon becomes
+      // visible. Record that landing once instead of sampling the transformed
+      // canvas on every tween update or invalidating the entire document.
+      let size = 1;
+      const measure = () => {
+        const st = stage.current;
+        if (!st || !moon) return;
+        const width = st.offsetWidth;
+        const height = st.offsetHeight;
+        const radius = (width > height ? height / 2.55 : width / 2) * 1.18;
+        const diameter = Math.min(window.innerWidth * 0.95, window.innerHeight * 0.74);
+        size = diameter / 2 / Math.max(1, radius);
+        moon.style.setProperty("--ap-moon-y", `${window.innerHeight * 0.48}px`);
+        moon.style.setProperty("--ap-moon-d", `${diameter}px`);
+      };
+      measure();
       const fly = () => {
         const eng = engine.current;
-        const st = stage.current;
         if (eng && !moonLoaded) {
           moonLoaded = true;
           eng.loadMoon("/images/blood-moon.webp");
         }
-        if (!st) return;
-        // where the moon sits on screen: the canvas center, at a size that fits
-        const r = st.getBoundingClientRect();
-        const cssScale = r.width / Math.max(1, st.offsetWidth);
-        const landscape = st.offsetWidth > st.offsetHeight;
-        const relPx = (landscape ? st.offsetHeight / 2.55 : st.offsetWidth / 2) * cssScale;
-        const d = Math.min(window.innerWidth * 0.95, window.innerHeight * 0.74);
-        const size = d / 2 / relPx;
         eng?.setZoom(Math.exp(Math.log(40) * dive.k));
         eng?.setMoon(dive.m, size * (0.55 + 0.45 * dive.m));
-        root.style.setProperty("--ap-moon-x", `${(r.left + r.width / 2).toFixed(1)}px`);
-        root.style.setProperty("--ap-moon-y", `${(r.top + r.height / 2).toFixed(1)}px`);
-        root.style.setProperty("--ap-moon-d", `${d.toFixed(1)}px`);
-        root.style.setProperty("--ap-moon-o", dive.h.toFixed(3));
+        moon?.style.setProperty("--ap-moon-o", dive.h.toFixed(3));
       };
       const tl = gsap.timeline({
         defaults: { ease: "none" },
@@ -93,6 +97,7 @@ export function ApertureHero() {
           pinSpacing: false,
           scrub: true,
           invalidateOnRefresh: true,
+          onRefresh: measure,
           onUpdate: (self) => {
             const p = self.progress;
             if (!burst && p > 0.04 && self.direction > 0) {
@@ -152,8 +157,6 @@ export function ApertureHero() {
         // the eye grows under them), and in the pupil's dark the blood moon forms
         // out of glyphs, then resolves into the real moon the page lands on
         .to(dive, { k: 1, duration: 0.42, ease: "power2.in", onUpdate: fly }, 0.08)
-        // the sky's own moon sets, so only one moon is ever on screen
-        .to(section.current?.querySelector(".ap-moon") ?? [], { autoAlpha: 0, duration: 0.12 }, 0.2)
         .to(dive, { m: 1, duration: 0.22, ease: "power1.inOut", onUpdate: fly }, 0.34)
         .to(dive, { h: 1, duration: 0.1, ease: "power1.inOut", onUpdate: fly }, 0.56)
         .to(scene.current, { autoAlpha: 0, duration: 0.12 }, 0.6)
@@ -164,7 +167,7 @@ export function ApertureHero() {
         engine.current?.setSpinSpeed(1);
         engine.current?.setZoom(1);
         engine.current?.setMoon(0);
-        root.style.setProperty("--ap-moon-o", "0");
+        moon?.style.removeProperty("--ap-moon-o");
         tl.scrollTrigger?.kill();
         tl.kill();
         gsap.set(runway.current, { clearProps: "height" });
@@ -228,6 +231,13 @@ export function ApertureHero() {
           ref={copy}
           className="pointer-events-none absolute inset-x-0 bottom-0 z-10 mx-auto max-w-6xl px-5 pb-10 sm:px-8 sm:pb-14 lg:pb-16"
         >
+          <div aria-hidden className="ap-sound-cue"><span className="ap-sound-invite">
+            <svg viewBox="0 0 35 18" width="35" height="18" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+              <path d="M1 9h6m4-2v4m4-8v12m4-14v16m4-12v8m4-5v2m4-1h3" />
+            </svg>
+            <span className="pointer-fine:hidden">Tap for sound</span>
+            <span className="hidden pointer-fine:inline">Click for sound</span></span>
+          </div>
           <h1
             ref={name}
             aria-label="Amir Shetaia"
