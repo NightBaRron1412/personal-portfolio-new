@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Github } from "lucide-react";
+import { ArrowUpRight, Github } from "lucide-react";
+import Link from "next/link";
+import type { Route } from "next";
 import { archive, archiveTags, caseStudies, type CaseStudy } from "@/lib/work";
 import { ScrollTrigger } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
-import { PillLink } from "../ds/pill-link";
+
 import { useMotionGSAP } from "../ds/use-motion";
 import { DEMOS, DEMO_LABEL } from "./case-demos";
 import { storyEnd } from "./seams";
@@ -28,6 +30,19 @@ export function ApProjects() {
   );
 }
 
+// The line stays readable from frame one. Emphasis follows the demonstration.
+const script = {
+  matrix: [
+    "Parallel sums drifted by a few bits.",
+    "I fixed the order of operations so every run agrees.",
+  ],
+  logs: ["Real logs keep changing shape.", "I paired Drain with DeepSeek-R1 to find the patterns."],
+  road: [
+    "Cloud latency costs time on the road.",
+    "I combined camera and OBD-II data on a Raspberry Pi.",
+  ],
+};
+
 function CaseShot({ study, index }: { study: CaseStudy; index: number }) {
   const root = useRef<HTMLElement>(null);
   const svg = useRef<SVGSVGElement>(null);
@@ -48,18 +63,30 @@ function CaseShot({ study, index }: { study: CaseStudy; index: number }) {
       const el = root.current;
       if (!el || reduced) return;
       el.dataset.pin = "on";
+      const phrases = Array.from(el.querySelectorAll<HTMLElement>("[data-phrase]"));
+      const paint = (p: number) => {
+        draw.current?.(p);
+        phrases.forEach((phrase, i) => {
+          const t = Math.max(0, Math.min(1, (p - 0.13 - i * 0.36) / 0.32));
+          const progress = t * t * (3 - 2 * t);
+          phrase.style.setProperty("--read", `${progress * 128 - 14}%`);
+        });
+        el.style.setProperty("--case-progress", String(p));
+      };
       const st = ScrollTrigger.create({
         trigger: el,
         start: "top top",
         end: storyEnd(el),
         invalidateOnRefresh: true,
-        onUpdate: (self) => draw.current?.(self.progress),
-        onRefresh: (self) => draw.current?.(self.progress),
+        onUpdate: (self) => paint(self.progress),
+        onRefresh: (self) => paint(self.progress),
       });
-      draw.current?.(st.progress);
+      paint(st.progress);
       return () => {
         st.kill();
         delete el.dataset.pin;
+        phrases.forEach((phrase) => phrase.style.removeProperty("--read"));
+        el.style.removeProperty("--case-progress");
         draw.current?.(1);
       };
     },
@@ -71,20 +98,21 @@ function CaseShot({ study, index }: { study: CaseStudy; index: number }) {
     <article
       ref={root}
       aria-labelledby={`case-${study.slug}`}
-      className="group/shot relative py-10 data-[pin=on]:h-[192svh] data-[pin=on]:py-0 lg:py-14"
+      className="group/shot relative py-10 data-[pin=on]:h-[199svh] data-[pin=on]:py-0 lg:py-14"
     >
       <div className="ap-track">
         <div
           data-dive-in
           data-dive-out
           data-portal-sel="figure"
-          className="grid items-center gap-6 group-data-[pin=on]/shot:sticky group-data-[pin=on]/shot:top-0 group-data-[pin=on]/shot:h-svh group-data-[pin=on]/shot:content-center lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14"
+          data-case={study.specimen}
+          className="grid items-center gap-6 group-data-[pin=on]/shot:sticky group-data-[pin=on]/shot:top-0 group-data-[pin=on]/shot:h-svh group-data-[pin=on]/shot:content-center lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-10"
         >
-          <figure className="relative overflow-hidden rounded-core bg-[radial-gradient(ellipse_at_center,rgba(240,24,46,0.09),transparent_70%)] p-2 sm:p-3">
+          <figure className="ap-instrument relative">
             <p
               ref={state}
               aria-hidden
-              className="absolute top-3 left-4 z-10 font-mono text-[11px] text-ink-faint sm:top-4 sm:left-5 sm:text-[12px]"
+              className="absolute inset-x-0 bottom-0 z-10 text-center font-mono text-[11px] text-ink-muted sm:text-xs"
             >
               <b className="font-semibold text-ember-text" />
               <span />
@@ -93,55 +121,66 @@ function CaseShot({ study, index }: { study: CaseStudy; index: number }) {
               ref={svg}
               viewBox="0 0 640 440"
               aria-hidden
-              className="block h-auto w-full pt-6 font-mono sm:pt-7"
+              className="block h-auto w-full font-mono"
             />
             <figcaption className="sr-only">{DEMO_LABEL[study.specimen]}</figcaption>
           </figure>
 
-          <div className="min-w-0">
-            <p className="font-mono text-[12px] text-ink-faint">
-              <span className="text-ember-text">Case study {index + 1}</span> · {study.role}
+          <div className="ap-case-copy min-w-0">
+            <p className="flex items-center gap-3 font-mono text-[11px] tracking-wide text-ink-muted sm:text-xs">
+              <span className="text-ember-text">0{index + 1}</span>
+              <span aria-hidden className="ap-case-track" />
+              {study.role}
             </p>
             <h3
               id={`case-${study.slug}`}
-              className="mt-2 font-headline text-[clamp(2rem,4.4vw,4rem)] leading-[1] font-bold tracking-[-0.035em] text-ink"
+              className="mt-2 font-headline text-[clamp(2.8rem,6vw,5rem)] leading-none font-extrabold tracking-[-0.055em] text-ink"
             >
               {name}
               {sub ? <span className="sr-only">: {sub.trim()}</span> : null}
             </h3>
-            <p className="mt-3 max-w-[46ch] font-body text-[15px] leading-relaxed text-ink-muted sm:text-[17px] [@media(max-height:700px)]:hidden">
-              {study.line}
+            <p className="ap-case-line mt-3 max-w-[37ch] font-body text-[clamp(1.0625rem,1.6vw,1.4rem)] leading-snug tracking-[-0.015em]">
+              {script[study.specimen].map((line) => (
+                <span data-phrase key={line}>
+                  {line}{" "}
+                </span>
+              ))}
             </p>
-
-            <dl className="mt-5 grid grid-cols-3 gap-3 sm:mt-7">
+            <dl className="mt-5 grid grid-cols-[auto_auto_auto] justify-between gap-3 sm:mt-7">
               {study.metrics.map((m) => (
-                <div key={m.label} className="min-w-0 border-t border-ember-line pt-3">
+                <div key={m.label} className="min-w-0">
                   <dt className="sr-only">{m.label}</dt>
-                  <dd className="font-headline text-[clamp(1rem,1.6vw,1.6rem)] leading-tight font-bold tracking-[-0.02em] [overflow-wrap:anywhere] text-ember-text">
+                  <dd className="font-headline text-[clamp(1rem,1.6vw,1.5rem)] leading-tight font-bold tracking-[-0.025em] [overflow-wrap:anywhere] text-ember-text">
                     {m.value}
                   </dd>
-                  <dd className="mt-1 font-body text-[12px] leading-snug text-ink-faint sm:text-[13px]">
+                  <dd className="mt-1 max-w-[14ch] font-body text-[12px] leading-snug text-ink-muted sm:text-[13px]">
                     {m.label}
                   </dd>
                 </div>
               ))}
             </dl>
-
-            <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
-              <PillLink
-                href={`/work/${study.slug}`}
-                label="Read the case study"
-                variant="primary"
-              />
-              {study.repo ? (
-                <PillLink
-                  href={study.repo}
-                  label="Code"
-                  meta="GitHub"
-                  variant="tertiary"
-                  icon={<Github className="size-4" />}
+            <div className="mt-5 flex items-center gap-7 font-body text-sm font-semibold text-ink sm:mt-7">
+              <Link
+                href={`/work/${study.slug}` as Route}
+                prefetch={false}
+                className="group flex min-h-11 items-center gap-2 border-b border-ember hover:text-ember-text"
+              >
+                Read the case study
+                <ArrowUpRight
+                  aria-hidden
+                  className="size-4 motion-safe:transition-transform group-hover:translate-x-0.5"
                 />
-              ) : null}
+              </Link>
+              {study.repo && (
+                <a
+                  href={study.repo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-11 items-center gap-2 text-ink-muted hover:text-ink"
+                >
+                  <Github aria-hidden className="size-4" /> Code
+                </a>
+              )}
             </div>
           </div>
         </div>

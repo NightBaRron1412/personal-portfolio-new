@@ -22,7 +22,6 @@ const EM = "var(--ap-ember)";
 const EMT = "var(--ap-ember-text)";
 const INK = "var(--ap-ink)";
 const MUT = "var(--ap-ink-muted)";
-const FAINT = "var(--ap-ink-faint)";
 const LINE = "var(--ap-hairline-strong)";
 const PAINT = new Set(["fill", "stroke"]);
 
@@ -54,280 +53,194 @@ function setState(state: HTMLElement, strong: string, rest: string) {
   if (s.textContent !== rest) s.textContent = rest;
 }
 
-/** OptVerse: eight threads race to a sum whose last bits drift; a fixed reduction tree locks it. */
+/** Eight OpenMP lanes. Each pair meets at exactly one reduction node. */
 const optverse: DemoMount = (svg, state) => {
-  const leaves = Array.from({ length: 8 }, (_, i) => ({ x: 60 + i * 74, y: 64 }));
-  const pairs: [{ x: number; y: number }, { x: number; y: number }][] = [];
-  let lvl = leaves.map((l) => ({ ...l }));
-  let y = 136;
-  while (lvl.length > 1) {
-    const next: { x: number; y: number }[] = [];
-    for (let i = 0; i < lvl.length; i += 2) {
-      const n = { x: (lvl[i].x + lvl[i + 1].x) / 2, y };
-      pairs.push([lvl[i], n], [lvl[i + 1], n]);
-      next.push(n);
-    }
-    lvl = next;
-    y += 62;
-  }
-  const root = lvl[0];
-  const wires = pairs.map(([a, b]) =>
-    el(svg, "path", {
-      d: `M${a.x},${a.y + 14}C${a.x},${(a.y + b.y) / 2} ${b.x},${(a.y + b.y) / 2} ${b.x},${b.y - 8}`,
-      fill: "none",
-      stroke: EM,
-      "stroke-width": 1.6,
-      opacity: 0,
-    })
-  );
-  const nodes = pairs
-    .filter((_, i) => i % 2)
-    .map(([, b]) => el(svg, "circle", { cx: b.x, cy: b.y, r: 6, fill: EM, opacity: 0 }));
-  leaves.forEach((l, i) => {
-    el(svg, "rect", {
-      x: l.x - 30,
-      y: l.y - 15,
-      width: 60,
-      height: 30,
-      rx: 6,
-      fill: "rgba(127,127,127,.06)",
-      stroke: LINE,
-    });
-    el(
-      svg,
-      "text",
-      { x: l.x, y: l.y + 4, "text-anchor": "middle", fill: FAINT, "font-size": 12 },
-      `T${i}`
+  const band = el(svg, "g", { fill: "none" });
+  const paths = Array.from({ length: 8 }, (_, i) => {
+    const x = 54 + i * 76;
+    el(svg, "text", { x, y: 46, fill: MUT, "text-anchor": "middle", "font-size": 17 }, `T${i}`);
+    return Array.from({ length: 7 }, (_, j) =>
+      el(band, "path", {
+        stroke: j === 3 ? INK : EM,
+        "stroke-width": j === 3 ? 1.8 : 1,
+        opacity: j === 3 ? 0.92 : 0.48,
+      })
     );
   });
-  const sparks = Array.from({ length: 8 }, () =>
-    el(svg, "circle", { r: 4, fill: EMT, opacity: 0 })
-  );
-  const RACE = [
-    "0.60000000000000009",
-    "0.59999999999999998",
-    "0.60000000000000009",
-    "0.60000000000000020",
-    "0.59999999999999987",
-  ];
-  const runs = RACE.map((_, i) =>
-    el(svg, "text", { x: 36, y: 336 + i * 20, fill: FAINT, "font-size": 13 }, "")
-  );
-  const verdict = el(
-    svg,
-    "text",
-    { x: 604, y: 430, "text-anchor": "end", fill: EMT, "font-size": 12 },
-    ""
-  );
+  const runs = ["09", "98", "09", "20", "87"].map((_, i) => {
+    const x = 112 + i * 104;
+    el(svg, "path", { d: `M320 286 Q320 313 ${x} 339`, fill: "none", stroke: LINE });
+    return el(svg, "text", { x, y: 366, "text-anchor": "middle", "font-size": 22, fill: INK });
+  });
+  const nucleus = el(svg, "circle", { cx: 320, cy: 286, r: 6, fill: INK });
+  const ring = el(svg, "circle", { cx: 320, cy: 286, r: 12, fill: "none", stroke: EM });
+  const bits = ["09", "98", "09", "20", "87"];
   return (p) => {
-    const race = ss(0, 0.3, p);
-    const order = ss(0.38, 0.68, p);
-    const lock = ss(0.72, 0.84, p) > 0.5;
-    sparks.forEach((c, i) => {
-      const t = (p * 9 + i * 0.37) % 1;
-      const l = leaves[(i * 5 + Math.floor(p * 40)) % 8];
-      c.setAttribute("cx", String(l.x + (root.x - l.x) * t));
-      c.setAttribute("cy", String(l.y + (root.y - l.y) * t));
-      c.setAttribute("opacity", String((1 - order) * race * 0.9));
+    const lock = ss(0.17, 0.82, p);
+    paths.forEach((strands, i) => {
+      const x = 54 + i * 76;
+      const pair = 92 + Math.floor(i / 2) * 152;
+      const half = i < 4 ? 168 : 472;
+      strands.forEach((path, j) => {
+        const k = j - 3;
+        const bend = (1 - lock) * Math.sin(i * 5 + 9 * p + k * 0.22) * 102;
+        const dx = pair + bend + k * 2;
+        const end = half - bend * 0.9 + k * 3;
+        path.setAttribute(
+          "d",
+          `M${x + k * 1.5} 66 C${x + k * 6} 108 ${dx} 96 ${dx} 136 S${end} 176 ${end} 206 C${end} ${269 + k * 6} 320 226 320 286`
+        );
+      });
     });
-    wires.forEach((w, i) => {
-      const a = (i / wires.length) * 0.8;
-      w.setAttribute("opacity", String(ss(a, a + 0.2, order)));
+    ring.setAttribute("r", String(12 + 15 * lock));
+    nucleus.setAttribute("r", String(4 + 4 * lock));
+    runs.forEach((run, i) => {
+      const matches = i === 0 || i === 2 || p > 0.49 + i * 0.073;
+      const text = "…" + (matches ? bits[0] : bits[i]);
+      if (run.textContent !== text) run.textContent = text;
+      paint(run, "fill", matches ? INK : EMT);
     });
-    nodes.forEach((n, i) => {
-      const a = (i / nodes.length) * 0.8;
-      n.setAttribute("opacity", String(ss(a, a + 0.2, order)));
-    });
-    const shown = Math.min(5, Math.floor((p * 5) / 0.84) + 1);
-    runs.forEach((r, i) => {
-      if (i >= shown) {
-        r.textContent = "";
-        return;
-      }
-      const v = lock ? RACE[0] : RACE[i];
-      r.textContent = `run ${i + 1}  sum = ${v}`;
-      paint(r, "fill", lock ? INK : v === RACE[0] ? FAINT : EMT);
-    });
-    verdict.textContent = lock ? "5 / 5 runs identical · bit-exact" : "";
-    if (lock) setState(state, "LOCKED", " · fixed reduction order");
-    else if (order > 0.1) setState(state, "", "fixing the reduction order");
-    else setState(state, "", "threads finish in any order: the last bits drift");
+    if (p >= 0.8) setState(state, "Bit-exact", " · five identical results");
+    else if (p > 0.25) setState(state, "", "Fixing the reduction order");
+    else setState(state, "", "Same inputs, different last digits");
   };
 };
 
-/** DeepParse: raw lines stream in, the variable fields are masked, and they fold into templates. */
+/** Route seven events to three templates. Preserve identity along each curve. */
 const deepparse: DemoMount = (svg, state) => {
-  const LOGS: (string | [string])[][] = [
-    ["Connection from ", ["10.0.4.17"], " closed after ", ["312"], " ms"],
-    ["Block ", ["blk_-1608999687"], " replicated to ", ["3"], " nodes"],
-    ["Connection from ", ["172.16.0.9"], " closed after ", ["48"], " ms"],
-    ["User ", ["amir"], " failed login from ", ["10.0.9.2"]],
-    ["Block ", ["blk_7503483334"], " replicated to ", ["2"], " nodes"],
-    ["Connection from ", ["10.1.1.40"], " closed after ", ["1207"], " ms"],
-    ["User ", ["root"], " failed login from ", ["192.168.1.5"]],
-  ];
-  const rows = LOGS.map((parts, i) => {
-    const t = el(svg, "text", { x: 28, y: 58 + i * 29, "font-size": 13.5, fill: INK });
-    const vars: { span: SVGTSpanElement; raw: string }[] = [];
-    for (const part of parts) {
-      const isVar = Array.isArray(part);
-      const span = el(t, "tspan", { fill: isVar ? EMT : MUT }, isVar ? part[0] : part);
-      if (isVar) vars.push({ span, raw: part[0] });
-    }
-    return { t, vars };
-  });
-  el(svg, "line", { x1: 24, x2: 616, y1: 266, y2: 266, stroke: LINE });
-  const TPL: [string, number][] = [
-    ["Connection from <*> closed after <*> ms", 3],
-    ["Block <*> replicated to <*> nodes", 2],
-    ["User <*> failed login from <*>", 2],
-  ];
-  const groups = TPL.map(([text, n], i) => {
-    const g = el(svg, "g", { opacity: 0 });
-    el(g, "rect", {
-      x: 24,
-      y: 284 + i * 44,
-      width: 592,
-      height: 32,
-      rx: 6,
-      fill: "rgba(240,24,46,.10)",
+  const inputs = [
+    ["CONNECT", "10.0.4.17", 0],
+    ["BLOCK", "bf72093", 1],
+    ["CONNECT", "10.1.4.62", 0],
+    ["LOGIN", "amir", 2],
+    ["BLOCK", "0fe32c1", 1],
+    ["CONNECT", "10.1.1.40", 0],
+    ["LOGIN", "root", 2],
+  ] as const;
+  const routes = inputs.map(([kind, value, group], i) => {
+    const y = 68 + i * 48,
+      dest = 118 + group * 96;
+    const row = el(svg, "text", { x: 14, y: y + 6, "font-size": 18, fill: INK });
+    el(row, "tspan", {}, kind + " ");
+    const field = el(row, "tspan", { fill: EMT }, value);
+    const d = `M219 ${y} C315 ${y} 320 ${dest} 418 ${dest}`;
+    el(svg, "path", { d, stroke: LINE, fill: "none" });
+    const line = el(svg, "path", {
+      d,
       stroke: EM,
-      "stroke-opacity": 0.5,
+      "stroke-width": 2,
+      pathLength: 1,
+      "stroke-dasharray": 1,
+      fill: "none",
     });
-    el(g, "text", { x: 38, y: 305 + i * 44, "font-size": 13, fill: INK }, text);
-    el(
-      g,
-      "text",
-      { x: 602, y: 305 + i * 44, "font-size": 12, fill: EMT, "text-anchor": "end" },
-      `×${n}`
-    );
+    const tip = el(svg, "circle", { r: 3.5, fill: INK });
+    return { field, value, line, tip, y, dest };
+  });
+  const labels = ["CONNECT <*>", "BLOCK <*>", "LOGIN <*>"].map((text, i) => {
+    const y = 118 + i * 96;
+    const g = el(svg, "g", {});
+    el(g, "text", { x: 438, y: y + 7, fill: INK, "font-size": 21 }, text);
+    el(g, "text", { x: 438, y: y + 31, fill: EMT, "font-size": 16 }, i ? "2 events" : "3 events");
     return g;
   });
   return (p) => {
-    const read = ss(0, 0.3, p);
-    const mask = ss(0.3, 0.6, p);
-    const group = ss(0.6, 0.85, p);
-    rows.forEach(({ t, vars }, i) => {
-      const a = (i / rows.length) * 0.9;
-      t.setAttribute("opacity", String(ss(a, a + 0.12, read) * (1 - group * 0.65)));
-      vars.forEach(({ span, raw }, j) => {
-        const v = mask > i * 0.1 + j * 0.05 ? "<*>" : raw;
-        if (span.textContent !== v) span.textContent = v;
-      });
+    routes.forEach(({ field, value, line, tip, y, dest }, i) => {
+      const a = i * 0.052;
+      const t = ss(a, a + 0.58, p);
+      const u = 1 - t;
+      const text = t > 0.45 ? "<*>" : value;
+      if (field.textContent !== text) field.textContent = text;
+      line.setAttribute("stroke-dashoffset", String(u));
+      tip.setAttribute(
+        "cx",
+        String(219 * u ** 3 + 945 * u * u * t + 960 * u * t * t + 418 * t ** 3)
+      );
+      tip.setAttribute("cy", String(y + (dest - y) * (3 * t * t - 2 * t ** 3)));
     });
-    groups.forEach((g, i) =>
-      g.setAttribute("opacity", String(ss(i * 0.25, i * 0.25 + 0.4, group)))
-    );
-    if (group > 0.6) setState(state, "3 templates", " from 7 lines");
-    else if (mask > 0.05) setState(state, "", "R1 + Drain mark the variable fields");
-    else setState(state, "", "raw logs streaming in");
+    labels.forEach((label, i) => {
+      const t = ss(0.23 + i * 0.12, 0.63 + i * 0.12, p);
+      label.setAttribute("opacity", String(0.23 + 0.77 * t));
+      label.setAttribute("transform", `translate(${(1 - t) * 14} 0)`);
+    });
+    if (p > 0.78) setState(state, "3 templates", " from 7 events");
+    else if (p > 0.2) setState(state, "", "Masking the variable fields");
+    else setState(state, "", "Reading the event stream");
   };
 };
 
-/** VehiPlus: the camera finds a car, OBD-II shows the slowdown, the alert fires inside 100 ms. */
+/** Perspective lane markers pass beneath the camera as the leading car slows. */
 const vehiplus: DemoMount = (svg, state) => {
-  el(svg, "rect", {
-    x: 24,
-    y: 20,
-    width: 300,
-    height: 220,
-    rx: 10,
-    fill: "rgba(127,127,127,.05)",
-    stroke: LINE,
+  const defs = el(svg, "defs", {});
+  const dusk = el(defs, "radialGradient", { id: "road-horizon" });
+  el(dusk, "stop", { offset: 0, "stop-color": "#e61938", "stop-opacity": 0.7 });
+  el(dusk, "stop", { offset: 1, "stop-color": "#770514", "stop-opacity": 0 });
+  el(svg, "ellipse", { cx: 320, cy: 156, rx: 313, ry: 150, fill: "url(#road-horizon)" });
+  let skyline = "M0 158";
+  for (let i = 0; i < 64; i++) {
+    const h = (0.3 + 0.7 * Math.abs(Math.sin(i * 23))) * Math.abs(i - 32) * 2.2;
+    skyline += `V${158 - h}h10`;
+  }
+  el(svg, "path", { d: skyline + "V160H0Z", fill: "#090609" });
+  for (const sign of [-1, 1]) {
+    for (let i = 0; i < 16; i++) {
+      el(svg, "path", {
+        d: `M320 157L${320 + sign * (135 + i * 34)} 391`,
+        stroke: i === 6 ? EMT : EM,
+        opacity: i === 6 ? 0.8 : 0.13,
+      });
+    }
+  }
+  const stripes = Array.from({ length: 12 }, () => el(svg, "path", { fill: MUT }));
+  const car = el(svg, "g", {});
+  el(car, "path", {
+    d: "M-87 22L-91 -10Q-92 -23 -70 -27L-53 -52Q-46 -61 0 -61Q46 -61 53 -52L70 -27Q92 -23 91 -10L87 22L83 26V37H61V29H-61V37H-83V26Z",
+    fill: "#09070a",
+    stroke: "#ad9298",
+    "stroke-width": 1.4,
   });
-  el(svg, "text", { x: 36, y: 42, "font-size": 12, fill: FAINT }, "Pi camera · road ahead");
-  el(svg, "path", {
-    d: "M174,78 L56,232 M174,78 L292,232",
-    stroke: LINE,
-    "stroke-width": 2,
+  el(car, "path", { d: "M-58 -29L-45 -50Q0 -58 45 -50L58 -29Z", fill: "#38161e" });
+  el(car, "path", {
+    d: "M-83 14Q0 27 83 14M-78 -22Q0 -18 78 -22",
+    stroke: "#773443",
     fill: "none",
   });
-  const car = el(svg, "rect", { rx: 4, fill: "rgba(127,127,127,.35)" });
-  const box = el(svg, "rect", { fill: "none", stroke: EM, "stroke-width": 2, opacity: 0 });
-  const tag = el(svg, "text", { "font-size": 11, fill: EMT, opacity: 0 }, "car 0.94");
-  el(svg, "rect", {
-    x: 340,
-    y: 20,
-    width: 276,
-    height: 220,
-    rx: 10,
-    fill: "rgba(127,127,127,.05)",
-    stroke: LINE,
+  const lamps = el(car, "path", {
+    d: "M-84 -13L-47 -10L-37 -2L-79 -5ZM84 -13L47 -10L37 -2L79 -5Z",
+    fill: EM,
   });
-  el(svg, "text", { x: 352, y: 42, "font-size": 12, fill: FAINT }, "OBD-II · speed km/h");
-  const trace = el(svg, "path", { fill: "none", stroke: EM, "stroke-width": 2 });
-  const speed = el(
+  el(car, "path", { d: "M-72 -10H-47M72 -10H47", stroke: "#fff5f0", "stroke-width": 2 });
+  const brackets = el(car, "path", {
+    d: "M-108 -53V-76H-82M82 -76H108V-53M-108 30V53H-82M82 53H108V30",
+    stroke: EMT,
+    fill: "none",
+    "stroke-width": 2,
+  });
+  const warning = el(
     svg,
     "text",
-    { x: 604, y: 42, "font-size": 12, fill: INK, "text-anchor": "end" },
-    ""
+    { x: 320, y: 69, "font-size": 22, "text-anchor": "middle", "letter-spacing": 3, fill: EMT },
+    "COLLISION RISK"
   );
-  el(svg, "text", { x: 24, y: 284, "font-size": 12, fill: FAINT }, "sensor → alert");
-  el(svg, "rect", { x: 24, y: 294, width: 592, height: 16, rx: 4, fill: "rgba(127,127,127,.10)" });
-  const bar = el(svg, "rect", { x: 24, y: 294, width: 0, height: 16, rx: 4, fill: EM });
-  const ms = el(
-    svg,
-    "text",
-    { x: 616, y: 284, "font-size": 12, fill: INK, "text-anchor": "end" },
-    ""
-  );
-  const alert = el(svg, "g", { opacity: 0 });
-  el(alert, "rect", {
-    x: 24,
-    y: 336,
-    width: 592,
-    height: 64,
-    rx: 10,
-    fill: "rgba(240,24,46,.16)",
-    stroke: EM,
-  });
-  el(
-    alert,
-    "text",
-    { x: 44, y: 374, "font-size": 16, fill: INK, "font-weight": 600 },
-    "Collision warning · brake"
-  );
-  el(
-    alert,
-    "text",
-    { x: 596, y: 374, "font-size": 13, fill: EMT, "text-anchor": "end" },
-    "MQTT → dashboard"
-  );
-  const kmh = (t: number) => 82 - 30 * ss(0.55, 0.8, t);
   return (p) => {
-    const near = ss(0.15, 0.7, p);
-    const w = 48 + near * 70;
-    const h = 34 + near * 50;
-    const cy = 150 + near * 30;
-    car.setAttribute("x", String(174 - w / 2));
-    car.setAttribute("y", String(cy - h / 2));
-    car.setAttribute("width", String(w));
-    car.setAttribute("height", String(h));
-    const seen = ss(0.25, 0.35, p);
-    box.setAttribute("x", String(174 - w / 2 - 8));
-    box.setAttribute("y", String(cy - h / 2 - 8));
-    box.setAttribute("width", String(w + 16));
-    box.setAttribute("height", String(h + 16));
-    box.setAttribute("opacity", String(seen));
-    tag.setAttribute("x", String(174 - w / 2 - 8));
-    tag.setAttribute("y", String(cy - h / 2 - 14));
-    tag.setAttribute("opacity", String(seen));
-    let d = "";
-    const N = 60;
-    for (let i = 0; i <= N; i++) {
-      const t = (i / N) * p;
-      const v = kmh(t) + Math.sin(t * 60) * 1.5;
-      d += `${i ? "L" : "M"}${(352 + (i / N) * 252).toFixed(1)},${(232 - v * 1.6).toFixed(1)}`;
-    }
-    trace.setAttribute("d", d);
-    speed.textContent = `${Math.round(kmh(p))} km/h`;
-    const t = Math.round(86 * ss(0.35, 0.6, p));
-    bar.setAttribute("width", String((592 * t) / 100));
-    ms.textContent = t >= 86 ? "inside the 100 ms budget" : t ? "measuring" : "";
-    alert.setAttribute("opacity", String(ss(0.6, 0.66, p)));
-    if (p > 0.66) setState(state, "ALERT", " · in budget");
-    else if (seen > 0.5) setState(state, "", "object detected · YOLO on the Pi");
-    else setState(state, "", "reading OBD-II and the camera");
+    stripes.forEach((path, i) => {
+      const t = (((i % 6) + p * 2.7) / 6) % 1;
+      const a = t * t,
+        b = (t + 0.079) ** 2;
+      const sign = i < 6 ? -1 : 1;
+      path.setAttribute(
+        "d",
+        `M${320 + sign * 185 * a} ${157 + 230 * a}l${sign * 12 * a} 0L${320 + sign * 197 * b} ${157 + 230 * b}h${-sign * 12 * b}Z`
+      );
+      path.setAttribute("opacity", String(0.8 * (1 - ss(0.86, 1, t))));
+    });
+    const near = ss(0.04, 0.9, p);
+    car.setAttribute("transform", `translate(320 ${170 + 99 * near}) scale(${0.42 + near * 1.01})`);
+    brackets.setAttribute("opacity", String(ss(0.24, 0.45, p)));
+    lamps.setAttribute("opacity", String(0.48 + 0.52 * ss(0.4, 0.6, p)));
+    warning.setAttribute("opacity", String(ss(0.55, 0.72, p)));
+    if (p > 0.66) setState(state, "Brake warning", " · under 100 ms");
+    else if (p > 0.31) setState(state, "YOLO", " · vehicle detected");
+    else setState(state, "", "Reading OBD-II and the camera");
   };
 };
 
@@ -342,5 +255,5 @@ export const DEMO_LABEL: Record<Specimen, string> = {
   matrix:
     "Eight threads add the same numbers; in any order the last digits drift between runs. With a fixed reduction tree all five runs return 0.60000000000000009, bit for bit.",
   logs: "Seven raw log lines have their variable fields masked and fold into three templates.",
-  road: "The Pi camera boxes a car ahead, OBD-II shows speed dropping from 82 to 52 km/h, and a collision warning fires inside the 100 ms budget.",
+  road: "The Pi camera boxes a car ahead, the gap closes, and a collision warning fires inside the 100 ms budget.",
 };
