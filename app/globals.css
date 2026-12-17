@@ -2603,6 +2603,9 @@ html[data-seams] [data-portrait] {
   background: transparent;
   mask-image: radial-gradient(ellipse 50% 46% at 50% 45%, black 69%, transparent 100%);
 }
+html[data-seams] [data-portrait] > div {
+  mask-image: var(--iris-mask, none);
+}
 html[data-seams] [data-ab-stage] :is([data-reel-window], figcaption, [data-portrait] canvas ~ *) {
   opacity: var(--about-ink, 1);
 }
