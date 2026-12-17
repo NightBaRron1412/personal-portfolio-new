@@ -1,116 +1,148 @@
-// Same three curved blades as mangekyo() in the portrait shader, drawn on
-// the passage surface once the corneal reflection has caught the light.
+type Point = { x: number; y: number };
+type Grain = Point & { seed: number; ink: number };
 const tau = Math.PI * 2;
-const smooth = (a: number, b: number, p: number) => {
+function smooth(a: number, b: number, p: number) {
   const t = Math.max(0, Math.min(1, (p - a) / (b - a)));
   return t * t * (3 - 2 * t);
-};
-
-function blades() {
-  const shape = new Path2D();
-  for (let i = 0; i < 3; i++) {
-    for (let j = 0; j <= 96; j++) {
-      const r = (1 - Math.abs(j / 48 - 1)) * 0.94;
-      const width = 0.044 + 0.175 * Math.sin(r / 0.94 * Math.PI);
-      const a = (i + 0.5 + 0.62 * r + (j < 48 ? width : -width)) * tau / 3;
-      shape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-    }
-    shape.closePath();
-  }
-  return shape;
 }
 
-let pattern: Path2D | undefined;
+// Sample the existing poster, never a WebGL readback. Coordinates are
+// relative to the right-hand iris and follow the portrait's 90% crop.
+export function portraitGrains(photo: HTMLImageElement) {
+  if (!photo.naturalWidth) return [];
+  const sample = document.createElement("canvas");
+  const ctx = sample.getContext("2d");
+  if (!ctx) return [];
+  const w = sample.width = 84;
+  const h = sample.height = 112;
+  ctx.drawImage(photo, -w / 18, -h / 18, w / 0.9, h / 0.9);
+  const pixels = ctx.getImageData(0, 0, w, h).data;
+  sample.width = sample.height = 0;
+  const grains: Grain[] = [];
+  for (let i = 0; i < w * h; i++) {
+    const x = (i % w + 0.5) / w - 0.5309;
+    const y = (Math.floor(i / w) + 0.5) / h - 0.4468;
+    const value = pixels[i * 4];
+    if (value < 22 || Math.hypot(x * 2, y * 2.2) > 0.96) continue;
+    const seed = (i * 0.6180339) % 1;
+    const ink = pixels[i * 4 + 1] < value * 0.6 ? 0 : value > 140 ? 2 : 1;
+    grains.push({ x, y: y * 4 / 3, ink, seed });
+  }
+  return grains;
+}
 
+// Travel along the optic axis. The portrait dissolves inward, then the
+// camera overtakes the threads and follows them out to the silicon.
+// Everything is a function of scroll, including the apparent motion blur.
 export function irisFlight(
-  ctx: CanvasRenderingContext2D | null,
-  width: number,
-  height: number,
-  origin: { x: number; y: number; size: number },
+  ctx: CanvasRenderingContext2D,
+  origin: Point & { size: number },
+  target: Point,
+  grains: Grain[],
   p: number
 ) {
-  const travel = smooth(0.23, 0.74, p);
-  const x = origin.x + (width / 2 - origin.x) * travel;
-  const y = origin.y + (height / 2 - origin.y) * travel;
-  const far = Math.hypot(width, height) / 2;
-  const r = origin.size / 2 + far * 1.6 * Math.pow(Math.max(0, (p - 0.1) / 0.9), 2.65);
-  const pupil = r * (0.26 + 0.54 * smooth(0.48, 0.98, p));
-  const opening = pupil * smooth(0.36, 0.68, p);
-  if (ctx) {
-    ctx.save();
-    ctx.resetTransform();
-    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-    ctx.restore();
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(r, r);
-    const spin = 0.92 + 1.36 * smooth(0, 0.85, p);
-    ctx.rotate(spin);
+  const { a, d } = ctx.getTransform();
+  const w = ctx.canvas.width / a;
+  const h = ctx.canvas.height / d;
+  const portraitWidth = origin.size / 0.036;
+  const travel = smooth(0.32, 0.76, p);
+  const x = origin.x + (target.x - origin.x) * travel;
+  const y = origin.y + (target.y - origin.y) * travel;
+  ctx.clearRect(0, 0, w, h);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalCompositeOperation = "lighter";
 
-    // The outer edge falls into shadow before it leaves the photograph.
-    const iris = ctx.createRadialGradient(0, 0, 0, 0, 0, 1.2);
-    iris.addColorStop(0, "#080206");
-    iris.addColorStop(0.22, "#24030b");
-    iris.addColorStop(0.31, "#ea2437");
-    iris.addColorStop(0.46, "#8c071b");
-    iris.addColorStop(0.65, "#ae1021");
-    iris.addColorStop(0.82, "#540411");
-    iris.addColorStop(0.92, "#110207");
-    iris.addColorStop(1, "#06040600");
-    ctx.fillStyle = iris;
-    ctx.fillRect(-1.2, -1.2, 2.4, 2.4);
+  // Break the scan into flecks from the outside in. The bridge of the
+  // glasses and the highlights in the eyes are the last points to leave.
+  if (p < 0.58) {
+    const pitch = portraitWidth / 84;
+    for (const g of grains) {
+      const start = 0.24 - 0.33 * Math.hypot(g.x, g.y) + g.seed * 0.13;
+      const age = smooth(start, start + 0.21, p);
+      if (age >= 1) continue;
+      const curl = age * (1.6 + g.seed * 1.9);
+      const co = Math.cos(curl), si = Math.sin(curl);
+      const k = portraitWidth * (1 - age);
+      const dx = (g.x * co - g.y * si) * k + (g.seed - 0.5) * pitch * 0.77;
+      const dy = (g.y * co + g.x * si) * k;
+      const size = Math.max(0.8, pitch * (0.51 - age * 0.3));
+      ctx.globalAlpha = (0.42 + g.seed * 0.58) * (1 - age);
+      ctx.fillStyle = age > 0.16 || g.ink === 0 ? "#fc1232" : g.ink === 2 ? "#ffe1dc" : "#af4852";
+      ctx.fillRect(dx - size / 2, dy - size / 2, size, size);
+    }
+  }
 
-    // Fixed angular samples hold their positions through reversals.
-    for (let layer = 0; layer < 3; layer++) {
-      ctx.strokeStyle = ["#30000c88", "#ff64733b", "#ff96962b"][layer];
-      ctx.lineWidth = [0.009, 0.004, 0.002][layer];
-      ctx.beginPath();
-      for (let i = 0; i < 240; i++) {
-        const seed = (i * 0.618034 + layer * 0.31) % 1;
-        const a = tau * (i + seed) / 240;
-        const end = 0.56 + seed * 0.34;
-        const bend = 0.07 * Math.sin(a * 33 + layer);
-        ctx.moveTo(Math.cos(a) * 0.25, Math.sin(a) * 0.25);
-        ctx.quadraticCurveTo(Math.cos(a + bend) * 0.46, Math.sin(a + bend) * 0.46,
-          Math.cos(a) * end, Math.sin(a) * end);
+  const enter = smooth(0.21, 0.54, p);
+  const exit = smooth(0.49, 0.88, p);
+  const drive = enter * (1 - exit);
+  const lens = Math.min(w, h) * 0.28;
+  const light = ctx.createRadialGradient(0, 0, 0, 0, 0, lens * 2.4);
+  light.addColorStop(0, "#15000800");
+  light.addColorStop(0.12, "#a9042077");
+  light.addColorStop(0.34, "#7c081f52");
+  light.addColorStop(1, "#45000800");
+  ctx.globalAlpha = drive;
+  ctx.fillStyle = light;
+  ctx.fillRect(-x, -y, w, h);
+
+  // Project a ribbon through successive depths. Its three folds follow
+  // the iris blades, then unwind around the first die. No logo is scaled.
+  const projection = lens * (0.012 + 0.988 * enter);
+  const turn = p * 3.8;
+  const twist = 2.6 * (1 - exit);
+  function point(a: number, t: number, side: number, offset: number) {
+    const z = 1 - t;
+    const r = projection / (z * 3.2 + 0.039);
+    const drift = Math.sin(t * 5 + turn) * 0.21;
+    const theta = a + twist * t * t + drift + side * (0.22 + z * 0.47);
+    const rho = r * (1 + side * 0.46 + offset * 0.09);
+    return {
+      x: Math.cos(theta) * rho - r * z * 0.53,
+      y: Math.sin(theta) * rho * (1 - exit * 0.44) + r * z * 0.22,
+    };
+  }
+  if (drive > 0) {
+    for (let arm = 0; arm < 3; arm++) {
+      const a = arm * tau / 3 + turn;
+      for (let j = 0; j < 84; j++) {
+        const seed = (j * 0.75487766) % 1;
+        const side = j / 42 - 1;
+        const ripple = Math.sin(j * 0.27 + turn * 2);
+        const t0 = ((j * 0.56984029 + 2.4 * p) % 1) * 1.6 - 0.6;
+        const fade = smooth(-0.6, -0.15, t0) * (1 - smooth(0.74, 1, t0));
+        const silk = j % 3 === 0;
+        ctx.globalAlpha = drive * fade * (0.4 + 0.6 * seed);
+        ctx.lineWidth = silk ? (1.2 + seed * 10) : (0.65 + seed);
+        ctx.strokeStyle = silk ? "#c30b232c" : j % 13 === 0 ? "#ffafa889" : "#f5143682";
+        ctx.beginPath();
+        for (let k = 0; k <= 15; k++) {
+          const t = Math.min(1, Math.max(0, t0 + k / 15 * (0.18 + seed * 0.43)));
+          const q = point(a, t, side + 0.11 * ripple, seed);
+          ctx.lineTo(q.x, q.y);
+        }
+        ctx.stroke();
       }
+    }
+
+    // Short bright flecks overtake the longer, dimmer fibers.
+    for (let j = 0; j < 540; j++) {
+      const seed = (j * 0.61803399) % 1;
+      const t = (seed + p * 2.35) % 1;
+      const z = 1 - t;
+      const a = j * 2.784 + turn;
+      const r = (0.06 + (j * 0.1279) % 1) * projection / (2.2 * z + 0.05);
+      const length = r * (0.003 + 0.016 * t * t);
+      const dx = Math.cos(a) * r;
+      const dy = Math.sin(a) * r;
+      ctx.globalAlpha = drive * smooth(0, 0.18, t) * smooth(0, 0.11, z);
+      ctx.strokeStyle = j % 8 ? "#fa213996" : "#ffcac4bd";
+      ctx.lineWidth = 0.8 + seed;
+      ctx.beginPath();
+      ctx.moveTo(dx, dy);
+      ctx.lineTo(dx + Math.cos(a + 0.45) * length, dy + Math.sin(a + 0.45) * length);
       ctx.stroke();
     }
-    ctx.fillStyle = "#070306";
-    ctx.fill(pattern ??= blades());
-    // Let the highlight on the glasses travel over the cornea. The
-    // reflection stays in world space as the pigment turns beneath it.
-    ctx.rotate(-spin);
-    ctx.globalAlpha = smooth(0.17, 0.33, p) * (1 - smooth(0.38, 0.62, p));
-    const shine = ctx.createRadialGradient(-0.23, -0.46, 0, -0.23, -0.46, 0.5);
-    shine.addColorStop(0, "#fff4fa52");
-    shine.addColorStop(0.7, "#f8d5e216");
-    shine.addColorStop(1, "#cabacf00");
-    ctx.fillStyle = shine;
-    ctx.fillRect(-0.75, -1, 1.1, 1.1);
-    ctx.beginPath();
-    ctx.arc(-0.09, -0.1, 0.47, 3.84, 4.52);
-    ctx.strokeStyle = "#ffeef35c";
-    ctx.lineWidth = 0.018;
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = "#070306";
-    ctx.beginPath();
-    ctx.arc(0, 0, pupil / r + 0.012, 0, tau);
-    ctx.fill();
-    if (opening > 0) {
-      const rim = ctx.createRadialGradient(0, 0, opening / r, 0, 0, opening / r + 0.055);
-      rim.addColorStop(0, "#f7334c88");
-      rim.addColorStop(1, "#a5001100");
-      ctx.fillStyle = rim;
-      ctx.fillRect(-1, -1, 2, 2);
-      ctx.fillStyle = "#000";
-      ctx.globalCompositeOperation = "destination-out";
-      ctx.beginPath();
-      ctx.arc(0, 0, opening / r, 0, tau);
-      ctx.fill();
-    }
-    ctx.restore();
   }
-  return { x, y, opening };
+  ctx.restore();
 }

@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { useMotionGSAP } from "../ds/use-motion";
 import { passage } from "./passage";
-import { irisFlight } from "./iris-flight";
+import { irisFlight, portraitGrains } from "./iris-flight";
 import { eyeDive } from "./about-story";
 
 // The last small viewport of every story belongs to the shared iris.
@@ -82,6 +82,11 @@ export function Seams() {
     const variants: number[] = [];
     const cuts: ScrollTrigger[] = [];
     const portrait = document.querySelector<HTMLElement>("[data-portrait]");
+    const photo = portrait?.querySelector("img");
+    let grains: ReturnType<typeof portraitGrains> = [];
+    const sample = () => { if (photo) grains = portraitGrains(photo); };
+    if (photo?.complete) sample();
+    else photo?.addEventListener("load", sample, { once: true });
     const origins = new Map<HTMLElement, ReturnType<typeof focus>>();
     const previous = new Map<HTMLElement, string>();
     const ridge = document.querySelector<HTMLElement>(".ap-ridge > div");
@@ -115,7 +120,7 @@ export function Seams() {
         if (!caption && i > 0 && !last) {
           // Words never cross words: the outgoing scene's copy is gone before
           // the incoming scene's copy starts to develop. Figures still blend.
-          const copy = (i === 1 ? ss(0.8, 0.96, enter) : ss(0.3, 0.55, enter)) * (1 - ss(0.04, 0.28, leave));
+          const copy = (i === 1 ? ss(0.68, 0.92, enter) : ss(0.3, 0.55, enter)) * (1 - ss(0.04, 0.28, leave));
           if (copy === 1) stage.style.removeProperty("--seam-copy");
           else stage.style.setProperty("--seam-copy", copy.toFixed(3));
         }
@@ -135,8 +140,8 @@ export function Seams() {
           stage.style.setProperty("--vortex-lift", String(lift));
         }
         const arrive =
-          i === 1 ? ss(0.47, 0.72, enter) : last ? 1 : ss(0, 0.16, enter);
-        const depart = throughEye ? ss(0.09, 0.37, leave)
+          i === 1 ? ss(0.46, 0.71, enter) : last ? 1 : ss(0, 0.16, enter);
+        const depart = throughEye ? ss(0.12, 0.39, leave)
           : scenes[i] === "games" ? ss(0.21, 0.63, leave)
           : ss(0.78, 1, leave);
         const alpha = arrive * (1 - depart);
@@ -149,25 +154,19 @@ export function Seams() {
           else eyeDive.delete(portrait);
           stage.style.removeProperty("--about-ink");
         }
-        if (!diving) {
-          if (stages[i + 1]) stages[i + 1].style.clipPath = "";
-        } else {
+        if (diving) {
           let origin = origins.get(stage);
           if (!origin) {
             origin = focus(stage);
             origins.set(stage, origin);
           }
           const next = stages[i + 1];
-          const h = cuts[i].end - cuts[i].start;
-          const w = window.innerWidth;
 
           if (throughEye) {
             eyeDive.set(portrait, leave);
             stage.style.setProperty("--about-ink", String(1 - ss(0, 0.17, leave)));
-            const { x, y, opening } = irisFlight(light, w, h, origin, leave);
-            iris.style.opacity = String(ss(0.08, 0.21, leave) * (1 - ss(0.91, 1, leave)));
-            const left = (w - nextWidth.get(next)!) / 2;
-            next.style.clipPath = `circle(${opening}px at ${x - left}px ${y}px)`;
+            if (light) irisFlight(light, origin, dieCenter, grains, leave);
+            iris.style.opacity = String(ss(0.07, 0.22, leave) * (1 - ss(0.79, 0.95, leave)));
           } else {
             const scene = scenes[i];
             const intensity = ss(0, 0.34, leave) * (1 - ss(0.6, 1, leave));
@@ -186,7 +185,7 @@ export function Seams() {
       if (!active) iris.style.opacity = "0";
     }
 
-    const nextWidth = new Map<HTMLElement, number>();
+    const dieCenter = { x: 0, y: 0 };
     const measure = () => {
       // The light layer covers the large viewport: on iPhone the toolbar
       // retracts mid-scroll, and a layer sized to the small viewport left a
@@ -194,7 +193,14 @@ export function Seams() {
       field?.resize(window.innerWidth, Math.max(iris.offsetHeight, stages[0]?.offsetHeight || 0, window.innerHeight));
       origins.clear();
       previous.clear();
-      for (const stage of stages) nextWidth.set(stage, stage.offsetWidth);
+      // The die sits in its own column on wide screens. Measure while
+      // the stages are restored for refresh, never during the flight.
+      const stack = stages[1]?.querySelector<HTMLElement>(".ap-die-iso");
+      const plate = stack?.querySelector<HTMLElement>("[data-plate]");
+      if (stack && plate) {
+        dieCenter.x = (window.innerWidth - stages[1].offsetWidth) / 2 + stack.offsetLeft;
+        dieCenter.y = stack.offsetTop - plate.offsetWidth * 0.24;
+      }
     };
     const frame = requestAnimationFrame(() => {
       stages.push(
@@ -212,7 +218,6 @@ export function Seams() {
             trigger: runway,
             start: storyEnd(runway),
             end: "bottom top",
-            onRefresh: () => nextWidth.set(stage, stage.offsetWidth),
           })
         );
       }
@@ -223,6 +228,7 @@ export function Seams() {
       window.addEventListener("scroll", paint, { passive: true });
     });
     return () => {
+      photo?.removeEventListener("load", sample);
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", paint);
       ScrollTrigger.removeEventListener("refreshInit", measure);
@@ -235,7 +241,6 @@ export function Seams() {
         stage.style.removeProperty("--seam-copy");
         stage.style.maskImage =
           stage.style.opacity =
-          stage.style.clipPath =
           stage.style.pointerEvents =
             "";
       }
