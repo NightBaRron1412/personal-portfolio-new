@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { useMotionGSAP } from "../ds/use-motion";
+import { passage } from "./passage";
 import { eyeDive } from "./about-story";
 
 // The last small viewport of every story belongs to the shared iris.
@@ -64,15 +65,18 @@ function focus(stage: HTMLElement) {
 }
 
 export function Seams() {
-  const ring = useRef<HTMLDivElement>(null);
+  const layer = useRef<HTMLCanvasElement>(null);
   useMotionGSAP(({ reduced }) => {
-    const iris = ring.current;
+    const iris = layer.current;
     if (reduced || !iris) return;
+    const field = passage(iris);
     const html = document.documentElement;
     html.setAttribute("data-seams", "");
 
     // React switches the plain lists to pinned scenes on hydration.
     const stages: HTMLElement[] = [];
+    const scenes: string[] = [];
+    const variants: number[] = [];
     const cuts: ScrollTrigger[] = [];
     const portrait = document.querySelector<HTMLElement>("[data-portrait]");
     const origins = new Map<HTMLElement, ReturnType<typeof focus>>();
@@ -94,8 +98,8 @@ export function Seams() {
         previous.set(stage, key);
         const throughEye = i === 0 && portrait;
         const alpha =
-          (i === 1 ? ss(0.47, 0.72, enter) : ss(0.08, 0.59, enter)) *
-          (1 - (throughEye ? ss(0.62, 0.99, leave) : ss(0.23, 0.94, leave)));
+          (i === 1 ? ss(0.47, 0.72, enter) : ss(0.29, 0.84, enter)) *
+          (1 - (throughEye ? ss(0.62, 0.99, leave) : ss(0.11, 0.66, leave)));
         stage.style.opacity = alpha === 1 ? "" : String(alpha);
         stage.style.pointerEvents = enter < 0.5 || leave > 0.5 ? "none" : "";
         if (throughEye && !diving) {
@@ -114,11 +118,11 @@ export function Seams() {
           const next = stages[i + 1];
           const h = cuts[i].end - cuts[i].start;
           const w = window.innerWidth;
-          const t = ss(0, 1, leave);
+
           const travel = throughEye ? ss(0, 0.56, leave) : ss(0.14, 0.95, leave);
           const x = origin.x + (w / 2 - origin.x) * travel;
           const y = origin.y + (h / 2 - origin.y) * travel;
-          const start = Math.min(64, origin.size / 2);
+
           if (throughEye) {
             eyeDive.set(portrait, leave);
             stage.style.setProperty("--about-ink", String(1 - ss(0, 0.26, leave)));
@@ -128,16 +132,16 @@ export function Seams() {
                 ss(0, 0.7, leave);
             portrait.style.transform = `translate3d(${x - origin.x}px,${y - origin.y}px,0) scale(${scale})`;
           }
-          const radius = throughEye
-            ? Math.hypot(w, h) * 0.6 * ss(0.46, 1, leave) ** 1.65
-            : start + Math.hypot(w, h) * 0.62 * t ** 2;
-          const intensity = ss(0, 0.18, leave) * (1 - ss(0.55, 0.96, leave));
-          iris.style.opacity = throughEye ? "0" : String(intensity);
-          iris.style.transform = `translate3d(${x - 128}px,${y - 128}px,0) scale(${radius / 80}) rotate(${t * 120}deg)`;
-          // The contact form stays in normal flow for the mobile keyboard.
-          if (next.hasAttribute("data-dive-out")) {
+          if (throughEye) {
+            iris.style.opacity = "0";
+            const radius = Math.hypot(w, h) * 0.6 * ss(0.46, 1, leave) ** 1.65;
             const left = (w - nextWidth.get(next)!) / 2;
             next.style.clipPath = `circle(${radius}px at ${x - left}px ${y}px)`;
+          } else {
+            const scene = scenes[i];
+            const intensity = ss(0, 0.42, leave) * (1 - ss(0.5, 1, leave));
+            field?.draw(scene, leave, { x, y }, variants[i]);
+            iris.style.opacity = String(intensity);
           }
         }
       });
@@ -147,6 +151,7 @@ export function Seams() {
     const nextWidth = new Map<HTMLElement, number>();
     const measure = () => {
       if (portrait) portrait.style.transform = "";
+      field?.resize(window.innerWidth, stages[0]?.offsetHeight || window.innerHeight);
       origins.clear();
       previous.clear();
       for (const stage of stages) nextWidth.set(stage, stage.offsetWidth);
@@ -157,6 +162,9 @@ export function Seams() {
       );
       for (const stage of stages.slice(0, -1)) {
         const runway = stage.parentElement!.parentElement!;
+        const id = stage.closest("section")?.id || "";
+        variants.push(scenes.filter((s) => s === id).length);
+        scenes.push(id);
         cuts.push(
           ScrollTrigger.create({
             trigger: runway,
@@ -186,10 +194,11 @@ export function Seams() {
         portrait.style.transform = "";
         stages[0]?.style.removeProperty("--about-ink");
       }
+      iris.width = iris.height = 0;
       iris.style.opacity = "";
       html.removeAttribute("data-seams");
     };
   });
 
-  return <div ref={ring} className="ap-dive-iris" aria-hidden />;
+  return <canvas ref={layer} className="ap-passage" aria-hidden width={0} height={0} />;
 }
