@@ -295,3 +295,29 @@ test("Games dissolves into a stationary, feathered Contact scene in both directi
     expect(Math.abs(await ridge.evaluate(el => el.getBoundingClientRect().top))).toBeLessThan(1);
   }
 });
+
+test("Contact animates the photo in place and releases its bitmap for reduced motion", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForSelector("html[data-seams]");
+  await reach(page, "contact");
+  const photo = page.locator(".ap-ridge canvas");
+  await expect(photo).toHaveAttribute("data-live", "");
+  const sample = () => photo.evaluate((canvas: HTMLCanvasElement) => {
+    const { width, height } = canvas;
+    const pixels = canvas.getContext("2d")!.getImageData(0, 0, width, height).data;
+    let ink = 0;
+    for (let i = 3; i < pixels.length; i += 4) ink += pixels[i];
+    return { area: width * height, ink };
+  });
+  const first = await sample();
+  expect(first.area).toBeLessThanOrEqual(560000);
+  expect(first.ink).toBeGreaterThan(0);
+  await expect.poll(async () => {
+    const next = await sample();
+    return next.area === first.area && next.ink > 0 && next.ink !== first.ink;
+  }).toBe(true);
+  await page.getByRole("button", { name: "Reduce motion" }).click();
+  await expect(photo).toHaveAttribute("width", "0");
+  await expect(photo).not.toHaveAttribute("data-live", "");
+  await expect(page.locator(".ap-ridge > div")).toHaveCSS("background-image", /moon-ridge/);
+});
