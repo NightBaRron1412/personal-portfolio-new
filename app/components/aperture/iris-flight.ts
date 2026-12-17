@@ -45,7 +45,7 @@ export function irisFlight(
   const w = ctx.canvas.width / a;
   const h = ctx.canvas.height / d;
   const portraitWidth = origin.size / 0.036;
-  const travel = smooth(0.32, 0.76, p);
+  const travel = smooth(0.44, 0.62, p);
   const x = origin.x + (target.x - origin.x) * travel;
   const y = origin.y + (target.y - origin.y) * travel;
   ctx.clearRect(0, 0, w, h);
@@ -74,8 +74,8 @@ export function irisFlight(
   }
 
   const enter = smooth(0.21, 0.54, p);
-  const exit = smooth(0.49, 0.88, p);
-  const drive = enter * (1 - exit);
+  const exit = smooth(0.58, 0.8, p);
+  const drive = enter;
   const lens = Math.min(w, h) * 0.28;
   const light = ctx.createRadialGradient(0, 0, 0, 0, 0, lens * 2.4);
   light.addColorStop(0, "#15000800");
@@ -93,13 +93,15 @@ export function irisFlight(
   const twist = 2.6 * (1 - exit);
   function point(a: number, t: number, side: number, offset: number) {
     const z = 1 - t;
-    const r = projection / (z * 3.2 + 0.039);
+    // Every strand starts at the same optical point. As the camera
+    // crosses that point, the near ends pass outside the frame.
+    const r = projection * (t + exit * 8) / (z * 2.2 + 0.048);
     const drift = Math.sin(t * 5 + turn) * 0.21;
     const theta = a + twist * t * t + drift + side * (0.22 + z * 0.47);
-    const rho = r * (1 + side * 0.46 + offset * 0.09);
+    const rho = r * (1 + side * 0.27 + offset * 0.09);
     return {
-      x: Math.cos(theta) * rho - r * z * 0.53,
-      y: Math.sin(theta) * rho * (1 - exit * 0.44) + r * z * 0.22,
+      x: Math.cos(theta) * rho - r * z * 0.18,
+      y: Math.sin(theta) * rho * (1 - exit * 0.44) + r * z * 0.07,
     };
   }
   if (drive > 0) {
@@ -112,7 +114,7 @@ export function irisFlight(
         const t0 = ((j * 0.56984029 + 2.4 * p) % 1) * 1.6 - 0.6;
         const fade = smooth(-0.6, -0.15, t0) * (1 - smooth(0.74, 1, t0));
         const silk = j % 3 === 0;
-        ctx.globalAlpha = drive * fade * (0.4 + 0.6 * seed);
+        ctx.globalAlpha = drive * fade * (0.32 + 0.51 * seed);
         ctx.lineWidth = silk ? (1.2 + seed * 10) : (0.65 + seed);
         ctx.strokeStyle = silk ? "#c30b232c" : j % 13 === 0 ? "#ffafa889" : "#f5143682";
         ctx.beginPath();
@@ -144,5 +146,19 @@ export function irisFlight(
       ctx.stroke();
     }
   }
+  // A single aperture edge separates the streaks from the live die.
+  // Neither layer is crossfaded over the other.
+  if (p > 0.58) {
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#000";
+    ctx.beginPath();
+    ctx.arc(0, 0, apertureRadius(w, h, p), 0, tau);
+    ctx.fill();
+  }
   ctx.restore();
+}
+
+export function apertureRadius(w: number, h: number, p: number) {
+  return Math.hypot(w, h) * smooth(0.58, 0.82, p) ** 1.6;
 }

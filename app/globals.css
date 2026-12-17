@@ -2928,10 +2928,11 @@ html[data-seams] [data-dive-in] :is(h2, h3, h4, p, blockquote, figcaption, dl) {
   opacity: var(--seam-copy, 1);
 }
 
-/* Expose the silicon first. Keep labels inside the pupil until it
-   has cleared the type on both the desktop and phone layouts. */
+/* The chip arrives at full contrast. Its labels unroll after the
+   fibers have cleared, independent of the outgoing copy fade. */
 html[data-seams] #skills [data-dive-in] > :is(ol, [data-die-copy]) {
   opacity: var(--seam-copy, 1);
+  clip-path: var(--die-read, none);
 }
 html[data-seams] #skills [data-die-copy] :is(h3, p) {
   opacity: 1;
