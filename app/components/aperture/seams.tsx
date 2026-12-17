@@ -81,6 +81,8 @@ export function Seams() {
     const portrait = document.querySelector<HTMLElement>("[data-portrait]");
     const origins = new Map<HTMLElement, ReturnType<typeof focus>>();
     const previous = new Map<HTMLElement, string>();
+    const ridge = document.querySelector<HTMLElement>(".ap-ridge > div");
+    const signoff = document.querySelector<HTMLElement>(".ap-signoff");
     function paint() {
       if (!iris) return;
       let active = false;
@@ -97,11 +99,19 @@ export function Seams() {
         if (previous.get(stage) === key) return;
         previous.set(stage, key);
         const throughEye = i === 0 && portrait;
-        const alpha =
-          (i === 1 ? ss(0.47, 0.72, enter) : ss(0.29, 0.84, enter)) *
-          (1 - (throughEye ? ss(0.62, 0.99, leave) : ss(0.11, 0.66, leave)));
+        const last = i === stages.length - 1;
+        if (last && signoff && ridge) {
+          signoff.style.translate = enter > 0 && enter < 1 ? `0 ${-80 * (1 - enter)}svh` : "";
+          if (enter === 0 || enter === 1) ridge.style.maskImage = "";
+        }
+        const arrive =
+          i === 1 ? ss(0.47, 0.72, enter) : last ? ss(0.12, 0.85, enter) : ss(0, 0.16, enter);
+        const depart = throughEye ? ss(0.62, 0.99, leave) : ss(0.78, 1, leave);
+        const alpha = arrive * (1 - depart);
         stage.style.opacity = alpha === 1 ? "" : String(alpha);
+        if (!diving && (enter === 0 || enter === 1)) stage.style.maskImage = "";
         stage.style.pointerEvents = enter < 0.5 || leave > 0.5 ? "none" : "";
+        if (i === 1 && enter < 1) stage.style.maskImage = "";
         if (throughEye && !diving) {
           eyeDive.delete(portrait);
           portrait.style.transform = "";
@@ -139,8 +149,12 @@ export function Seams() {
             next.style.clipPath = `circle(${radius}px at ${x - left}px ${y}px)`;
           } else {
             const scene = scenes[i];
-            const intensity = ss(0, 0.42, leave) * (1 - ss(0.5, 1, leave));
-            field?.draw(scene, leave, { x, y }, variants[i]);
+            const intensity = ss(0, 0.34, leave) * (1 - ss(0.6, 1, leave));
+            const edge = field.draw(scene, leave, origin, variants[i]);
+            stage.style.maskImage = edge.outgoing;
+            // Contact has a scrolling form over its own sticky landscape.
+            if (scene !== "games") next.style.maskImage = edge.incoming;
+            else if (ridge) ridge.style.maskImage = edge.incoming;
             iris.style.opacity = String(intensity);
           }
         }
@@ -187,13 +201,19 @@ export function Seams() {
       ScrollTrigger.removeEventListener("refresh", paint);
       cuts.forEach((cut) => cut.kill());
       for (const stage of stages) {
-        stage.style.opacity = stage.style.clipPath = stage.style.pointerEvents = "";
+        stage.style.maskImage =
+          stage.style.opacity =
+          stage.style.clipPath =
+          stage.style.pointerEvents =
+            "";
       }
       if (portrait) {
         eyeDive.delete(portrait);
         portrait.style.transform = "";
         stages[0]?.style.removeProperty("--about-ink");
       }
+      if (ridge) ridge.style.maskImage = "";
+      if (signoff) signoff.style.translate = "";
       iris.width = iris.height = 0;
       iris.style.opacity = "";
       html.removeAttribute("data-seams");
