@@ -41,7 +41,11 @@ function field(canvas: HTMLCanvasElement, image: HTMLImageElement, width: number
       const radius = Math.hypot(x, y);
       const swirl = Math.atan2(y, x) * 2 + radius * 17;
       const mist = x * 9 + y * 16 + Math.sin(x * 12 - y * 8);
-      cells.push({ i, j, tone: Math.min(1, red / 175) * Math.min(1, (1 - j / rows) * 1.9), phase: radius < 0.214 ? swirl : mist });
+      cells.push({
+        i, j,
+        tone: Math.min(1, red / 175) * Math.min(1, (1 - j / rows) * 1.9),
+        phase: radius < 0.214 ? swirl : mist,
+      });
     }
   }
 
@@ -57,21 +61,38 @@ function field(canvas: HTMLCanvasElement, image: HTMLImageElement, width: number
   ink.font = `bold ${Math.min(ch, cw * 1.6)}px monospace`;
   ink.textBaseline = "middle";
   ink.textAlign = "center";
-  ink.fillStyle = "#ff5663";
+
   for (let k = 1; k < glyphs.length; k++) {
     ink.fillText(glyphs[k], (k + 0.5) * cw, ch * 0.51, cw);
   }
 
+  // Submit one bitmap per frame. Thousands of individual sprite draws
+  // can back up WebKit's render queue on a software renderer.
+  const stride = canvas.width;
+  const atlasStride = atlas.width;
+  const masks = ink.getImageData(0, 0, atlasStride, ch).data;
+  const bitmap = ctx.createImageData(stride, canvas.height);
+  const rgba = bitmap.data;
+  for (let p = 0; p < rgba.length; p += 4) {
+    rgba[p] = 255;
+    rgba[p + 1] = 86;
+    rgba[p + 2] = 99;
+  }
   return (time: number) => {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (const { i, j, tone, phase } of cells) {
       const wave = (0.5 + 0.5 * Math.cos(phase - time * 1.3)) ** 3;
       const density = tone * (6 + 8 * wave) + wave * 2;
       const k = Math.min(glyphs.length - 1, Math.round(density));
-      if (!k) continue;
-      ctx.globalAlpha = (0.22 + 0.65 * wave) * Math.min(1, tone * 3);
-      ctx.drawImage(atlas, k * cw, 0, cw, ch, i * cw, j * ch, cw, ch);
+      const alpha = (0.22 + 0.65 * wave) * Math.min(1, tone * 3);
+      for (let y = 0; y < ch; y++) {
+        const src = (y * atlasStride + k * cw) * 4 + 3;
+        const dest = ((j * ch + y) * stride + i * cw) * 4 + 3;
+        for (let x = 0; x < cw * 4; x += 4) {
+          rgba[dest + x] = masks[src + x] * alpha;
+        }
+      }
     }
+    ctx.putImageData(bitmap, 0, 0);
   };
 }
 
