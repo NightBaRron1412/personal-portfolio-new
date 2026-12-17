@@ -2693,6 +2693,19 @@ html[data-seams] .ap-ridge {
   background-repeat: no-repeat;
   mask-image: linear-gradient(transparent, #000 13%, #000 64%, transparent);
 }
+.ap-ridge canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* The eye opens as the game vortex clears. Let some glyphs remain
+     inside the disc so the moon keeps moving at rest. */
+  mask-image: radial-gradient(circle at var(--disc-x) var(--disc-y),
+    #0009, #000b var(--iris-open, 16%), #000 calc(var(--iris-open, 16%) + 8%));
+}
+.ap-ridge > div:has(canvas[data-live])::after {
+  content: none;
+}
 .ap-ridge > div::after {
   content: "";
   position: absolute;
