@@ -98,7 +98,23 @@ function field(canvas: HTMLCanvasElement, image: HTMLImageElement, width: number
 
 export function Ridge() {
   const ref = useRef<HTMLCanvasElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const { hydrated, motionEnabled } = useMotionPreference();
+  // Ask for the photograph only when Contact is about a screen away.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        el.dataset.near = "";
+        near.disconnect();
+      },
+      { rootMargin: "100% 0px" }
+    );
+    near.observe(el);
+    return () => near.disconnect();
+  }, []);
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas || !hydrated || !motionEnabled) return;
@@ -157,7 +173,7 @@ export function Ridge() {
   }, [hydrated, motionEnabled]);
 
   return (
-    <div aria-hidden className="ap-ridge">
+    <div ref={root} aria-hidden className="ap-ridge">
       <div><canvas ref={ref} data-free width={0} height={0} /></div>
     </div>
   );
