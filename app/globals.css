@@ -2637,21 +2637,6 @@ html[data-force-motion="false"] .ap-bt-caret {
 }
 
 /* ── Contact finale: the blood moon behind the last line ─────────────── */
-.ap-fin-moon {
-  background: url("/images/blood-moon.webp") center / cover;
-  opacity: 0.85;
-}
-.ap-fin-moon::after {
-  /* lit from the upper left: the far side and the limb fall into shadow */
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background:
-    linear-gradient(135deg, transparent 35%, rgba(0, 0, 0, 0.55) 80%),
-    radial-gradient(circle at 40% 38%, transparent 40%, rgba(0, 0, 0, 0.7) 72%);
-}
-
 /* ── References: crow clone (aperture/crow-quotes.tsx) ────────────────── */
 .ap-cq-q [data-w] {
   transition: none;
@@ -2845,5 +2830,66 @@ html[data-seams] [data-ab-stage] .ap-bt-frame {
   }
   html[data-seams] [data-portrait] canvas ~ div {
     visibility: hidden;
+  }
+}
+
+/* The ridge holds during the approach. Fields stay in document flow,
+   so the virtual keyboard can bring each one into view. */
+.ap-contact {
+  display: grid;
+  gap: clamp(2.5rem, 7vw, 8rem);
+  align-items: center;
+  min-height: 90svh;
+  padding-block: clamp(8rem, 25svh, 18rem) 3rem;
+}
+.ap-ridge {
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  pointer-events: none;
+}
+html[data-seams] .ap-ridge {
+  top: -100svh;
+}
+.ap-ridge > div {
+  position: sticky;
+  top: 0;
+  height: 92svh;
+  background: url("/images/moon-ridge.webp") 28% center / cover no-repeat;
+  mask-image: linear-gradient(transparent, #000 13%, #000 64%, transparent);
+}
+.ap-signoff {
+  text-shadow: 0 2px 16px #060204;
+}
+.ap-contact :is(input,textarea) {
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid #83686d;
+  background: transparent;
+  padding-inline: 0;
+  font-size: 1rem;
+  box-shadow: none;
+}
+.ap-contact :is(input,textarea):focus-visible {
+  border-color: var(--ap-ember-text);
+  outline: 1px solid var(--ap-ember-text);
+  outline-offset: 5px;
+}
+@media (min-width: 1024px) {
+  .ap-contact {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ap-signoff {
+    padding-top: min(15svh, 10rem);
+  }
+}
+@media (max-width: 1023px) {
+  .ap-contact {
+    padding: min(48svh, 26rem) 0.5rem 2rem;
+  }
+  .ap-ridge > div {
+    height: min(82svh, 46rem);
+    background-position: 12% top;
+    mask-image: linear-gradient(transparent, #000 17%, #000 49%, transparent 86%);
   }
 }
