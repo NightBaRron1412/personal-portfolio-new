@@ -123,7 +123,7 @@ export function Datasheet() {
           pose(b.el, 1);
           const d2 = ss(0.46, 0.7, p);
           b.el.style.transform += ` rotateY(${lerp(-6, 4, d2) * (1 - lift)}deg) translateY(${-lift * 40}px) scale(${(1 + d2 * 0.04 - lift * 0.14) * (1 - hit * 0.025)})`;
-          b.el.style.opacity = String(1 - lift * 0.35);
+          b.el.style.opacity = String(1 - lift * 0.62);
         }
         if (seal) {
           seal.style.opacity = String(stamp);
