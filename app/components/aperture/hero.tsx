@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowDown, Github, Linkedin, Mail } from "lucide-react";
 import { profile } from "@/data/profile";
 import { scrollToId } from "@/lib/utils";
-import { ScrollTrigger, SplitText, gsap } from "@/lib/gsap";
+import { gsap } from "@/lib/gsap";
 import { EYE_NAMES, FramekindEye } from "../eye/framekind-eye";
 import type { FramekindEyeEngine } from "../eye/framekind/engine";
 import { useMotionGSAP } from "../ds/use-motion";
@@ -54,9 +54,6 @@ export function ApertureHero() {
         world = on;
         window.dispatchEvent(new CustomEvent("ap:world", { detail: on }));
       };
-      const split = name.current
-        ? SplitText.create(name.current, { type: "chars", charsClass: "inline-block" })
-        : null;
       const rest = copy.current
         ? Array.from(copy.current.children).filter((c) => c !== name.current)
         : [];
@@ -124,7 +121,7 @@ export function ApertureHero() {
         )
         // the name breaks apart from the middle out
         .to(
-          split?.chars ?? [],
+          name.current?.querySelectorAll("[data-letter]") ?? [],
           {
             yPercent: -130,
             rotateX: -75,
@@ -170,7 +167,6 @@ export function ApertureHero() {
         root.style.setProperty("--ap-moon-o", "0");
         tl.scrollTrigger?.kill();
         tl.kill();
-        split?.revert();
         gsap.set(runway.current, { clearProps: "height" });
       };
     },
@@ -234,9 +230,11 @@ export function ApertureHero() {
         >
           <h1
             ref={name}
+            aria-label="Amir Shetaia"
             className="font-headline [perspective:700px] text-[clamp(60px,10vw,168px)] leading-[0.86] font-extrabold tracking-[-0.05em] [font-stretch:112%] [text-shadow:0_4px_40px_rgba(0,0,0,0.65)]"
           >
-            Amir <span className="text-ember">Shetaia</span>
+            <span aria-hidden className="whitespace-nowrap">{letters("Amir")}</span>{" "}
+            <span aria-hidden className="whitespace-nowrap text-ember">{letters("Shetaia")}</span>
           </h1>
           <p className="mt-5 font-headline text-[clamp(19px,2vw,28px)] leading-tight font-semibold tracking-[-0.01em] text-ink">
             Senior Software Engineer <span className="text-ink-muted">at</span> AMD
@@ -332,7 +330,9 @@ function IconLink({
   );
 }
 
-// Keep ScrollTrigger measurements right once fonts swap in.
-if (typeof window !== "undefined") {
-  document.fonts?.ready.then(() => ScrollTrigger.refresh());
+// Keep the server-rendered headline intact through hydration and font swaps.
+function letters(word: string) {
+  return Array.from(word, (letter, i) => (
+    <span key={i} data-letter className="inline-block">{letter}</span>
+  ));
 }

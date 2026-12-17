@@ -1,5 +1,6 @@
 import "./globals.css";
-import { Hubot_Sans, Inter, JetBrains_Mono, Mona_Sans, Space_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
+import { Hubot_Sans, Inter, JetBrains_Mono, Mona_Sans } from "next/font/google";
 import type { Metadata, Viewport } from "next/types";
 import { ReactNode } from "react";
 import { Analytics } from "@vercel/analytics/react";
@@ -12,6 +13,7 @@ import { ArcadeMode } from "./components/arcade-mode";
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+  preload: false,
   display: "swap",
 });
 
@@ -21,28 +23,28 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
+const spaceGrotesk = localFont({
+  src: "./fonts/space-grotesk.woff2",
   variable: "--font-space-grotesk",
-  weight: ["500", "600", "700"],
+  preload: false,
+  weight: "300 700",
   display: "swap",
 });
 
-// Redesign ("Aperture") type system. Not preloaded until the new sections
-// ship, so the current page does not download fonts it never renders.
+// The first paint uses Hubot for the name and Mona for the summary.
 const hubotSans = Hubot_Sans({
   subsets: ["latin"],
   variable: "--font-hubot",
   axes: ["wdth"],
   display: "swap",
-  preload: false,
+  preload: true,
 });
 
 const monaSans = Mona_Sans({
   subsets: ["latin"],
   variable: "--font-mona",
   display: "swap",
-  preload: false,
+  preload: true,
 });
 
 export const viewport: Viewport = {
