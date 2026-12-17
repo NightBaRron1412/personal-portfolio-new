@@ -178,10 +178,10 @@ export function ApertureHero() {
         className="relative z-0 h-svh min-h-[600px] w-full overflow-hidden text-ink"
       >
         <div ref={scene} className="absolute inset-0 bg-obsidian">
-          {/* The eye is drawn much larger than the viewport and cropped, so it fills the screen above the copy. */}
+          {/* Keep the eye and name on separate lines of sight. */}
           <div
             ref={stage}
-            className="absolute inset-x-0 -top-[36%] h-[130%] will-change-transform sm:-inset-x-[12%] sm:-top-[52%] sm:h-[180%]"
+            className="absolute inset-x-0 -top-[36%] h-[130%] will-change-transform sm:-inset-x-[12%] sm:-top-[52%] sm:h-[180%] ap-hero-eye"
           >
             <FramekindEye
               engineRef={engine}
@@ -216,8 +216,6 @@ export function ApertureHero() {
             aria-hidden
             className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-linear-to-t from-obsidian via-obsidian/90 to-transparent"
           />
-
-
         </div>
 
         <div

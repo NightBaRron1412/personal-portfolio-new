@@ -11,12 +11,12 @@ type Scene = {
 };
 
 /** Sizes a canvas to its box within a half-megapixel budget and keeps the scene told about it. */
-function useCanvasScene(scene: Scene) {
+function useCanvasScene(scene: Scene, reduced: boolean) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const ctx = useRef<CanvasRenderingContext2D | null>(null);
   useEffect(() => {
     const el = canvas.current;
-    if (!el) return;
+    if (!el || reduced) return;
     loadCrowAtlas();
     ctx.current = el.getContext("2d");
     const ro = new ResizeObserver(([entry]) => {
@@ -36,7 +36,7 @@ function useCanvasScene(scene: Scene) {
       ro.disconnect();
       el.width = el.height = 0;
     };
-  }, [scene]);
+  }, [scene, reduced]);
   return { canvas, ctx };
 }
 
@@ -57,8 +57,8 @@ function frameLoop(fn: (dt: number) => boolean | void) {
 /** A few crows crossing the sky behind the hero, flapping and gliding. Off for reduced motion. */
 export function SkyCrows({ className }: { className?: string }) {
   const [sky] = useState(() => new CrowSky());
-  const { canvas, ctx } = useCanvasScene(sky);
   const reduced = useReducedMotion();
+  const { canvas, ctx } = useCanvasScene(sky, reduced);
 
   useEffect(() => {
     const el = canvas.current;
