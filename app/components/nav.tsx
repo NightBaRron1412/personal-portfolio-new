@@ -12,7 +12,6 @@ import { BrandMark } from "./brand-mark";
 export function Nav() {
   const [active, setActive] = useState<string>("home");
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
 
   const headerRef = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -59,13 +58,6 @@ export function Nav() {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   const go = useCallback((id: string) => {
     setOpen(false);
     scrollToId(id);
@@ -74,16 +66,11 @@ export function Nav() {
   return (
     <header
       ref={headerRef}
-      className="fixed inset-x-0 top-0 z-50 px-2.5 pt-2.5 sm:px-4 sm:pt-3"
+      className="ap-nav fixed inset-x-0 top-0 z-50 px-2.5 pt-2.5 sm:px-4 sm:pt-3"
     >
       <nav
         aria-label="Primary"
-        className={cn(
-          "mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 transition-colors duration-500 ease-spring sm:gap-4 sm:px-4",
-          scrolled || open
-            ? "bg-linear-to-b from-obsidian via-obsidian/90 to-transparent"
-            : "border-transparent bg-transparent"
-        )}
+        className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4"
       >
         {/* Brand */}
         <button
@@ -124,7 +111,7 @@ export function Nav() {
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="ap-nav-actions flex items-center gap-1 sm:gap-2">
           <MusicPlayer className="h-10! w-10!" />
           <MotionToggle className="h-10! w-10!" />
           <a

@@ -2189,10 +2189,10 @@ html[data-seams] .ap-lunar-disc {
     margin: -150px 0 0 -150px;
   }
   .ap-ds-cap {
-    bottom: 9svh;
+    bottom: max(48px, 7svh);
   }
   .ap-ds-cap b {
-    font-size: 64px;
+    font-size: clamp(38px, 6svh, 64px);
   }
   .ap-ds-cap span {
     font-size: 17px;
@@ -2468,35 +2468,13 @@ html[data-force-motion="false"] .ap-route-in {
    frames appear as they are printed and the current one burns ember. */
 .ap-bt-proof {
   color: var(--ap-ink-faint);
-  transition: color 0.35s ease, text-shadow 0.35s ease;
 }
-.ap-bt-frame:first-child .ap-bt-proof,
-.ap-bt[data-armed] .ap-bt-frame[data-cur] .ap-bt-proof {
+.ap-bt:not([data-armed]) .ap-bt-frame:first-child :is(.ap-bt-proof, .ap-bt-n, .ap-bt-fn),
+.ap-bt-frame[data-cur] :is(.ap-bt-proof, .ap-bt-n, .ap-bt-fn) {
   color: var(--ap-ember-text);
-  text-shadow: 0 0 18px rgba(240, 24, 46, 0.45);
-}
-.ap-bt-frame:first-child :is(.ap-bt-n, .ap-bt-fn),
-.ap-bt[data-armed] .ap-bt-frame[data-cur] :is(.ap-bt-n, .ap-bt-fn) {
-  color: var(--ap-ember-text);
-}
-.ap-bt[data-armed] .ap-bt-frame:first-child:not([data-cur]) .ap-bt-proof {
-  color: var(--ap-ink-faint);
-  text-shadow: none;
-}
-.ap-bt[data-armed] .ap-bt-frame:first-child:not([data-cur]) :is(.ap-bt-n, .ap-bt-fn) {
-  color: inherit;
-}
-.ap-bt[data-armed] .ap-bt-frame:first-child:not([data-cur]) .ap-bt-n {
-  color: var(--ap-ink-faint);
-}
-.ap-bt[data-armed] .ap-bt-frame:first-child:not([data-cur]) .ap-bt-fn {
-  color: var(--ap-ink);
-}
-.ap-bt-frame {
-  transition: opacity 0.35s ease;
 }
 .ap-bt[data-armed] .ap-bt-frame:not([data-on]) {
-  opacity: 0.64;
+  opacity: 0.68;
 }
 .ap-bt-caret {
   display: inline-block;
@@ -2673,14 +2651,14 @@ html[data-seams] [data-ab-stage] .ap-bt-frame {
   }
   html[data-seams] [data-reel-window] {
     position: absolute;
-    inset: 51% 0 0;
+    inset: 54% 0 4.25rem;
     padding-inline: max(1.25rem, (100vw - 34rem) / 2);
     overflow: hidden;
     background: linear-gradient(transparent, #060406ef 12%, #060406 70%);
     mask-image: linear-gradient(transparent, black 13%, black 90%, transparent);
   }
   html[data-seams] [data-reel] {
-    padding-top: 6svh;
+    padding-top: 4svh;
   }
   html[data-seams] [data-credits] {
     position: static;
@@ -2813,4 +2791,34 @@ html[data-seams] .ap-ridge {
 .ap-index { grid-template-rows: repeat(8, clamp(44px, 8svh, 72px)); }
 @media (min-width: 1024px) {
   .ap-index { grid-template-rows: repeat(4, clamp(72px, 12svh, 115px)); }
+}
+
+/* One full-width falloff behind the controls, including the safe top edge. */
+.ap-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 96px;
+  background: linear-gradient(to bottom, #060406ed, #06040699 41%, transparent);
+  pointer-events: none;
+  z-index: -1;
+}
+@media (max-width: 639px) {
+  .ap-nav-actions > button {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  html[data-seams] .ap-bt-frame {
+    padding-block: 0.69rem;
+    column-gap: 0.45rem;
+  }
+  html[data-seams] .ap-bt-frame[data-cur] {
+    border-color: #dc233d77;
+  }
+  html[data-seams] .ap-bt-proof {
+    font-size: 1rem;
+  }
 }

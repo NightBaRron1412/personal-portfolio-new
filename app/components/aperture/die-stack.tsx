@@ -204,29 +204,11 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
           const i = n - 1 - j;
           r.dataset.state = i === k && outro < 0.6 ? "on" : i < k || outro >= 0.6 ? "done" : "";
         });
-        // the panel for the lifted die develops with the same scroll
+        // Change the title, tools and proof on the same frame as the HUD.
+        // The type settles with the die but stays legible throughout the lift.
         panels.forEach((panel, i) => {
-          const live = i === k;
-          panel.style.visibility = live ? "visible" : "hidden";
-          panel.setAttribute("aria-hidden", live ? "false" : "true");
-          if (!live) return;
-          // L1 is already developed when the pin starts, so the stage opens full
-          const local = Math.max(intro >= 1 ? t : 0, k === 0 ? 0.62 * ss(0.4, 1, pre) : 0);
-          panel.style.opacity = (1 - ss(0.9, 0.94, p)).toFixed(3);
-          gsap.set(panel.querySelector("[data-head]"), {
-            yPercent: 110 * (1 - ss(0.02, 0.16, local)),
-          });
-          gsap.set(panel.querySelector("[data-kicker]"), { autoAlpha: ss(0, 0.1, local) });
-          panel.querySelectorAll<HTMLElement>("[data-chip]").forEach((c, j) => {
-            const a = ss(0.14 + j * 0.03, 0.24 + j * 0.03, local);
-            c.style.opacity = a.toFixed(3);
-            c.style.transform = `translateY(${(1 - a) * 10}px) scale(${0.9 + 0.1 * a})`;
-          });
-          panel.querySelectorAll<HTMLElement>("[data-proof]").forEach((c, j) => {
-            const a = ss(0.4 + j * 0.08, 0.52 + j * 0.08, local);
-            c.style.opacity = a.toFixed(3);
-            c.style.transform = `translateX(${(1 - a) * -14}px)`;
-          });
+          panel.style.opacity = i === k ? String(1 - ss(0.9, 0.94, p)) : "0";
+          if (i === k) panel.style.translate = `0 ${5 * (1 - ss(0, 0.24, t))}px`;
         });
         lead.style.opacity = intro >= 1 ? String(1 - outro) : "0";
         finale.style.opacity = outro.toFixed(3);
@@ -357,9 +339,8 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
             <div
               key={l.group}
               data-panel
-              aria-hidden={i === 0 ? "false" : "true"}
               className="[grid-area:1/1]"
-              style={{ visibility: i === 0 ? "visible" : "hidden" }}
+              style={{ opacity: i === 0 ? 1 : 0 }}
             >
               <p data-kicker className="flex justify-between font-mono text-[12px] text-ink-faint">
                 <span>
