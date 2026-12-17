@@ -2671,7 +2671,8 @@ html[data-seams] [data-ab-stage] .ap-bt-frame {
   gap: clamp(2.5rem, 7vw, 8rem);
   align-items: center;
   min-height: 90svh;
-  padding-block: clamp(8rem, 25svh, 18rem) 3rem;
+  --contact-top: clamp(8rem, 25svh, 18rem);
+  padding-block: var(--contact-top) 3rem;
 }
 .ap-ridge {
   position: absolute;
@@ -2702,7 +2703,25 @@ html[data-seams] .ap-ridge {
   background-repeat: no-repeat;
   opacity: 0.62;
   mask-image: radial-gradient(ellipse at 25% 29%, transparent var(--iris-open, 12%), black calc(var(--iris-open, 12%) + 17%));
-  translate: 0 var(--glyph-y, 0px);
+  /* The glyphs share the photograph's coordinates. Moving this fine grid
+     across the same high-frequency features caused shimmer on Retina. */
+}
+/* The track starts one viewport early. Sticky positioning locks the
+   headline to the landscape even during asynchronous WebKit scrolling.
+   The trailing spacer cancels the margin and leaves the form in flow. */
+html[data-seams] .ap-signoff-track {
+  margin-top: -100svh;
+  align-self: start;
+}
+html[data-seams] .ap-signoff-track::after {
+  content: "";
+  display: block;
+  height: 100svh;
+  pointer-events: none;
+}
+html[data-seams] .ap-signoff {
+  position: sticky;
+  top: var(--contact-top);
 }
 .ap-signoff {
   text-shadow: 0 2px 16px #060204;
@@ -2731,7 +2750,8 @@ html[data-seams] .ap-ridge {
 }
 @media (max-width: 1023px) {
   .ap-contact {
-    padding: min(48svh, 26rem) 0.5rem 2rem;
+    --contact-top: min(46svh, 26rem);
+    padding: var(--contact-top) 0.5rem 2rem;
   }
   /* Release the landscape with the headline, before the form crosses it. */
   .ap-ridge {
@@ -2903,4 +2923,19 @@ html[data-sound-invite][data-seams] [data-music] { color: #ff7281; }
   [data-pin="on"] [data-case] { width: 100%; grid-template-columns: 1fr 1fr; }
   [data-pin="on"] .ap-instrument svg { height: 54svh; }
   [data-pin="on"] .ap-case-copy h3 { font-size: 2rem; }
+}
+
+/* The shelf releases the iris for the final match cut. A feathered edge
+   keeps the outside rings from exposing the moving canvas bounds. */
+html[data-seams] #games [data-dive-out] > :not(canvas) {
+  opacity: var(--shelf-ink, 1);
+}
+html[data-seams] #games [data-dive-out] > canvas {
+  --moon-dx: 0vw;
+  transform: translate(calc(var(--moon-dx) * var(--vortex-lift, 0)), calc(-25svh * var(--vortex-lift, 0)))
+    scale(calc(1 - 0.31 * var(--vortex-lift, 0)));
+  mask-image: radial-gradient(ellipse closest-side, black 57%, transparent 100%);
+}
+@media (min-width: 1024px) {
+  html[data-seams] #games [data-dive-out] > canvas { --moon-dx: -24vw; }
 }

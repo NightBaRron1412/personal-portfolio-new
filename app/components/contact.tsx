@@ -71,46 +71,48 @@ export function Contact() {
       <div aria-hidden className="ap-ridge">
         <div />
       </div>
-      <div className="ap-signoff">
-        <h3 className="font-headline text-[clamp(3.4rem,7.2vw,7.25rem)] leading-[0.91] font-extrabold tracking-[-0.055em] text-ink">
-          Send me
-          <br />
-          the <span className="text-ember-text">trace.</span>
-        </h3>
-        <p className="mt-5 max-w-[36ch] text-base leading-relaxed text-ink-muted">
-          A stubborn bug, a performance puzzle, or an idea you want to build. I read every message.
-        </p>
-        <div className="mt-4 flex items-center gap-2">
-          <a
-            href={`mailto:${email}`}
-            className="font-headline text-[clamp(1.15rem,2vw,1.7rem)] font-semibold tracking-tight text-ink underline decoration-ember/70 underline-offset-8 hover:text-ember-text"
-          >
-            {email}
-          </a>
-          <button
-            type="button"
-            onClick={copyEmail}
-            aria-label="Copy email"
-            className="grid size-11 place-items-center text-ink-muted hover:text-ember-text"
-          >
-            <Copy aria-hidden size={16} />
-          </button>
+      <div className="ap-signoff-track">
+        <div className="ap-signoff">
+          <h3 className="font-headline text-[clamp(3.4rem,7.2vw,7.25rem)] leading-[0.91] font-extrabold tracking-[-0.055em] text-ink">
+            Send me
+            <br />
+            the <span className="text-ember-text">trace.</span>
+          </h3>
+          <p className="mt-5 max-w-[36ch] text-base leading-relaxed text-ink-muted">
+            A stubborn bug, a performance puzzle, or an idea you want to build. I read every message.
+          </p>
+          <div className="mt-4 flex items-center gap-2">
+            <a
+              href={`mailto:${email}`}
+              className="font-headline text-[clamp(1.15rem,2vw,1.7rem)] font-semibold tracking-tight text-ink underline decoration-ember/70 underline-offset-8 hover:text-ember-text"
+            >
+              {email}
+            </a>
+            <button
+              type="button"
+              onClick={copyEmail}
+              aria-label="Copy email"
+              className="grid size-11 place-items-center text-ink-muted hover:text-ember-text"
+            >
+              <Copy aria-hidden size={16} />
+            </button>
+          </div>
+          <ul className="mt-3 flex flex-wrap gap-x-5 font-mono text-[12px] text-ink-muted">
+            {links.map(([label, href]) => (
+              <li key={href}>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-1 hover:text-ember-text"
+                >
+                  {label}
+                  <ArrowUpRight aria-hidden size={13} />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
-        <ul className="mt-3 flex flex-wrap gap-x-5 font-mono text-[12px] text-ink-muted">
-          {links.map(([label, href]) => (
-            <li key={href}>
-              <a
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-1 hover:text-ember-text"
-              >
-                {label}
-                <ArrowUpRight aria-hidden size={13} />
-              </a>
-            </li>
-          ))}
-        </ul>
       </div>
       <form
         onSubmit={handleSubmit(onSubmit)}

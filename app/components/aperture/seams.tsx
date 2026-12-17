@@ -83,6 +83,7 @@ export function Seams() {
     const origins = new Map<HTMLElement, ReturnType<typeof focus>>();
     const previous = new Map<HTMLElement, string>();
     const ridge = document.querySelector<HTMLElement>(".ap-ridge > div");
+    const vortex = document.querySelector<HTMLElement>("#games [data-dive-out]");
     const signoff = document.querySelector<HTMLElement>(".ap-signoff");
     function paint() {
       if (!iris) return;
@@ -110,16 +111,25 @@ export function Seams() {
         const throughEye = i === 0 && portrait;
         const last = i === stages.length - 1;
         if (last && signoff && ridge) {
-          // A ring of glyphs rolls off the red lunar disc as it resolves.
-          const reveal = ss(0.26, 1, enter);
-          ridge.style.setProperty("--iris-open", `${reveal * 19}%`);
-          ridge.style.setProperty("--glyph-y", `${(1 - reveal) * 32}px`);
-          signoff.style.translate = enter > 0 && enter < 1 ? `0 ${-80 * (1 - enter)}svh` : "";
-          if (enter === 0 || enter === 1) ridge.style.maskImage = "";
+          // Keep the ridge's permanent top and bottom feathering. Only
+          // expose the lunar texture once the foreground cover has cleared.
+          const reveal = ss(0.26, 0.9, enter);
+          ridge.style.setProperty("--iris-open", `${reveal * 21}%`);
+          ridge.style.opacity = String(ss(0.16, 0.63, enter));
+          signoff.style.opacity = String(ss(0.43, 0.88, enter));
+        }
+        if (stage === vortex) {
+          // Let the cover clear first. The vortex climbs toward the moon
+          // while the landscape is held still by the sticky track.
+          const lift = ss(0.06, 0.63, leave);
+          stage.style.setProperty("--shelf-ink", String(1 - ss(0.02, 0.28, leave)));
+          stage.style.setProperty("--vortex-lift", String(lift));
         }
         const arrive =
-          i === 1 ? ss(0.47, 0.72, enter) : last ? ss(0.12, 0.85, enter) : ss(0, 0.16, enter);
-        const depart = throughEye ? ss(0.62, 0.99, leave) : ss(0.78, 1, leave);
+          i === 1 ? ss(0.47, 0.72, enter) : last ? 1 : ss(0, 0.16, enter);
+        const depart = throughEye ? ss(0.62, 0.99, leave)
+          : scenes[i] === "games" ? ss(0.21, 0.63, leave)
+          : ss(0.78, 1, leave);
         const alpha = arrive * (1 - depart);
         stage.style.opacity = alpha === 1 ? "" : String(alpha);
         if (!diving && (enter === 0 || enter === 1)) stage.style.maskImage = "";
@@ -164,10 +174,10 @@ export function Seams() {
             const scene = scenes[i];
             const intensity = ss(0, 0.34, leave) * (1 - ss(0.6, 1, leave));
             const edge = field.draw(scene, leave, origin, variants[i]);
-            stage.style.maskImage = edge.outgoing;
-            // Contact has a scrolling form over its own sticky landscape.
-            if (scene !== "games") next.style.maskImage = edge.incoming;
-            else if (ridge) ridge.style.maskImage = edge.incoming;
+            if (scene !== "games") {
+              stage.style.maskImage = edge.outgoing;
+              next.style.maskImage = edge.incoming;
+            }
             iris.style.opacity = String(intensity);
           }
         }
@@ -231,11 +241,12 @@ export function Seams() {
         stages[0]?.style.removeProperty("--about-ink");
       }
       if (ridge) {
-        ridge.style.maskImage = "";
+        ridge.style.opacity = "";
         ridge.style.removeProperty("--iris-open");
-        ridge.style.removeProperty("--glyph-y");
       }
-      if (signoff) signoff.style.translate = "";
+      if (signoff) signoff.style.opacity = "";
+      vortex?.style.removeProperty("--shelf-ink");
+      vortex?.style.removeProperty("--vortex-lift");
       iris.width = iris.height = 0;
       iris.style.opacity = "";
       html.removeAttribute("data-seams");
