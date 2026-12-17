@@ -148,6 +148,7 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
       const lead = q("[data-lead]")[0] as HTMLElement;
       const finale = q("[data-final]")[0] as HTMLElement;
       let last = -2;
+      let px = plates[0]?.offsetWidth || 180;
 
       // the stack assembles while the section scrolls into view, so the stage
       // is never an empty frame when it pins
@@ -160,14 +161,13 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
         const seg = cl(p / 0.93, 0, 0.9999) * n;
         const k = Math.floor(seg);
         const t = seg - k;
-        const px = plates[0]?.offsetWidth || 180;
         const gap = px * (0.05 + 0.1 * ss(0.6, 1, intro) - 0.08 * outro);
         stack.style.transform = `rotateX(${57 - 6 * outro}deg) rotateZ(${-40 + p * 22}deg)`;
         let activeZ = 0;
         plates.forEach((pl, i) => {
           // assembly: each die drops into place in turn
           const drop = 1 - ss(i * 0.08, i * 0.08 + 0.4, intro);
-          let z = i * gap + drop * (260 + i * 40);
+          let z = i * gap + drop * (150 + i * 18);
           let op = 1 - drop;
           const lift = i === k ? ss(0, 0.2, t) * (1 - ss(0.86, 1, t)) * (1 - outro) : 0;
           z += lift * px * (0.3 - k * 0.03);
@@ -196,8 +196,8 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
         tsvs.forEach((v, j) => {
           const x = (j % 2 ? 0.32 : -0.32) * px;
           const y = (j < 2 ? -0.32 : 0.32) * px;
-          v.style.height = `${Math.max(0, activeZ)}px`;
-          v.style.transform = `translate3d(${x}px,${y}px,0) rotateX(90deg)`;
+          v.style.height = "120px";
+          v.style.transform = `translate3d(${x}px,${y}px,0) rotateX(90deg) scaleY(${Math.max(0, activeZ) / 120})`;
           v.style.opacity = intro >= 1 && outro < 0.5 && k > 0 ? "0.85" : "0";
         });
         rungs.forEach((r, j) => {
@@ -247,6 +247,7 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
           run(lastP);
         },
         onRefresh: (self) => {
+          px = plates[0]?.offsetWidth || px;
           pre = self.progress;
           run(lastP);
         },
@@ -280,7 +281,7 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
     <div
       ref={root}
       className="relative -mx-4 sm:-mx-6 lg:mx-0"
-      style={{ height: `${n * 85 + 70}svh` }}
+      style={{ height: `${n * 68 + 80}svh` }}
     >
       <div className="ap-track">
       <div

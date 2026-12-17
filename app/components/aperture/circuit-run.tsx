@@ -361,46 +361,30 @@ export function CircuitRun() {
           c.style.display = cyk + CH / 2 > top && cyk + CH / 2 < bot ? "" : "none";
         });
       };
-      const st = { d: 0, cx: CHIPS[0][0], cy: 0, bank: 0, z: 0.44, intro: 0, last: 0 };
-      let target = 0;
-      let introT = 0;
-      let raf = 0;
       let lastAct = -2;
-
-      const aim = (p: number) => {
-        const u = cl((p - 0.07) / 0.9) * (N - 1);
+      let W = stage.clientWidth;
+      let H = stage.clientHeight;
+      // The signal follows the etched polyline. The camera samples either
+      // side of each corner, so reversing follows exactly the same curve.
+      const frame = (p: number) => {
+        const u = cl((p - 0.065) / 0.935) * (N - 1);
         const i = Math.min(N - 2, Math.floor(u));
-        const e = ss(0.18, 0.92, u - i);
-        introT = ss(0, 0.07, p);
-        target = lerp(0, lerp(CHIP_L[i], CHIP_L[i + 1], e), introT);
-      };
-
-      const frame = (now: number, snap = false) => {
-        const dt = Math.min(0.05, (now - (st.last || now)) / 1000);
-        st.last = now;
-        const k1 = snap ? 1 : 1 - Math.exp(-dt * 7);
-        const k2 = snap ? 1 : 1 - Math.exp(-dt * 3.2);
-        st.d += (target - st.d) * k1;
-        st.intro += (introT - st.intro) * k1;
-        const [px, py] = pointAt(st.d);
-        const prevX = st.cx;
-        st.cx += (px - st.cx) * k2;
-        st.cy += (py + 40 - st.cy) * k2;
-        const vx = dt ? (st.cx - prevX) / dt : 0;
-        st.bank += (cl(-vx / 140, -6, 6) - st.bank) * k2;
-        let near = 1e9;
-        for (const l of CHIP_L) near = Math.min(near, Math.abs(st.d - l));
-        const zt = lerp(0.44, lerp(0.8, 1.02, ss(260, 30, near)), st.intro);
-        st.z += (zt - st.z) * k2;
-        const W = stage.clientWidth;
-        const H = stage.clientHeight;
+        const e = ss(0.09, 0.98, u - i);
+        const intro = ss(0, 0.065, p);
+        const D = lerp(0, lerp(CHIP_L[i], CHIP_L[i + 1], e), intro);
+        const [px, py] = pointAt(D);
+        const before = pointAt(Math.max(0, D - 105));
+        const after = pointAt(Math.min(TOT, D + 105));
+        const cx = (before[0] + 2 * px + after[0]) / 4;
+        const cy = (before[1] + 2 * py + after[1]) / 4 + 40;
+        const bank = (before[0] - after[0]) * 0.018;
+        const near = Math.min(...CHIP_L.map((l) => Math.abs(D - l)));
         const wide = W >= 1024;
         const ox = wide ? W * 0.36 : W / 2;
-        const tilt = lerp(24, 52, st.intro);
-        const zoom = st.z * (wide ? 1.15 : 1);
-        bd.style.transform = `translate(${ox}px,${H * 0.4}px) perspective(1100px) rotateX(${tilt}deg) rotateZ(${(st.bank + ((st.cx - 450) / 450) * -5).toFixed(2)}deg) scale(${zoom.toFixed(4)}) translate(${(-st.cx).toFixed(1)}px,${(-st.cy).toFixed(1)}px)`;
-        windowTo(st.cy, tilt, zoom);
-        const D = st.d;
+        const tilt = lerp(24, 48, intro);
+        const zoom = lerp(0.44, lerp(0.76, 1.02, ss(260, 30, near)), intro) * (wide ? 1.1 : 1);
+        bd.style.transform = `translate(${ox}px,${H * 0.4}px) perspective(1100px) rotateX(${tilt}deg) rotateZ(${bank + (450 - cx) / 100}deg) scale(${zoom}) translate(${-cx}px,${-cy}px)`;
+        windowTo(cy, tilt, zoom);
         glow.setAttribute("stroke-dasharray", `${D} ${TOT}`);
         core.setAttribute("stroke-dasharray", `${D} ${TOT}`);
         const tl = Math.min(140, D);
@@ -421,40 +405,21 @@ export function CircuitRun() {
           lastAct = a;
           setAct(a);
         }
-        const moving =
-          Math.abs(target - st.d) > 0.3 ||
-          Math.abs(px - st.cx) > 0.3 ||
-          Math.abs(py + 40 - st.cy) > 0.3;
-        raf = moving && !snap ? requestAnimationFrame((t) => frame(t)) : 0;
-      };
-
-      const kick = () => {
-        if (!raf) {
-          st.last = performance.now();
-          raf = requestAnimationFrame((t) => frame(t));
-        }
       };
       const trig = ScrollTrigger.create({
         trigger: el,
         start: "top top",
         end: storyEnd(el),
-        onUpdate: (self) => {
-          aim(self.progress);
-          // a nav jump (or a fast fling) lands far down the trace: snap there
-          // instead of easing past every chip, so the board is never caught idle
-          if (Math.abs(target - st.d) > GAP * 1.5) frame(performance.now(), true);
-          else kick();
-        },
+        onUpdate: (self) => frame(self.progress),
         onRefresh: (self) => {
-          aim(self.progress);
-          frame(performance.now(), true);
+          W = stage.clientWidth;
+          H = stage.clientHeight;
+          frame(self.progress);
         },
       });
-      aim(trig.progress);
-      frame(performance.now(), true);
+      frame(trig.progress);
       return () => {
         trig.kill();
-        cancelAnimationFrame(raf);
         svg.setAttribute("viewBox", `0 0 ${BW} ${BH}`);
         svg.setAttribute("height", String(BH));
         svg.style.top = "";
@@ -469,7 +434,7 @@ export function CircuitRun() {
     <div
       ref={root}
       className="relative -mx-4 sm:-mx-6 lg:mx-[calc(50%-50vw)]"
-      style={{ height: `${N * 75 + 60}svh` }}
+      style={{ height: `${N * 62 + 80}svh` }}
     >
       <ol className="sr-only">
         {ROLES.slice()

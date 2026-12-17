@@ -73,11 +73,11 @@ function CaseShot({ study, index }: { study: CaseStudy; index: number }) {
     <article
       ref={root}
       aria-labelledby={`case-${study.slug}`}
-      className="group/shot relative py-10 data-[pin=on]:h-[250vh] data-[pin=on]:py-0 lg:py-14"
+      className="group/shot relative py-10 data-[pin=on]:h-[192svh] data-[pin=on]:py-0 lg:py-14"
     >
       <div className="ap-track">
       <div data-dive-in data-dive-out data-portal-sel="figure" className="grid items-center gap-6 group-data-[pin=on]/shot:sticky group-data-[pin=on]/shot:top-0 group-data-[pin=on]/shot:h-svh group-data-[pin=on]/shot:content-center lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
-        <figure className="relative overflow-hidden rounded-core border border-hairline bg-[radial-gradient(120%_90%_at_75%_10%,rgba(240,24,46,0.10)_0%,transparent_60%)] p-2 sm:p-3">
+        <figure className="relative overflow-hidden rounded-core bg-[radial-gradient(ellipse_at_center,rgba(240,24,46,0.09),transparent_70%)] p-2 sm:p-3">
           <p
             ref={state}
             aria-hidden
@@ -306,7 +306,7 @@ function Archive() {
           // (seen through the portal it is dived into from)
           start: () => `top ${window.innerHeight * 0.85}px`,
           end: storyEnd(el),
-          scrub: 0.5,
+          scrub: true,
         },
       });
       tl.fromTo(
@@ -339,7 +339,7 @@ function Archive() {
   );
 
   return (
-    <div ref={root} data-archive className="group/arc relative data-[pin=on]:h-[200vh]">
+    <div ref={root} data-archive className="group/arc relative data-[pin=on]:h-[165svh]">
       <div className="ap-track">
       <div
         data-arc-stage
