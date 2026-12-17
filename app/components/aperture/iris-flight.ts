@@ -51,7 +51,6 @@ export function portraitMask(width: number, p: number) {
 export function irisFlight(
   ctx: CanvasRenderingContext2D,
   origin: Point & { size: number },
-  target: Point,
   grains: Grain[],
   p: number
 ) {
@@ -59,9 +58,8 @@ export function irisFlight(
   const w = ctx.canvas.width / a;
   const h = ctx.canvas.height / d;
   const portraitWidth = origin.size / 0.036;
-  const travel = smooth(PUPIL_CLOSED, 0.65, p);
-  const x = origin.x + (target.x - origin.x) * travel;
-  const y = origin.y + (target.y - origin.y) * travel;
+  // One optical axis for both the strands and the expanding aperture.
+  const { x, y } = origin;
   ctx.clearRect(0, 0, w, h);
   ctx.save();
   ctx.translate(x, y);
@@ -94,7 +92,7 @@ export function irisFlight(
   }
 
   const enter = smooth(0.21, 0.54, p);
-  const exit = smooth(0.65, 0.83, p);
+  const exit = smooth(0.56, 0.82, p);
   const drive = enter * (0.32 + 0.68 * smooth(0.41, PUPIL_CLOSED, p));
   const lens = Math.min(w, h) * 0.28;
   const light = ctx.createRadialGradient(0, 0, 0, 0, 0, lens * 2.4);
@@ -179,7 +177,7 @@ export function irisFlight(
   }
   // A single aperture edge separates the streaks from the live die.
   // Neither layer is crossfaded over the other.
-  if (p > 0.65) {
+  if (p > 0.56) {
     ctx.globalCompositeOperation = "destination-out";
     ctx.globalAlpha = 1;
     ctx.fillStyle = "#000";
@@ -191,5 +189,5 @@ export function irisFlight(
 }
 
 export function apertureRadius(w: number, h: number, p: number) {
-  return Math.hypot(w, h) * smooth(0.65, 0.82, p) ** 1.6;
+  return Math.hypot(w, h) * smooth(0.56, 0.82, p) ** 1.6;
 }

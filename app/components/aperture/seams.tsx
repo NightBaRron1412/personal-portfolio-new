@@ -150,8 +150,9 @@ export function Seams() {
         stage.style.pointerEvents = enter < 0.5 || leave > 0.5 ? "none" : "";
         if (i === 1) {
           if (enter < 1) stage.style.maskImage = "";
+          const pupil = origins.get(stages[0]);
           stage.style.clipPath = enter < 0.82
-            ? `circle(${apertureRadius(surface.w, surface.h, enter)}px at ${dieCenter.x - surface.left}px ${dieCenter.y}px)`
+            ? `circle(${apertureRadius(surface.w, surface.h, enter)}px at ${(pupil?.x ?? 0) - surface.left}px ${pupil?.y ?? 0}px)`
             : "";
           if (enter < 0.96) {
             stage.style.setProperty("--die-read", `inset(0 0 ${100 * (1 - ss(0.78, 0.96, enter))}% 0)`);
@@ -177,7 +178,7 @@ export function Seams() {
               portrait.style.setProperty("--iris-mask", portraitMask(origin.size / 0.036, leave));
             } else portrait.style.removeProperty("--iris-mask");
             stage.style.setProperty("--about-ink", String(1 - ss(0, 0.17, leave)));
-            if (light) irisFlight(light, origin, dieCenter, grains, leave);
+            if (light) irisFlight(light, origin, grains, leave);
             iris.style.opacity = String(ss(0.07, 0.22, leave) * (1 - ss(0.79, 0.95, leave)));
           } else {
             const scene = scenes[i];
@@ -197,7 +198,6 @@ export function Seams() {
       if (!active) iris.style.opacity = "0";
     }
 
-    const dieCenter = { x: 0, y: 0 };
     const surface = { w: 0, h: 0, left: 0 };
     const measure = () => {
       // The light layer covers the large viewport: on iPhone the toolbar
@@ -208,15 +208,7 @@ export function Seams() {
       field.resize(surface.w, surface.h);
       origins.clear();
       previous.clear();
-      // The die sits in its own column on wide screens. Measure while
-      // the stages are restored for refresh, never during the flight.
-      const stack = stages[1]?.querySelector<HTMLElement>(".ap-die-iso");
-      const plate = stack?.querySelector<HTMLElement>("[data-plate]");
-      if (stack && plate) {
-        surface.left = (surface.w - stages[1].offsetWidth) / 2;
-        dieCenter.x = surface.left + stack.offsetLeft;
-        dieCenter.y = stack.offsetTop - plate.offsetWidth * 0.24;
-      }
+      surface.left = (surface.w - (stages[1]?.offsetWidth ?? surface.w)) / 2;
     };
     const frame = requestAnimationFrame(() => {
       stages.push(
