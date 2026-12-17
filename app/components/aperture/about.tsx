@@ -40,7 +40,7 @@ export function ApAbout() {
         end: aboutAt(el, 0.91),
         onRefresh: (self) => {
           travel = window.matchMedia("(max-width: 1023px)").matches
-            ? Math.max(0, reel.offsetHeight - stage.clientHeight * 0.5)
+            ? Math.max(0, reel.offsetHeight - stage.clientHeight * 0.4)
             : 0;
           move(self.progress);
         },

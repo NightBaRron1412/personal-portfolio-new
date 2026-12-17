@@ -2,7 +2,6 @@ import { Nav } from "./components/nav";
 import { ScrollProgress } from "./components/scroll-progress";
 import { BackToTop } from "./components/back-to-top";
 import { ApertureHero } from "./components/aperture/hero";
-import { Boot } from "./components/aperture/boot";
 import { GenjutsuTransition } from "./components/aperture/genjutsu";
 import { Hud } from "./components/aperture/hud";
 import { Seams } from "./components/aperture/seams";
@@ -28,7 +27,6 @@ import { Secrets } from "./components/aperture/secrets";
 export default function HomePage() {
   return (
     <SmoothScroll>
-      <Boot />
       {/* skip-to-content: first focusable element, visible only on keyboard focus */}
       <a
         href="#content"

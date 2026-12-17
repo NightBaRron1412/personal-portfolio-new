@@ -7,20 +7,13 @@ import { scrollToId } from "@/lib/utils";
 import { ScrollTrigger, SplitText, gsap } from "@/lib/gsap";
 import { EYE_NAMES, FramekindEye } from "../eye/framekind-eye";
 import type { FramekindEyeEngine } from "../eye/framekind/engine";
-import { useMotionGSAP, useReducedMotion } from "../ds/use-motion";
+import { useMotionGSAP } from "../ds/use-motion";
 import { PillLink } from "../ds/pill-link";
 import { Crows, type CrowsApi } from "./crows";
 import { HeroAtmosphere } from "./atmosphere";
 
 /** The Sharingan line: 1, 2, 3 tomoe, the Mangekyō forms, then Rinne Sharingan. */
 const SHARINGAN_LINE = [0, 1, 2, 3, 4, 5, 6, 13];
-/** Awakening on load: 1 → 2 → 3 tomoe → Itachi's Mangekyō (ms after the eye starts). */
-const AWAKENING: [number, number][] = [
-  [1, 1700],
-  [2, 3300],
-  [3, 5100],
-];
-
 export function ApertureHero() {
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -32,9 +25,7 @@ export function ApertureHero() {
   const cue = useRef<HTMLDivElement>(null);
   const crows = useRef<CrowsApi>(null);
   const engine = useRef<FramekindEyeEngine | null>(null);
-  const reduced = useReducedMotion();
-  const [eye, setEye] = useState(0);
-  const [ready, setReady] = useState(false);
+  const [eye, setEye] = useState(3);
   // "unsupported" = no WebGL2: the eye is a still drawing, so it can't be clicked or counted.
   const [stillEye, setStillEye] = useState(false);
 
@@ -44,30 +35,6 @@ export function ApertureHero() {
     window.addEventListener("secrets:complete", unlock);
     return () => window.removeEventListener("secrets:complete", unlock);
   }, []);
-
-  // Awakening: step the held eye up the Sharingan line, unless the visitor takes over.
-  useEffect(() => {
-    if (!ready || reduced) return;
-    const timers: number[] = [];
-    let cancelled = false;
-    const cancel = () => {
-      cancelled = true;
-      timers.forEach(clearTimeout);
-    };
-    for (const [dot, at] of AWAKENING) {
-      timers.push(
-        window.setTimeout(() => {
-          if (!cancelled) engine.current?.jumpToEye(dot, true);
-        }, at)
-      );
-    }
-    const el = section.current;
-    el?.addEventListener("pointerdown", cancel, { once: true });
-    return () => {
-      cancel();
-      el?.removeEventListener("pointerdown", cancel);
-    };
-  }, [ready, reduced]);
 
   // Scroll dive, shot by shot: letterbox bars close in, the name breaks apart
   // letter by letter, the eye pushes in and spins up, glitches as the genjutsu
@@ -228,11 +195,10 @@ export function ApertureHero() {
               engineRef={engine}
               className="absolute inset-0"
               cycle={false}
-              eye={reduced ? 3 : 0}
+              eye={3}
               sequence={SHARINGAN_LINE}
               onEyeChange={(e) => setEye(e)}
               onMode={(m) => {
-                setReady(m === "webgl");
                 setStillEye(m === "unsupported");
               }}
             />
