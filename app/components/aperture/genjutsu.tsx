@@ -39,17 +39,15 @@ export function GenjutsuTransition() {
       if (lenis) lenis.scrollTo(target, { immediate: true, force: true });
       else target.scrollIntoView({ behavior: "instant", block: "start" });
     };
+    let transition: gsap.core.Timeline | undefined;
     setNavigator((id) => {
       const el = document.getElementById(id);
       if (!el || !root.current) return false;
       if (busy.current) return true;
       busy.current = true;
-      // Jump on a wall-clock timer, not inside the timeline: GSAP slows its clock on
-      // janky frames (lag smoothing), and the page must land even if the ripple lags.
-      window.setTimeout(() => jump(el), 520);
       const open = "circle(0% at 50% 50%)";
       const full = "circle(150% at 50% 50%)";
-      gsap
+      transition = gsap
         .timeline({
           onComplete: () => {
             busy.current = false;
@@ -57,6 +55,7 @@ export function GenjutsuTransition() {
           },
         })
         .set(root.current, { autoAlpha: 1 })
+        .call(() => jump(el), [], 0.5)
         .fromTo(
           red.current,
           { clipPath: open },
@@ -84,7 +83,13 @@ export function GenjutsuTransition() {
         .to(red.current, { clipPath: open, duration: 0.42, ease: "power3.inOut" }, 0.86);
       return true;
     });
-    return () => setNavigator(null);
+    const overlay = root.current;
+    return () => {
+      transition?.kill();
+      if (overlay) gsap.set(overlay, { autoAlpha: 0 });
+      busy.current = false;
+      setNavigator(null);
+    };
   }, [lenis, reduced]);
 
   return (

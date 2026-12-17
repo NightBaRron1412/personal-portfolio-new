@@ -80,7 +80,14 @@ export function Backtrace() {
           })
           .reverse();
         // AMD is the last stop. There is no extra beat for the desktop logos.
-        stops = [0, ...centers];
+        // Ease the focus down over the last three frames so the debugger
+        // prompt finishes above the fade instead of leaving half a pane empty.
+        const last = centers[n - 1];
+        const spare = Math.max(0, last + windowEl.clientHeight * 0.91 - reel.offsetHeight);
+        const start = centers[n - 4];
+        const travel = Math.max(1, last - start);
+        const shift = Math.min(spare, travel * 0.55);
+        stops = [0, ...centers.map((y) => y - shift * Math.max(0, y - start) / travel)];
       };
       const paint = (progress: number) => {
         const position = progress * n;

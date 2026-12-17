@@ -36,8 +36,8 @@ export function ApertureHero() {
     return () => window.removeEventListener("secrets:complete", unlock);
   }, []);
 
-  // Scroll dive, shot by shot: letterbox bars close in, the name breaks apart
-  // letter by letter, the eye pushes in and spins up, glitches as the genjutsu
+  // Scroll dive, shot by shot: letterbox bars close in, the name contracts
+  // toward the pupil, the eye pushes in and spins up, glitches as the genjutsu
   // is cast, then the camera flies through the pupil, where the blood moon
   // forms out of glyphs and resolves into the real moon (drawn by Arrival from
   // the --ap-moon-* variables set here). The pin adds no spacing; a short
@@ -246,12 +246,14 @@ export function ApertureHero() {
           ref={copy}
           className="pointer-events-none absolute inset-x-0 bottom-0 z-10 mx-auto max-w-6xl px-5 pb-10 sm:px-8 sm:pb-14 lg:pb-16"
         >
-          <div aria-hidden className="ap-sound-cue"><span className="ap-sound-invite">
-            <svg viewBox="0 0 35 18" width="35" height="18" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
-              <path d="M1 9h6m4-2v4m4-8v12m4-14v16m4-12v8m4-5v2m4-1h3" />
-            </svg>
-            <span className="pointer-fine:hidden">Tap for sound</span>
-            <span className="hidden pointer-fine:inline">Click for sound</span></span>
+          <div aria-hidden className="ap-sound-cue">
+            <span className="ap-sound-invite">
+              <svg viewBox="0 0 35 18" width="35" height="18" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+                <path d="M1 9h6m4-2v4m4-8v12m4-14v16m4-12v8m4-5v2m4-1h3" />
+              </svg>
+              <span className="pointer-fine:hidden">Tap for sound</span>
+              <span className="hidden pointer-fine:inline">Click for sound</span>
+            </span>
           </div>
           <h1
             ref={name}
