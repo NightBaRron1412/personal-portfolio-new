@@ -7,7 +7,7 @@ export function HeroAtmosphere() {
         <div className="ap-mist ap-mist-a" />
         <div className="ap-mist ap-mist-b" />
       </div>
-      <SkyCrows className="absolute inset-0" />
+      <SkyCrows className="ap-hero-crows absolute inset-0" />
     </>
   );
 }

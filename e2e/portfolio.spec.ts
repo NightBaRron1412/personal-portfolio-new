@@ -321,3 +321,19 @@ test("Contact animates the photo in place and releases its bitmap for reduced mo
   await expect(photo).not.toHaveAttribute("data-live", "");
   await expect(page.locator(".ap-ridge > div")).toHaveCSS("background-image", /moon-ridge/);
 });
+
+test("About closes around the visible pupil before traveling to Skills, in both directions", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForSelector("html[data-seams]");
+  await reach(page, "about");
+  const stage = page.locator("[data-ab-stage]");
+  const photo = stage.locator("[data-portrait] > div");
+  for (const progress of [0.42, 0.6, 0.42, 0]) {
+    await page.locator("[data-about-runway]").evaluate((el, p) => {
+      const height = el.querySelector<HTMLElement>("[data-ab-stage]")!.offsetHeight;
+      scrollTo({ top: el.getBoundingClientRect().bottom + scrollY - (1 - p) * height, behavior: "instant" });
+    }, progress);
+    await expect(stage).toHaveCSS("opacity", progress === 0.6 ? "0" : "1");
+    await expect(photo).toHaveCSS("mask-image", progress === 0.42 ? /radial-gradient/ : "none");
+  }
+});

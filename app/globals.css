@@ -1341,6 +1341,22 @@ button:focus-visible {
     transparent 75%
   );
 }
+/* The same cloud field continues past the opening shot. Keep the
+   center of the eye clear, including the still frame without WebGL. */
+#home .ap-atmo {
+  background: url("/images/crimson-mist.webp") center / cover no-repeat;
+  mask-image: radial-gradient(circle at 50% 29%, transparent 17vw, #000d 35vw);
+}
+@media (min-width: 640px) {
+  #home .ap-atmo {
+    mask-image: radial-gradient(circle at 50% 38%, transparent 19svh, #000d 43svh);
+  }
+}
+@media (min-width: 1024px) {
+  #home .ap-atmo {
+    mask-image: radial-gradient(circle at 50% 34%, transparent 18svh, #000e 42svh);
+  }
+}
 .ap-mist {
   position: absolute;
   width: 90vmax;
@@ -1431,6 +1447,9 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
 
 /* Genjutsu world: the shared sky behind everything below the hero */
 .ap-world {
+  /* reach under a retracting phone toolbar so no band of page shows below */
+  bottom: auto;
+  height: 100lvh;
   opacity: 0;
   transition: opacity 0.6s ease;
 }
@@ -1441,10 +1460,18 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
 .ap-genjutsu-sky {
   position: absolute;
   inset: 0;
+}
+.ap-genjutsu-sky {
   background:
     radial-gradient(120% 70% at 78% -8%, rgba(150, 10, 30, 0.34), transparent 60%),
     radial-gradient(90% 60% at 10% 110%, rgba(90, 6, 20, 0.28), transparent 65%),
     var(--color-obsidian, #070506);
+}
+.ap-world-sky {
+  background:
+    radial-gradient(110% 70% at 78% 0%, #8c081b38, transparent 65%),
+    linear-gradient(155deg, #07050696, #070506c4 54%, #07050689),
+    #070506 url("/images/crimson-mist.webp") center / cover no-repeat;
 }
 .ap-lunar-disc {
   position: absolute;
@@ -1940,9 +1967,10 @@ html[data-seams] .ap-lunar-disc {
   animation-delay: 0.08s;
 }
 @keyframes ap-cr-rise {
+  /* never an empty card: a fast fling remounts it on every chip */
   from {
-    opacity: 0;
-    transform: translateY(12px);
+    opacity: 0.3;
+    transform: translateY(8px);
   }
 }
 @media (min-width: 1024px) {
@@ -2585,7 +2613,7 @@ html[data-seams] .ap-track > * {
   position: fixed;
   inset: 0;
   width: 100%;
-  height: 100svh;
+  height: 100lvh;
   z-index: 21;
   pointer-events: none;
   opacity: 0;
@@ -2598,6 +2626,9 @@ html[data-seams] [data-portrait] {
   border: 0;
   background: transparent;
   mask-image: radial-gradient(ellipse 50% 46% at 50% 45%, black 69%, transparent 100%);
+}
+html[data-seams] [data-portrait] > div {
+  mask-image: var(--iris-mask, none);
 }
 html[data-seams] [data-ab-stage] :is([data-reel-window], figcaption, [data-portrait] canvas ~ *) {
   opacity: var(--about-ink, 1);
@@ -2656,6 +2687,14 @@ html[data-seams] [data-ab-stage] .ap-bt-frame {
 }
 
 @media (min-width: 1024px) {
+  html[data-seams] [data-ab-stage] .ap-bt {
+    font-size: clamp(14px, 1.12vw, 16px);
+  }
+  html[data-seams] .ap-bt-frame .text-ink-faint,
+  html[data-seams] .ap-bt-frame:not([data-cur]) .ap-bt-proof {
+    color: #bdb7bf;
+  }
+  html[data-seams] .ap-bt-frame[data-cur] .ap-bt-n { color: var(--ap-ember-text); }
   html[data-seams] [data-ab-pan] {
     width: calc(100% - 4rem);
   }
@@ -2664,12 +2703,14 @@ html[data-seams] [data-ab-stage] .ap-bt-frame {
     margin-inline: auto;
   }
 }
-@media (min-width: 1024px) and (max-height: 780px) {
+@media (min-width: 1024px) and (max-height: 849px) {
+  html[data-seams] [data-credits] { display: none; }
+  html[data-seams] [data-ab-pan] { padding-block: 76px 32px; }
   html[data-seams] [data-ab-stage] .ap-bt-frame {
     padding-block: 0.2rem;
   }
-  html[data-seams] [data-credits] .ap-scan {
-    padding-block: 0.75rem;
+  html[data-seams] [data-ab-stage] .ap-bt {
+    font-size: clamp(13px, 1.9svh, 15px);
   }
 }
 @media (max-width: 1023px) {
@@ -2704,11 +2745,16 @@ html[data-seams] .ap-ridge {
   position: sticky;
   top: 0;
   height: 92svh;
-  background: linear-gradient(transparent 38%, #060406bb), url("/images/moon-ridge.webp");
+  background: linear-gradient(transparent 38%, #060406bb);
   background-position: 28% center;
   background-size: cover;
   background-repeat: no-repeat;
   mask-image: linear-gradient(transparent, #000 13%, #000 64%, transparent);
+}
+/* The photograph loads once Contact is within a screen of the viewport, not
+   with the first screen (Ridge sets data-near). */
+.ap-ridge[data-near] > div {
+  background-image: linear-gradient(transparent 38%, #060406bb), url("/images/moon-ridge.webp");
 }
 .ap-ridge canvas {
   position: absolute;
@@ -2754,6 +2800,7 @@ html[data-seams] .ap-signoff {
   top: var(--contact-top);
 }
 .ap-signoff {
+  container-type: inline-size;
   text-shadow: 0 2px 16px #060204;
 }
 .ap-contact :is(input,textarea) {
@@ -2842,66 +2889,86 @@ html[data-seams] .ap-signoff {
   }
 }
 
-.ap-sound-cue {
-  position: absolute;
-  bottom: calc(100% + clamp(4px, 2svh, 24px));
-  left: 50%;
-  translate: -50% 0;
+/* Preserve the landscape projection of the eye shader. Its center
+   stays above the headline even on a shallow laptop display. */
+.ap-hero-crows {
+  mask-image: radial-gradient(ellipse 25% 12% at 50% 29%, #0002 12%, #000);
 }
-.ap-sound-invite, .ap-sound-reminder {
+@media (min-width: 1024px) {
+  .ap-hero-eye {
+    --eye-height: min(138%, 93vw);
+    inset-inline: 0;
+    height: var(--eye-height);
+    top: calc(34% - var(--eye-height) / 2);
+  }
+  .ap-hero-crows {
+    mask-image: radial-gradient(ellipse 19% 24% at 50% 34%, #0002 15%, #000);
+  }
+}
+@media (min-width: 1024px) and (max-height: 780px) {
+  .ap-hero-eye { --eye-height: min(119%, 93vw); }
+}
+
+/* The label is part of the speaker's hit area, including on iOS.
+   Keep it clear of the iris and reserve no space in the nav. */
+.ap-sound-reminder {
+  position: absolute;
+  top: calc(100% - 2px);
+  right: -3.9rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
+  gap: 0.5rem;
   white-space: nowrap;
-  font: 650 0.8125rem/1 var(--font-jetbrains), monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
-  text-shadow: 0 1px 4px #000, 0 0 10px #000;
-  color: #fff4ef;
+  min-height: 46px;
+  padding-inline: 0.55rem;
+  font: 600 0.75rem/1 var(--font-jetbrains), monospace;
+  letter-spacing: 0.035em;
+  color: #fff2f3;
+  text-shadow: 0 1px 5px #000, 0 0 12px #000;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 240ms ease, visibility 0s 240ms;
+  transition: opacity 200ms ease, visibility 0s 200ms;
 }
-.ap-sound-invite {
-  min-height: 48px;
-  cursor: pointer;
-  background: radial-gradient(ellipse closest-side, #090306db, transparent);
-}
-.ap-sound-invite svg { color: #ff455b; }
-.ap-sound-invite::before, .ap-sound-invite::after {
+.ap-sound-reminder svg { color: #ff4b62; }
+.ap-sound-reminder::after {
   content: "";
-  width: clamp(18px, 8vw, 64px);
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #ff455b);
-}
-.ap-sound-invite::after { transform: scaleX(-1); }
-.ap-sound-reminder {
   position: absolute;
-  top: calc(100% + 3px);
-  left: 50%;
-  translate: -50%;
-  color: #ff8897;
-  font-size: 0.625rem;
-  letter-spacing: 0.04em;
+  inset: auto 0 4px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #f82846 40%, #f82846 65%, transparent);
 }
-html[data-sound-invite][data-seams]:not([data-past-eye]) .ap-sound-invite,
-html[data-sound-invite][data-seams][data-past-eye] .ap-sound-reminder {
+.ap-sound-mouse { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .ap-sound-touch { display: none; }
+  .ap-sound-mouse { display: inline; }
+  [data-music]:hover .ap-sound-reminder { color: #ff8492; }
+}
+html[data-sound-invite]:not([data-past-eye]) .ap-nav:not(:has(#mobile-navigation)) .ap-sound-reminder {
   visibility: visible;
   opacity: 1;
   transition-delay: 0s;
-  pointer-events: auto;
 }
-html[data-sound-invite][data-seams] [data-music] { color: #ff7281; }
-@media (min-width: 768px) {
-  .ap-sound-cue { bottom: 100%; left: auto; right: 2rem; translate: none; }
-}
+html[data-sound-invite] [data-music] { color: #ff7281; }
 @media (prefers-reduced-motion: reduce) {
-  .ap-sound-cue, .ap-sound-reminder { display: none; }
+  .ap-sound-reminder { transition: none; }
 }
-@media (max-height: 560px) {
-  .ap-sound-cue { display: none; }
-  html[data-sound-invite][data-seams] .ap-sound-reminder { visibility: visible; opacity: 1; }
+html[data-force-motion="false"] .ap-sound-reminder { transition: none; }
+
+/* Seams: copy inside a scene that is arriving or leaving fades on its own
+   curve (--seam-copy, set by Seams), so two scenes' words never overlap. */
+html[data-seams] [data-dive-in] :is(h2, h3, h4, p, blockquote, figcaption, dl, a, button, [data-seam-copy]) {
+  opacity: var(--seam-copy, 1);
+}
+
+/* The chip arrives at full contrast. Its labels unroll after the
+   fibers have cleared, independent of the outgoing copy fade. */
+html[data-seams] #skills [data-dive-in] > :is(ol, [data-die-copy]) {
+  opacity: var(--seam-copy, 1);
+  clip-path: var(--die-read, none);
+}
+html[data-seams] #skills [data-die-copy] :is(h3, p) {
+  opacity: 1;
 }
 
 /* Three experiments, with the same optical center across each cut. */

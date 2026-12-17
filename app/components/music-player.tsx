@@ -52,6 +52,8 @@ export function MusicPlayer({ className }: { className?: string }) {
 
   const [available, setAvailable] = useState(true);
   const [playing, setPlaying] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -59,7 +61,19 @@ export function MusicPlayer({ className }: { className?: string }) {
     if (mounted && available && !startedRef.current && saved() !== "false") {
       doc.setAttribute("data-sound-invite", "");
     }
-    return () => doc.removeAttribute("data-sound-invite");
+    // Keep the speaker available beyond the opening scene.
+    const away = () => {
+      if (window.scrollY > window.innerHeight * 0.5) {
+        doc.removeAttribute("data-sound-invite");
+        window.removeEventListener("scroll", away);
+      }
+    };
+    window.addEventListener("scroll", away, { passive: true });
+    away();
+    return () => {
+      window.removeEventListener("scroll", away);
+      doc.removeAttribute("data-sound-invite");
+    };
   }, [mounted, available, playing]);
 
   const buildGraph = useCallback((): AudioContext | null => {
@@ -94,6 +108,8 @@ export function MusicPlayer({ className }: { className?: string }) {
   const loadBuffer = useCallback(() => {
     if (bufRef.current || !ctxRef.current) return;
     if (!loadRef.current) {
+      setFailed(false);
+      setPending(true);
       loadRef.current = fetch(SRC)
         .then((r) => {
           if (!r.ok) throw new Error("Sound unavailable");
@@ -116,7 +132,11 @@ export function MusicPlayer({ className }: { className?: string }) {
         })
         .catch(() => {
           loadRef.current = null;
-          if (aliveRef.current) document.documentElement.removeAttribute("data-sound-invite");
+          wantRef.current = false;
+          if (aliveRef.current) setFailed(true);
+        })
+        .finally(() => {
+          if (aliveRef.current) setPending(false);
         });
     }
   }, [startSource]);
@@ -138,6 +158,7 @@ export function MusicPlayer({ className }: { className?: string }) {
         /* ignore */
       }
     }
+    if (loadRef.current && !bufRef.current) setPending(true);
     if (bufRef.current) startSource();
     else loadBuffer();
     ctx
@@ -212,9 +233,12 @@ export function MusicPlayer({ className }: { className?: string }) {
   }, [play]);
 
   const toggle = () => {
-    if (playing) {
+    if (playing || pending) {
+      detachRef.current();
       pause();
+      setPending(false);
       save("false");
+      document.documentElement.removeAttribute("data-sound-invite");
     } else {
       save("true");
       play();
@@ -222,27 +246,35 @@ export function MusicPlayer({ className }: { className?: string }) {
   };
 
   if (!available) return null;
+  const label = !mounted ? "Toggle music" : pending ? "Cancel music" : playing ? "Mute music" : "Play sound";
 
   return (
     <button
       type="button"
       data-music
       onClick={toggle}
-      aria-label={mounted ? (playing ? "Mute music" : "Play music") : "Toggle music"}
+      aria-label={label}
       aria-pressed={mounted ? playing : undefined}
-      title={mounted ? (playing ? "Mute music" : "Play music") : undefined}
+      title={mounted ? label : undefined}
       className={cn(
         "relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-text-secondary transition-colors hover:border-accent hover:text-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent",
         playing && "border-accent/40 text-accent",
         className
       )}
     >
-      <span className="ap-sound-reminder" aria-hidden>Play sound</span>
       {playing ? (
         <Volume2 className="h-[18px] w-[18px]" />
       ) : (
         <VolumeX className="h-[18px] w-[18px]" />
       )}
+      <span className="ap-sound-reminder" data-sound-start aria-hidden>
+        <svg viewBox="0 0 38 24" width="38" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+          <path d="M1 12h3m4-3v6m4-10v14m4-17v20m4-14v8m4-11v14m4-9v4m4-2h5" />
+        </svg>
+        {failed ? "Retry music" : pending ? "Loading music" : (
+          <span><span className="ap-sound-touch">Tap</span><span className="ap-sound-mouse">Click</span> for music</span>
+        )}
+      </span>
     </button>
   );
 }
