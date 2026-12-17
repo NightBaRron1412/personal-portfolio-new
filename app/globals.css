@@ -2623,7 +2623,7 @@ html[data-seams] [data-ab-stage] .ap-bt-frame {
   }
   html[data-seams] [data-reel-window] {
     position: absolute;
-    inset: 54% 0 4.25rem;
+    inset: 54% 0 env(safe-area-inset-bottom, 0px);
     padding-inline: max(1.25rem, (100vw - 34rem) / 2);
     overflow: hidden;
     background: linear-gradient(transparent, #060406ef 12%, #060406 70%);
@@ -2631,9 +2631,6 @@ html[data-seams] [data-ab-stage] .ap-bt-frame {
   }
   html[data-seams] [data-reel] {
     padding-top: 4svh;
-  }
-  html[data-seams] [data-credits] {
-    position: static;
   }
   html[data-seams] [data-ab-stage] .ap-bt ol {
     display: flex;

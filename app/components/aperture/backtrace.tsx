@@ -71,7 +71,7 @@ export function Backtrace() {
         const compact = matchMedia("(max-width: 1023px)").matches;
         stops = [];
         if (!compact) return;
-        const center = windowEl.clientHeight * 0.43;
+        const center = windowEl.clientHeight * 0.48;
         const top = reel.getBoundingClientRect().top;
         const centers = rows
           .map((row) => {
@@ -79,12 +79,12 @@ export function Backtrace() {
             return Math.max(0, box.top + box.height / 2 - top - center);
           })
           .reverse();
-        const end = Math.max(centers[n - 1], reel.offsetHeight - windowEl.clientHeight * 0.91);
-        stops = [0, ...centers, end];
+        // AMD is the last stop. There is no extra beat for the desktop logos.
+        stops = [0, ...centers];
       };
       const paint = (progress: number) => {
-        const position = progress * (n + 1);
-        const index = Math.min(n, Math.floor(position));
+        const position = progress * n;
+        const index = Math.min(n - 1, Math.floor(position));
         const t = position - index;
         if (reel) {
           const y = stops.length ? stops[index] + (stops[index + 1] - stops[index]) * t : 0;

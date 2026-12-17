@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
  * short pause.
  */
 export function useDocksHidden(): boolean {
+  const [inTrace, setInTrace] = useState(false);
   const [inHero, setInHero] = useState(true);
   const [inFooter, setInFooter] = useState(false);
   const [scrollingDown, setScrollingDown] = useState(false);
@@ -19,6 +20,22 @@ export function useDocksHidden(): boolean {
     const hero = document.getElementById("home");
     const footer = document.querySelector("footer");
     const ios: IntersectionObserver[] = [];
+    // The phone trace uses the space all the way to the bottom safe area.
+    let disposeTrace: (() => void) | undefined;
+    const about = document.getElementById("about");
+    if (about) {
+      const compact = window.matchMedia("(max-width: 1023px)");
+      const io = new IntersectionObserver(([entry]) => setInTrace(entry.isIntersecting));
+      const sync = () => {
+        io.disconnect();
+        if (compact.matches) io.observe(about);
+        else setInTrace(false);
+      };
+      sync();
+      compact.addEventListener("change", sync);
+      ios.push(io);
+      disposeTrace = () => compact.removeEventListener("change", sync);
+    }
     if (hero) {
       const io = new IntersectionObserver(([e]) => setInHero(e.intersectionRatio > 0.3), {
         threshold: [0, 0.3, 0.6, 1],
@@ -44,11 +61,12 @@ export function useDocksHidden(): boolean {
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
+      disposeTrace?.();
       ios.forEach((io) => io.disconnect());
       window.removeEventListener("scroll", onScroll);
       window.clearTimeout(idle);
     };
   }, []);
 
-  return inHero || inFooter || scrollingDown;
+  return inTrace || inHero || inFooter || scrollingDown;
 }
