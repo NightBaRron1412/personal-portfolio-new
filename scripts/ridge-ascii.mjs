@@ -16,7 +16,7 @@ const lines = Array.from({ length: rows }, (_, y) => {
   const line = Array.from(
     values,
     (v) => ramp[Math.round((v / 255) ** 0.85 * (ramp.length - 1))]
-  ).join("");
+  ).join("").replaceAll(" ", "\u00a0");
   return `<text x="0" y="${y * 16 + 13}" textLength="2880" lengthAdjust="spacingAndGlyphs">${line}</text>`;
 });
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="2880" height="1440" viewBox="0 0 2880 1440">

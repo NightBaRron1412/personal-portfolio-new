@@ -101,6 +101,10 @@ export function Seams() {
         const throughEye = i === 0 && portrait;
         const last = i === stages.length - 1;
         if (last && signoff && ridge) {
+          // A ring of glyphs rolls off the red lunar disc as it resolves.
+          const reveal = ss(0.26, 1, enter);
+          ridge.style.setProperty("--iris-open", `${reveal * 19}%`);
+          ridge.style.setProperty("--glyph-y", `${(1 - reveal) * 32}px`);
           signoff.style.translate = enter > 0 && enter < 1 ? `0 ${-80 * (1 - enter)}svh` : "";
           if (enter === 0 || enter === 1) ridge.style.maskImage = "";
         }
@@ -212,7 +216,11 @@ export function Seams() {
         portrait.style.transform = "";
         stages[0]?.style.removeProperty("--about-ink");
       }
-      if (ridge) ridge.style.maskImage = "";
+      if (ridge) {
+        ridge.style.maskImage = "";
+        ridge.style.removeProperty("--iris-open");
+        ridge.style.removeProperty("--glyph-y");
+      }
       if (signoff) signoff.style.translate = "";
       iris.width = iris.height = 0;
       iris.style.opacity = "";
