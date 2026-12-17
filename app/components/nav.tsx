@@ -85,7 +85,7 @@ export function Nav() {
         </button>
 
         {/* Desktop links */}
-        <div className="hidden items-center gap-1 xl:flex">
+        <div className="hidden items-center gap-1 min-[1152px]:flex">
           {NAV_LINKS.map((link) => (
             <button
               key={link.id}
@@ -125,7 +125,7 @@ export function Nav() {
           </a>
           <button
             onClick={() => setOpen((v) => !v)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border-subtle text-text-secondary transition-colors hover:border-accent hover:text-accent xl:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border-subtle text-text-secondary transition-colors hover:border-accent hover:text-accent min-[1152px]:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-navigation"
@@ -139,7 +139,7 @@ export function Nav() {
 
       {/* Mobile menu */}
       {open ? (
-        <div id="mobile-navigation" className="mobile-menu mx-auto mt-2 max-h-[calc(100dvh-5.5rem)] max-w-6xl overflow-y-auto rounded-[22px] border border-hairline-strong bg-obsidian xl:hidden">
+        <div id="mobile-navigation" className="mobile-menu mx-auto mt-2 max-h-[calc(100dvh-5.5rem)] max-w-6xl overflow-y-auto rounded-[22px] border border-hairline-strong bg-obsidian min-[1152px]:hidden">
           <div className="mx-auto grid max-w-6xl grid-cols-2 gap-1 px-4 py-4 sm:px-6">
             {NAV_LINKS.map((link, i) => (
               <button
