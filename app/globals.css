@@ -1341,6 +1341,22 @@ button:focus-visible {
     transparent 75%
   );
 }
+/* The same cloud field continues past the opening shot. Keep the
+   center of the eye clear, including the still frame without WebGL. */
+#home .ap-atmo {
+  background: url("/images/crimson-mist.webp") center / cover no-repeat;
+  mask-image: radial-gradient(circle at 50% 29%, transparent 17vw, #000d 35vw);
+}
+@media (min-width: 640px) {
+  #home .ap-atmo {
+    mask-image: radial-gradient(circle at 50% 38%, transparent 19svh, #000d 43svh);
+  }
+}
+@media (min-width: 1024px) {
+  #home .ap-atmo {
+    mask-image: radial-gradient(circle at 50% 34%, transparent 18svh, #000e 42svh);
+  }
+}
 .ap-mist {
   position: absolute;
   width: 90vmax;
@@ -1444,10 +1460,18 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
 .ap-genjutsu-sky {
   position: absolute;
   inset: 0;
+}
+.ap-genjutsu-sky {
   background:
     radial-gradient(120% 70% at 78% -8%, rgba(150, 10, 30, 0.34), transparent 60%),
     radial-gradient(90% 60% at 10% 110%, rgba(90, 6, 20, 0.28), transparent 65%),
     var(--color-obsidian, #070506);
+}
+.ap-world-sky {
+  background:
+    radial-gradient(110% 70% at 78% 0%, #8c081b38, transparent 65%),
+    linear-gradient(155deg, #07050696, #070506c4 54%, #07050689),
+    #070506 url("/images/crimson-mist.webp") center / cover no-repeat;
 }
 .ap-lunar-disc {
   position: absolute;
