@@ -1687,6 +1687,23 @@ html[data-seams] .ap-lunar-disc {
   opacity: 0;
 }
 
+@media (min-width: 1024px) {
+  .ap-die-iso {
+    left: 25%;
+    top: 60%;
+  }
+  .ap-die-plate {
+    --s: min(23vw, 300px, 30svh);
+  }
+  .ap-die-lead {
+    left: 46%;
+    top: 50%;
+    width: 6%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, #f0283c);
+  }
+}
+
 /* ── Experience: circuit run (aperture/circuit-run.tsx) ───────────────── */
 .ap-cr-sky {
   position: absolute;
