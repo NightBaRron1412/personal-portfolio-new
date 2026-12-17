@@ -54,7 +54,7 @@ const PRIZE = awards.find((a) => a.issuer === "HUAWEI");
 
 /**
  * Education as two part datasheets. The section pins; the first sheet slides
- * in and its GPA gauge fills, the second sheet covers it and fills, then the
+ * in and its final GPA prints, then the second sheet covers it, then the
  * HUAWEI global first prize is stamped onto the page as a hanko seal and its
  * title wipes in below. Everything is scrubbed by the scroll.
  */
@@ -65,14 +65,10 @@ export function Datasheet({ children }: { children?: ReactNode }) {
     () => {
       const el = root.current;
       if (!el) return;
-      const stage = el.querySelector<HTMLElement>("[data-stage]")!;
-      const sheets = [...el.querySelectorAll<HTMLElement>("[data-sheet]")].map((s, i) => ({
+      const sheets = [...el.querySelectorAll<HTMLElement>("[data-sheet]")].map((s) => ({
         el: s,
-        arc: s.querySelector<SVGCircleElement>("[data-arc]")!,
-        val: s.querySelector<HTMLElement>("[data-val]")!,
         body: s.querySelector<HTMLElement>("[data-print]")!,
         scan: s.querySelector<HTMLElement>("[data-scan]")!,
-        d: SHEETS[i],
       }));
       const seal = el.querySelector<HTMLElement>("[data-seal]");
       const splash = el.querySelector<HTMLElement>("[data-splash]");
@@ -97,11 +93,6 @@ export function Datasheet({ children }: { children?: ReactNode }) {
         s.scan.style.opacity = f > 0 && f < 1 ? "1" : "0";
       };
 
-      // gauges count up as each sheet lands, so a reader never catches a low GPA mid-count
-      const fill1 = (p: number) => Math.max(ss(0.82, 1, pre), ss(0, 0.08, p));
-      // done by the time the second sheet has landed (in2 ends at 0.5): never a low mid-count on screen
-      const fill2 = (p: number) => ss(0.4, 0.49, p);
-
       const run = (p: number) => {
         lastP = p;
         const in1 = Math.max(ss(0, 1, pre), ss(0, 0.08, p));
@@ -124,23 +115,10 @@ export function Datasheet({ children }: { children?: ReactNode }) {
           b.el.style.opacity = String(in2 * (1 - lift * 0.35));
           print(b, ss(0.42, 0.54, p));
         }
-        sheets.forEach((s, i) => {
-          const f = i === 0 ? fill1(p) : fill2(p);
-          s.arc.setAttribute("stroke-dasharray", `${((f * s.d.value) / s.d.max) * 100} 100`);
-          s.val.textContent = (f * s.d.value).toFixed(2);
-          // no readout at all before the count starts (a sheet seen through a portal)
-          s.val.style.opacity = f > 0 ? "" : "0";
-          // the readout lights up in neon once the gauge has landed on the final grade
-          s.val.toggleAttribute("data-lit", f >= 0.999);
-        });
         if (seal) {
           seal.style.opacity = String(stamp);
-          seal.style.transform = `scale(${lerp(3.4, 1, stamp)}) rotate(${lerp(-26, -8, stamp)}deg)`;
+          seal.style.transform = `scale(${lerp(1.65, 1, stamp)}) rotate(${lerp(-26, -8, stamp)}deg)`;
         }
-        stage.style.transform =
-          hit > 0.001
-            ? `translate(${Math.sin(p * 900) * hit * 5}px,${Math.cos(p * 700) * hit * 4}px)`
-            : "";
         if (splash) {
           const sp = ss(0.78, 0.9, p);
           splash.style.opacity = String((stamp > 0.99 ? 1 : 0) * (1 - sp) * 0.9);
@@ -195,7 +173,7 @@ export function Datasheet({ children }: { children?: ReactNode }) {
     <div
       ref={root}
       className="relative -mx-4 sm:-mx-6 lg:mx-[calc(50%-50vw)]"
-      style={{ height: "440svh" }}
+      style={{ height: "335svh" }}
     >
       <div className="ap-track">
       <div data-stage data-dive-in data-dive-out data-portal-sel="[data-seal]" className="sticky top-0 h-svh overflow-hidden ap-stage-fade">
@@ -229,7 +207,7 @@ export function Datasheet({ children }: { children?: ReactNode }) {
                     stroke="#f0283c"
                     strokeWidth="8"
                     pathLength="100"
-                    strokeDasharray="0 100"
+                    strokeDasharray={`${(s.value / s.max) * 100} 100`}
                     transform="rotate(-90 56 56)"
                   />
                   {Array.from({ length: 20 }, (_, i) => (
