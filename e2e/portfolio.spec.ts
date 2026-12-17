@@ -269,3 +269,29 @@ test.describe("Portfolio", () => {
     await expect(page.getByRole("link", { name: /back to home/i })).toBeVisible();
   });
 });
+
+test("Games dissolves into a stationary, feathered Contact scene in both directions", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForSelector("html[data-seams]");
+  await reach(page, "games");
+  const contact = page.locator("#contact");
+  const ridge = contact.locator(".ap-ridge > div");
+  const signoff = contact.locator(".ap-signoff");
+  const games = page.locator("#games [data-dive-out]");
+  let anchor: number | undefined;
+  for (const progress of [0.72, 0.95, 0.72]) {
+    await contact.evaluate((el, p) => {
+      const top = el.getBoundingClientRect().top + scrollY - (1 - p) * innerHeight;
+      scrollTo({ top, behavior: "instant" });
+    }, progress);
+    await expect(games).toHaveCSS("opacity", "0");
+    await expect(ridge).toHaveCSS("mask-image", /linear-gradient/);
+    await expect(ridge).toHaveCSS("opacity", "1");
+    await expect.poll(() => signoff.evaluate(el => Number(getComputedStyle(el).opacity) === 1))
+      .toBe(progress > 0.9);
+    const y = await signoff.evaluate(el => el.getBoundingClientRect().top);
+    anchor ??= y;
+    expect(Math.abs(y - anchor)).toBeLessThan(1);
+    expect(Math.abs(await ridge.evaluate(el => el.getBoundingClientRect().top))).toBeLessThan(1);
+  }
+});
