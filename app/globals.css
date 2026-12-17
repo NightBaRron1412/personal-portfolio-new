@@ -2745,11 +2745,16 @@ html[data-seams] .ap-ridge {
   position: sticky;
   top: 0;
   height: 92svh;
-  background: linear-gradient(transparent 38%, #060406bb), url("/images/moon-ridge.webp");
+  background: linear-gradient(transparent 38%, #060406bb);
   background-position: 28% center;
   background-size: cover;
   background-repeat: no-repeat;
   mask-image: linear-gradient(transparent, #000 13%, #000 64%, transparent);
+}
+/* The photograph loads once Contact is within a screen of the viewport, not
+   with the first screen (Ridge sets data-near). */
+.ap-ridge[data-near] > div {
+  background-image: linear-gradient(transparent 38%, #060406bb), url("/images/moon-ridge.webp");
 }
 .ap-ridge canvas {
   position: absolute;
