@@ -452,7 +452,7 @@ export function CircuitRun() {
         data-dive-out
         data-portal-sel="[data-chip] .ap-cr-lid"
         aria-hidden
-        className="sticky top-0 h-svh overflow-hidden ap-stage-fade"
+        className="sticky top-0 h-lvh overflow-hidden ap-stage-fade"
       >
         <div className="ap-cr-sky" />
         <div className="absolute inset-0 overflow-hidden">

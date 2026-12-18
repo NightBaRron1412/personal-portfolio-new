@@ -219,7 +219,7 @@ export function CrowQuotes() {
             data-dive-out
             data-portal-sel="[data-slide] img"
             data-portal-pick="last"
-            className="sticky top-0 h-svh"
+            className="sticky top-0 h-lvh"
           >
             {PEOPLE.map((t, i) => {
               const ws = t.pull.split(" ");

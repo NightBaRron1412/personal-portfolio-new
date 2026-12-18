@@ -428,7 +428,7 @@ export function CommitSkyline() {
         <div
           data-dive-in
           data-dive-out
-          className="ap-city relative h-[78svh] min-h-[460px] group-data-[pin=on]/sky:sticky group-data-[pin=on]/sky:top-0 group-data-[pin=on]/sky:h-svh"
+          className="ap-city relative h-[78svh] min-h-[460px] group-data-[pin=on]/sky:sticky group-data-[pin=on]/sky:top-0 group-data-[pin=on]/sky:h-lvh"
         >
           {/* where the moon settles on the canvas: the way on, into References */}
           <i data-portal aria-hidden className="ap-sky-portal" />

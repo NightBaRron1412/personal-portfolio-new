@@ -8,7 +8,7 @@ import { aperture, irisFlight, portraitGrains, portraitMask } from "./iris-fligh
 import { eyeDive, PUPIL_CLOSED } from "./about-story";
 
 // The last small viewport of every story belongs to the shared iris.
-// Match h-svh even as Safari retracts its toolbar.
+// Stages are h-lvh, so this tracks Safari's toolbar as it retracts.
 export function storyEnd(el: HTMLElement) {
   return () =>
     `bottom ${el.querySelector<HTMLElement>("[data-dive-out]")?.offsetHeight || window.innerHeight}px`;
