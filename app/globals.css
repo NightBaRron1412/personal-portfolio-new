@@ -1467,11 +1467,48 @@ html[data-force-motion="false"] [class*="ap-glitch-once"] {
     radial-gradient(90% 60% at 10% 110%, rgba(90, 6, 20, 0.28), transparent 65%),
     var(--color-obsidian, #070506);
 }
+/* The cloud photo sits on its own oversized layer so it can drift: a slow
+   compositor-only transform (no repaint), with the shading kept still on top. */
 .ap-world-sky {
+  overflow: hidden;
+  background: #070506;
+}
+.ap-world-sky::before,
+.ap-world-sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.ap-world-sky::before {
+  inset: -10%;
+  background: url("/images/crimson-mist.webp") center / cover no-repeat;
+  transform: translate3d(0, 0, 0) scale(1.02);
+  animation: ap-cloud-drift 48s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.ap-world-sky::after {
   background:
     radial-gradient(110% 70% at 78% 0%, #8c081b38, transparent 65%),
-    linear-gradient(155deg, #07050696, #070506c4 54%, #07050689),
-    #070506 url("/images/crimson-mist.webp") center / cover no-repeat;
+    linear-gradient(155deg, #07050696, #070506c4 54%, #07050689);
+}
+.ap-world:not([data-on]) .ap-world-sky::before {
+  animation-play-state: paused;
+}
+@keyframes ap-cloud-drift {
+  50% {
+    transform: translate3d(-4.5%, 1.8%, 0) scale(1.07);
+  }
+  100% {
+    transform: translate3d(3.5%, -2.2%, 0) scale(1.04);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-force-motion="true"]) .ap-world-sky::before {
+    animation: none;
+  }
+}
+[data-force-motion="false"] .ap-world-sky::before {
+  animation: none;
 }
 .ap-lunar-disc {
   position: absolute;

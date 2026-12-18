@@ -419,16 +419,21 @@ function GameVortex({ hud }: { hud: ReactNode }) {
   return (
     <div ref={root} className="relative h-[236svh]">
       <div className="ap-track">
-      <div data-dive-in data-dive-out data-portal-sel='a[aria-current="true"]' className="sticky top-0 h-lvh">
-        <div className="absolute inset-x-0 top-[92px] z-[200] lg:top-[120px]">
-          {hud}
-        </div>
-        {/* full-bleed: the iris and its rings must not stop at the content column */}
+      {/* The stage itself is full-bleed (its padding puts the copy back on the
+          content column), so the iris and its rings reach the screen edges,
+          and so does the mask the cut from the quotes paints on the stage: a
+          mask clips at the box, and a column-wide box cut the red off in two
+          hard vertical lines. */}
+      <div data-dive-in data-dive-out data-portal-sel='a[aria-current="true"]' className="sticky top-0 mx-[calc(50%-50vw)] h-lvh px-[calc(50vw-50%)]">
         <canvas data-free
           ref={canvas}
           aria-hidden
-          className="absolute inset-y-0 left-1/2 block h-full w-screen -translate-x-1/2"
+          className="absolute inset-0 block h-full w-full"
         />
+        <div className="relative h-full">
+        <div className="absolute inset-x-0 top-[92px] z-[200] lg:top-[120px]">
+          {hud}
+        </div>
         <div className="absolute inset-x-0 top-0 bottom-[6svh] perspective-[900px]">
           <ul ref={ring} aria-label="Games" className="absolute inset-0 transform-3d">
             {GAMES.map((g, i) => {
@@ -470,6 +475,7 @@ function GameVortex({ hud }: { hud: ReactNode }) {
           <p className="mt-2 max-w-[44ch] font-body text-[15px] leading-relaxed text-ink-muted sm:text-[16px]">
             {game.note}
           </p>
+        </div>
         </div>
       </div>
       </div>
