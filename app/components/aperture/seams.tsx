@@ -147,7 +147,12 @@ export function Seams() {
         const alpha = arrive * (1 - depart);
         stage.style.opacity = alpha === 1 ? "" : String(alpha);
         if (!diving && (enter === 0 || enter === 1)) stage.style.maskImage = "";
-        stage.style.pointerEvents = enter < 0.5 || leave > 0.5 ? "none" : "";
+        const away = enter < 0.5 || leave > 0.5;
+        stage.style.pointerEvents = away ? "none" : "";
+        // pointer-events:none on the stage does not reach children that turn
+        // it back on (the game covers do), so a scene still fading in or out
+        // took clicks through the one on screen. Inert shuts the whole stage.
+        if (stage.inert !== away) stage.inert = away;
         if (i === 1) {
           const pupil = origins.get(stages[0]);
           const { inner, outer } = aperture(surface.w, surface.h, enter);
@@ -276,6 +281,7 @@ export function Seams() {
           stage.style.opacity =
           stage.style.pointerEvents =
             "";
+        stage.inert = false;
       }
       if (portrait) {
         eyeDive.delete(portrait);

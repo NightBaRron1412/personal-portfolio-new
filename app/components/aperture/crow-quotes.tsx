@@ -219,8 +219,11 @@ export function CrowQuotes() {
             data-dive-out
             data-portal-sel="[data-slide] img"
             data-portal-pick="last"
-            className="sticky top-0 h-lvh"
+            className="sticky top-0 mx-[calc(50%-50vw)] h-lvh px-[calc(50vw-50%)]"
           >
+            {/* full-bleed stage (see Games): the cut's mask spans the screen,
+                the slides stay on the content column */}
+            <div className="relative h-full">
             {PEOPLE.map((t, i) => {
               const ws = t.pull.split(" ");
               return (
@@ -270,10 +273,11 @@ export function CrowQuotes() {
                 </div>
               );
             })}
+            </div>
             <canvas
               data-free
               ref={canvas}
-              className="pointer-events-none absolute inset-y-0 left-1/2 block h-full w-screen -translate-x-1/2"
+              className="pointer-events-none absolute inset-0 block h-full w-full"
             />
           </div>
         </div>
