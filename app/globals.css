@@ -1344,8 +1344,17 @@ button:focus-visible {
 /* The same cloud field continues past the opening shot. Keep the
    center of the eye clear, including the still frame without WebGL. */
 #home .ap-atmo {
-  background: url("/images/crimson-mist.webp") center / cover no-repeat;
   mask-image: radial-gradient(circle at 50% 29%, transparent 17vw, #000d 35vw);
+}
+/* drifts like the sky behind the sections (.ap-world-sky::before) */
+#home .ap-atmo::before {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  background: url("/images/crimson-mist.webp") center / cover no-repeat;
+  transform: translate3d(0, 0, 0) scale(1.02);
+  animation: ap-cloud-drift 48s ease-in-out infinite alternate;
+  will-change: transform;
 }
 @media (min-width: 640px) {
   #home .ap-atmo {
@@ -1382,10 +1391,12 @@ button:focus-visible {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  html:not([data-force-motion="true"]) .ap-atmo * {
+  html:not([data-force-motion="true"]) .ap-atmo *,
+  html:not([data-force-motion="true"]) .ap-atmo::before {
     animation: none !important;
   }
 }
+[data-force-motion="false"] .ap-atmo::before,
 [data-force-motion="false"] .ap-atmo * {
   animation: none !important;
 }
