@@ -419,7 +419,7 @@ function GameVortex({ hud }: { hud: ReactNode }) {
   return (
     <div ref={root} className="relative h-[236svh]">
       <div className="ap-track">
-      <div data-dive-in data-dive-out data-portal-sel='a[aria-current="true"]' className="sticky top-0 h-svh">
+      <div data-dive-in data-dive-out data-portal-sel='a[aria-current="true"]' className="sticky top-0 h-lvh">
         <div className="absolute inset-x-0 top-[92px] z-[200] lg:top-[120px]">
           {hud}
         </div>

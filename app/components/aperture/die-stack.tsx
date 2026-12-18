@@ -278,7 +278,7 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
         data-dive-in
         data-dive-out
         data-portal-sel="[data-plate] .ap-die-face" data-portal-pick="last"
-        className="sticky top-0 h-svh overflow-hidden ap-stage-fade"
+        className="sticky top-0 h-lvh overflow-hidden ap-stage-fade"
       >
         <div aria-hidden className="ap-die-sky" />
         <div data-die-copy className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6 lg:inset-x-0 lg:top-[120px] lg:text-[12.5px]">
