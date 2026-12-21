@@ -380,9 +380,9 @@ export function CircuitRun() {
         const bank = (before[0] - after[0]) * 0.018;
         const near = Math.min(...CHIP_L.map((l) => Math.abs(D - l)));
         const wide = W >= 1024;
-        const ox = wide ? W * 0.36 : W / 2;
+        const ox = wide ? W * 0.33 : W / 2;
         const tilt = lerp(24, 48, intro);
-        const zoom = lerp(0.44, lerp(0.76, 1.02, ss(260, 30, near)), intro) * (wide ? 1.1 : 1);
+        const zoom = lerp(0.44, lerp(0.76, 1.02, ss(260, 30, near)), intro) * (wide ? 1.2 : 1);
         bd.style.transform = `translate(${ox}px,${H * 0.4}px) perspective(1100px) rotateX(${tilt}deg) rotateZ(${bank + (450 - cx) / 100}deg) scale(${zoom}) translate(${-cx}px,${-cy}px)`;
         windowTo(cy, tilt, zoom);
         glow.setAttribute("stroke-dasharray", `${D} ${TOT}`);
@@ -396,7 +396,9 @@ export function CircuitRun() {
         h1.setAttribute("r", (30 + 8 * Math.sin(D / 40)).toFixed(1));
         let a = -1;
         chips.forEach((c, k) => {
-          if (D >= CHIP_L[k] - 2) a = k;
+          // the readout turns over as the lid lights, not once the pulse has
+          // settled on it: a lit chip never sits beside the last role
+          if (D >= CHIP_L[k] - 45) a = k;
           c.style.setProperty("--lp", cl((D - CHIP_L[k] + 95) / 95).toFixed(3));
           c.style.setProperty("--on", cl((D - CHIP_L[k] + 85) / 70).toFixed(3));
           c.style.setProperty("--spec", ((px - CHIPS[k][0]) / 3).toFixed(1) + "%");
@@ -461,14 +463,14 @@ export function CircuitRun() {
           </div>
         </div>
         <div className="ap-cr-fog" />
-        <div className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6 lg:inset-x-10 lg:top-[120px] lg:text-[12.5px]">
+        <div className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[12px] text-ink-faint sm:inset-x-6 lg:inset-x-(--ap-gutter) lg:top-[104px] lg:text-[13px]">
           <span>net career · {N} nodes</span>
           <span className="text-ember-text">U{pad(Math.max(0, act + 1))}</span>
         </div>
         <div className="ap-cr-ro">
           {r ? (
             <div key={act} className="ap-cr-ro-in">
-              <div className="flex items-center justify-between font-mono text-[11px] text-ink-faint">
+              <div className="flex items-center justify-between font-mono text-[12px] text-ink-faint lg:text-[13.5px]">
                 <span>
                   U{pad(act + 1)} · {r.since}
                 </span>
@@ -495,9 +497,9 @@ export function CircuitRun() {
                   {r.mark ? (
                     <span
                       aria-hidden
-                      className="ap-cr-ro-mk"
+                      className="ap-cr-ro-mk ap-cr-ro-side"
                       style={{
-                        width: `${Math.min(r.mark.ar * 30, 96)}px`,
+                        aspectRatio: r.mark.ar,
                         WebkitMaskImage: `url(${r.mark.src})`,
                         maskImage: `url(${r.mark.src})`,
                       }}
@@ -508,22 +510,41 @@ export function CircuitRun() {
                   <h3 className="ap-cr-co">{r.company}</h3>
                 </div>
               )}
-              <p className="mt-1.5 text-[15px] text-ink">{r.role}</p>
-              <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-ink-muted lg:line-clamp-none">
-                <span className="font-mono text-[12px] text-ink-faint">{r.dates}</span> ·{" "}
+              <p className="mt-1.5 text-[15px] text-ink lg:mt-4 lg:text-[clamp(18px,1.5vw,22px)] lg:font-semibold">{r.role}</p>
+              <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-ink-muted lg:mt-2 lg:line-clamp-none lg:text-[clamp(15.5px,1.2vw,18px)]">
+                <span className="font-mono text-[12px] text-ink-faint lg:mb-2 lg:block lg:text-[13.5px]">
+                  {r.dates}
+                </span>
+                <span className="lg:hidden"> · </span>
                 {r.summary}
               </p>
+              <ul className="mt-5 hidden flex-wrap gap-1.5 lg:flex">
+                {r.tech.slice(0, 6).map((s) => (
+                  <li
+                    key={s}
+                    className="rounded-md border border-ember-line bg-ember-soft px-2.5 py-1 font-mono text-[13px] text-ink"
+                  >
+                    {s}
+                  </li>
+                ))}
+              </ul>
             </div>
           ) : (
             <div className="ap-cr-ro-in">
-              <div className="flex items-center justify-between font-mono text-[11px] text-ink-faint">
+              <div className="flex items-center justify-between font-mono text-[12px] text-ink-faint lg:text-[13.5px]">
                 <span>board idle</span>
                 <span className="text-ember-text">{N} chips</span>
               </div>
-              <h3 className="ap-cr-co mt-2">2021 → now</h3>
+              <h3 className="ap-cr-co mt-2">{Math.floor(ROLES[0].start)} → now</h3>
               <p className="mt-1.5 text-[15px] text-ink-muted">Scroll to send the signal.</p>
             </div>
           )}
+          {/* the whole career at a glance: one cell per role, lit as it powers up */}
+          <div className="mt-4 grid auto-cols-fr grid-flow-col gap-1 lg:mt-7 lg:gap-1.5">
+            {ROLES.map((x, k) => (
+              <i key={x.company + x.role} className="ap-cr-cell" data-lit={k <= act || undefined} />
+            ))}
+          </div>
         </div>
       </div>
       </div>

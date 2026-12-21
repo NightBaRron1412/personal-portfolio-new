@@ -227,7 +227,7 @@ export function ApertureHero() {
 
         <div
           ref={copy}
-          className="pointer-events-none absolute inset-x-0 bottom-[calc(100lvh-100svh)] z-10 mx-auto max-w-6xl px-5 pb-10 sm:px-8 sm:pb-14 lg:pb-16"
+          className="pointer-events-none absolute inset-x-0 bottom-[calc(100lvh-100svh)] z-10 mx-auto max-w-(--ap-col) px-5 pb-10 sm:px-8 sm:pb-14 lg:pb-16"
         >
           <h1
             ref={name}

@@ -438,7 +438,7 @@ export function CommitSkyline() {
             aria-hidden
             className="absolute inset-0 block h-full w-full"
           />
-          <p className="absolute top-[84px] left-0 max-w-[43vw] break-words font-mono sm:max-w-none text-[11.5px] text-ink-faint lg:top-[120px] lg:text-[12.5px]">
+          <p className="absolute top-[84px] left-0 max-w-[43vw] break-words font-mono sm:max-w-none text-[12px] text-ink-faint lg:top-[104px] lg:text-[13px]">
             <a
               href={`https://github.com/${data?.user.login ?? LOGIN}`}
               target="_blank"
@@ -487,7 +487,7 @@ export function CommitSkyline() {
               <dl className="ap-sky-read absolute bottom-24 left-0 sm:bottom-20 flex flex-wrap gap-x-8 gap-y-3">
                 {readouts.map((r) => (
                   <div key={r.l} className="flex flex-col-reverse">
-                    <dt className="mt-1.5 font-mono text-[11px] text-ink-faint uppercase">{r.l}</dt>
+                    <dt className="mt-1.5 font-mono text-[12px] text-ink-faint uppercase lg:text-[13px]">{r.l}</dt>
                     <dd className="font-headline text-[clamp(1.6rem,3.4vw,2.75rem)] leading-none font-extrabold tracking-[-0.02em] text-ember-text tabular-nums">
                       {r.v.toLocaleString("en-US")}
                     </dd>
