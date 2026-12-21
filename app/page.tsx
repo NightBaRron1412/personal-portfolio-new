@@ -39,7 +39,7 @@ export default function HomePage() {
       <Nav />
       <main id="content" className="relative z-10">
         <ApertureHero />
-        <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="relative z-10 mx-auto max-w-(--ap-col) px-4 sm:px-6 lg:px-8">
           <Arrival />
 
           <Section id="about" index={sectionIndex("about")} title="About" meta="profile">

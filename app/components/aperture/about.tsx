@@ -32,7 +32,7 @@ export function ApAbout() {
           className="group-data-[pin=on]/ab:sticky group-data-[pin=on]/ab:top-0 group-data-[pin=on]/ab:h-lvh group-data-[pin=on]/ab:overflow-hidden"
         >
           <div data-ab-pan className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <figure className="order-first lg:order-none lg:col-start-8 lg:col-end-13 lg:row-start-1 lg:group-data-[pin=on]/ab:mx-auto lg:group-data-[pin=on]/ab:w-full lg:group-data-[pin=on]/ab:max-w-[min(100%,calc((100svh_-_260px)*0.75))]">
+            <figure className="order-first lg:order-none lg:col-start-8 lg:col-end-13 lg:row-start-1 lg:group-data-[pin=on]/ab:mx-auto lg:group-data-[pin=on]/ab:w-full lg:group-data-[pin=on]/ab:max-w-[min(100%,26rem,calc((100svh_-_260px)*0.75))]">
               <div
                 data-portrait
                 className="relative rounded-bezel border border-hairline bg-shell p-1.5"

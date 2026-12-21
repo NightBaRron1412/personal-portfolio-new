@@ -45,6 +45,7 @@ export function CrowQuotes() {
 
       const dpr = Math.min(1.5, window.devicePixelRatio || 1);
       const who = slides.map((slide) => slide.querySelector<HTMLElement>("[data-who]")!);
+      const names = slides.map((slide) => [...slide.querySelectorAll<HTMLElement>("[data-name]")]);
       let W = 0;
       let H = 0;
       // Record word centers and scattering angles on approach and resize.
@@ -84,6 +85,10 @@ export function CrowQuotes() {
           slide.style.opacity = String(alpha);
           if (!alpha) return;
           who[k].style.opacity = String(k === i ? 1 - overlap : 1);
+          // The portraits cross, but two names never share the line: the old
+          // one is gone before the next is set.
+          const named = k === i ? 1 - ss(0, 0.42, overlap) : ss(0.58, 1, overlap);
+          names[k].forEach((node) => (node.style.opacity = String(named)));
           words[k].forEach((word, j) => {
             const current = k === i;
             const start = hash(j * 5 + k) * 0.25;
@@ -158,6 +163,7 @@ export function CrowQuotes() {
         slides.forEach((s) => {
           s.style.opacity = "";
           who[slides.indexOf(s)].style.opacity = "";
+          names[slides.indexOf(s)].forEach((node) => (node.style.opacity = ""));
         });
         words.flat().forEach((w) => {
           w.style.opacity = "";
@@ -230,7 +236,7 @@ export function CrowQuotes() {
                 <div
                   key={t.name}
                   data-slide
-                  className="absolute inset-0 grid content-center gap-6 opacity-0 lg:grid-cols-[minmax(0,200px)_minmax(0,1fr)] lg:items-center lg:gap-16"
+                  className="absolute inset-0 grid content-center gap-6 opacity-0 lg:grid-cols-[minmax(0,clamp(200px,19vw,300px))_minmax(0,1fr)] lg:items-center lg:gap-[clamp(3rem,5vw,6rem)]"
                 >
                   <div data-who className="flex items-center gap-4 lg:block">
                     <Image
@@ -238,25 +244,25 @@ export function CrowQuotes() {
                       alt=""
                       width={400}
                       height={400}
-                      className="size-16 rounded-full object-cover grayscale contrast-[1.08] sm:size-20 lg:size-[200px]"
+                      className="size-20 rounded-full object-cover grayscale contrast-[1.08] sm:size-20 lg:size-[clamp(200px,19vw,300px)]"
                     />
-                    <div className="lg:mt-5">
-                      <p className="font-headline text-[17px] font-semibold text-ink lg:text-[19px]">
+                    <div data-name className="lg:mt-6">
+                      <p className="font-headline text-[19px] font-semibold text-ink lg:text-[24px]">
                         {t.name}
                       </p>
-                      <p className="mt-1 max-w-[30ch] font-mono text-[11.5px] leading-relaxed text-ink-faint lg:text-[12.5px]">
+                      <p className="mt-1 max-w-[30ch] font-mono text-[12.5px] leading-relaxed text-ink-faint lg:text-[14px]">
                         {t.title}
                       </p>
                     </div>
                   </div>
                   <div className="min-w-0">
-                    <p className="font-mono text-[12px] text-ink-faint">
+                    <p data-name className="font-mono text-[13px] text-ink-faint lg:text-[14px]">
                       <span className="text-ember-text">{String(i + 1).padStart(2, "0")}</span> /{" "}
                       {String(PEOPLE.length).padStart(2, "0")}
                     </p>
                     <p
                       data-q
-                      className="ap-cq-q mt-4 font-headline text-[clamp(2rem,5.4vw,4.75rem)] leading-[1.04] font-bold tracking-[-0.035em] text-ink"
+                      className="ap-cq-q mt-4 font-headline text-[clamp(2.4rem,min(11vw,2.9vw+4svh),6.25rem)] leading-[1.02] font-bold tracking-[-0.035em] text-ink"
                     >
                       {ws.map((w, k) => (
                         <Fragment key={k}>
