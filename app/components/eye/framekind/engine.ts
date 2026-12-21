@@ -87,6 +87,8 @@ const DENSITY_GLYPHS = [" ", ".", ":", ";", "i", "+", "=", "c", "x", "o", "X", "
 const EDGE_GLYPHS = ["-", "/", "|", "\\"];
 const ALL_GLYPHS = DENSITY_GLYPHS.concat(EDGE_GLYPHS);
 
+/** Smallest glyph cell in buffer pixels: under this the strokes vanish. */
+const MIN_CELL = 3;
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 const easeInOutCubic = (x: number) => {
@@ -466,6 +468,8 @@ export class FramekindEyeEngine {
   private maxDimension = 2160;
   private stalledFrames = 0;
   private smoothFrames = 0;
+  private stalled = false;
+  private recovered = false;
   private pendingFrame: WebGLSync | null = null;
   private slowFrames = 0;
   private sampledFrames = 0;
@@ -865,7 +869,8 @@ export class FramekindEyeEngine {
   resize() {
     const vw = Math.max(240, this.canvas.clientWidth);
     const vh = Math.max(240, this.canvas.clientHeight);
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5) * this.renderScale;
+    const fullDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = fullDpr * this.renderScale;
     let rw = Math.round(vw * dpr);
     let rh = Math.round(vh * dpr);
     const maxDim = Math.max(rw, rh);
@@ -877,10 +882,17 @@ export class FramekindEyeEngine {
     if (rw === this.W && rh === this.H && this.fboScene) return;
     this.W = rw;
     this.H = rh;
-    const cellW =
-      this.W > this.H
-        ? Math.max(7.0, Math.min(10.0, this.H / 135))
-        : Math.max(4.5, Math.min(10.0, this.W / 120));
+    // The grid follows the size the eye is shown at, not the buffer behind it.
+    // When quality drops, the same glyphs get softer; the eye never breaks
+    // into large blocks, and it does not re-tile as the buffer grows back.
+    const full = fullDpr * Math.min(1, 2160 / (Math.max(vw, vh) * fullDpr));
+    const fullW = vw * full;
+    const fullH = vh * full;
+    const fullCell =
+      vw > vh
+        ? Math.max(7.0, Math.min(10.0, fullH / 135))
+        : Math.max(4.5, Math.min(10.0, fullW / 120));
+    const cellW = Math.max(MIN_CELL, fullCell * (this.W / fullW));
     const cellH = cellW * (16 / 9);
     this.GRID_COLS = Math.max(48, Math.round(this.W / cellW));
     this.GRID_ROWS = Math.max(48, Math.round(this.H / cellH));
@@ -1294,10 +1306,24 @@ export class FramekindEyeEngine {
         this.resize();
       }
     }
+    if (this.stalled) {
+      // The first seconds of a page load stall good GPUs too. After three
+      // seconds of on-time frames, let the eye climb back, once.
+      this.smoothFrames = frameSec < 0.03 ? this.smoothFrames + 1 : 0;
+      if (this.smoothFrames >= 90 && !this.recovered) {
+        this.recovered = true;
+        this.stalled = false;
+        this.smoothFrames = 0;
+        this.maxDimension = 640;
+        this.resize();
+      }
+    }
     this.stalledFrames = frameSec > 0.16 ? this.stalledFrames + 1 : 0;
     if (this.stalledFrames === 3 && this.maxDimension > 384) {
       // Some software renderers mask their identity. Require sustained stalls.
       this.maxDimension = 384;
+      this.stalled = true;
+      this.smoothFrames = 0;
       this.resize();
     }
     if (frameSec > 0.25) return; // tab switch or hitch, not a real frame time

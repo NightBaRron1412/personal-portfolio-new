@@ -5,14 +5,14 @@ export const NAV_LINKS = [
   { id: "experience", label: "Experience" },
   { id: "education", label: "Education" },
   { id: "signals", label: "Signals" },
+  { id: "testimonials", label: "References" },
   { id: "games", label: "Games" },
   { id: "contact", label: "Contact" },
 ] as const;
 
 /**
  * Every numbered section in page order, with the number its header shows. The
- * HUD counts from this list so its "07 / 09" always matches the page. The nav
- * leaves References out to stay short; the HUD does not.
+ * HUD counts from this list so its "07 / 09" always matches the page.
  */
 export const SECTIONS = [
   { id: "about", label: "About", index: "01" },

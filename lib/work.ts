@@ -49,5 +49,26 @@ export function getCaseStudy(slug: string): CaseStudy | undefined {
   return caseStudies.find((c) => c.slug === slug);
 }
 
-export const archive = profile.otherProjects;
+/** One line per archive row, cut from the longer descriptions in the profile. */
+const ARCHIVE_LINES: Record<string, string> = {
+  "Money Dashboard":
+    "Accounts, cards, budgets and goals across currencies, with Gemini insights and voice entry.",
+  "Recipe Box":
+    "An Arabic-first PWA and Telegram bot that turns links, videos and photos into recipes.",
+  "Studio Manager":
+    "Runs a photography studio offline, in Arabic: sales, bookings, debts and reports.",
+  StockPulse:
+    "Scans the S&P 500, combines the signals and sends risk alerts. It never trades for you.",
+  "Personal AI Companion":
+    "Private streaming chat with memories you can edit and Arabic dialect controls.",
+  "Tetris AI Agent": "Weighs every placement in real time and tunes itself by hill climbing.",
+  "ATmega32-CTOS": "A layered bare-metal driver suite with clean MCAL and HAL interfaces.",
+  "Automated Planning":
+    "Planning models for epidemics, factories, warehouses and space colonies.",
+};
+
+export const archive = profile.otherProjects.map((p) => ({
+  ...p,
+  line: ARCHIVE_LINES[p.title] ?? p.description,
+}));
 export const archiveTags = ["All", ...Array.from(new Set(archive.map((p) => p.tag)))] as const;

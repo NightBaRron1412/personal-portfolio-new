@@ -73,7 +73,7 @@ export function Hud() {
     <div
       aria-hidden
       className={cn(
-        "pointer-events-none fixed right-20 bottom-6 z-40 hidden items-center gap-4 px-3.5 py-2 font-mono text-[10.5px] tracking-[0.16em] text-ink-faint uppercase tabular-nums [text-shadow:0_1px_5px_black] transition-[opacity,transform] duration-500 lg:flex",
+        "pointer-events-none fixed right-20 bottom-6 z-40 hidden items-center gap-4 px-3.5 py-2 font-mono text-[12px] tracking-[0.1em] text-ink-faint uppercase tabular-nums [text-shadow:0_1px_5px_black] transition-[opacity,transform] duration-500 lg:flex",
         docksHidden && "translate-y-3 opacity-0"
       )}
     >

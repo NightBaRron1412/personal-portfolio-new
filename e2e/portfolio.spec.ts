@@ -233,6 +233,9 @@ test.describe("Portfolio", () => {
   });
 
   test("the game shelf turns to the next game as you scroll", async ({ page }) => {
+    // The pinned scenes take over from the server's lists on hydration and
+    // change the page height; a jump made before that lands inside the shelf.
+    await expect(page.locator("html")).toHaveAttribute("data-seams", "");
     await reach(page, "games");
     const games = page.locator("#games");
     const shelf = games.getByRole("list", { name: "Games" });
