@@ -67,7 +67,7 @@ var experience = []expItem{
 	},
 	{
 		role: "Graduate Teaching Assistant", company: "Queen's University",
-		dates: "Sep 2024 to Dec 2025", location: "Kingston, ON",
+		dates: "Jan 2025 to Dec 2025", location: "Kingston, ON",
 		summary: "TA for ELEC 471 (Safety-Critical Software Engineering) and APSC 142 (Intro to Programming).",
 		bullets: []string{
 			"Delivered tutorials on hazard analysis, HARA, FMEA, STPA, and model checking.",

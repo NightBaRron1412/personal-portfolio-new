@@ -181,7 +181,7 @@ export const profile = {
       companyUrl: "https://www.queensu.ca",
       logo: "/images/logos/QueensLogo_colour.png",
       role: "Graduate Teaching Assistant",
-      dates: "Sep 2024 – Dec 2025",
+      dates: "Jan 2025 – Dec 2025",
       location: "Kingston, ON",
       summary:
         "Teaching assistant for ELEC 471 (Safety Critical Software Engineering) and APSC 142 (Intro to Computer Programming).",
