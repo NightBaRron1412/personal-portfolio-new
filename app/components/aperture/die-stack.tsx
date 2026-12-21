@@ -212,8 +212,8 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
             panel.style.opacity = "0";
             return;
           }
-          const enter = k === 0 ? 1 : ss(0, 0.12, t);
-          const leave = k === n - 1 ? 0 : ss(0.88, 1, t);
+          const enter = k === 0 ? 1 : ss(0, 0.05, t);
+          const leave = k === n - 1 ? 0 : ss(0.95, 1, t);
           panel.style.opacity = String(enter * (1 - leave) * (1 - ss(0.9, 0.94, p)));
           panel.style.translate = `0 ${(10 * (1 - enter) - 10 * leave).toFixed(1)}px`;
         });
@@ -281,7 +281,7 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
         className="sticky top-0 h-lvh overflow-hidden ap-stage-fade"
       >
         <div aria-hidden className="ap-die-sky" />
-        <div data-die-copy className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[11.5px] text-ink-faint sm:inset-x-6 lg:inset-x-0 lg:top-[120px] lg:text-[12.5px]">
+        <div data-die-copy className="absolute inset-x-4 top-[92px] z-10 flex justify-between font-mono text-[12px] text-ink-faint sm:inset-x-6 lg:inset-x-0 lg:top-[104px] lg:text-[13px]">
           <span data-hud className="text-ember-text">
             L1 / {pad(n)} · {layers[0].short.toUpperCase()}
           </span>
@@ -301,7 +301,7 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
                   className="ap-die-rung"
                 >
                   L{i + 1}
-                  <span className="hidden lg:inline"> · {l.short}</span>
+                  <span className="hidden xl:inline"> · {l.short}</span>
                 </button>
               </li>
             ))}
@@ -342,7 +342,7 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
         </div>
         <span aria-hidden data-lead className="ap-die-lead" />
 
-        <div data-die-copy className="absolute inset-x-4 top-[60%] z-10 grid sm:inset-x-6 lg:top-1/2 lg:right-[120px] lg:left-[54%] lg:-translate-y-1/2">
+        <div data-die-copy className="absolute inset-x-4 top-[60%] z-10 grid sm:inset-x-6 lg:top-1/2 lg:right-[72px] lg:left-[51%] lg:-translate-y-1/2 xl:right-[132px]">
           {layers.map((l, i) => (
             <div
               key={l.group}
@@ -350,7 +350,7 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
               className="[grid-area:1/1]"
               style={{ opacity: i === 0 ? 1 : 0 }}
             >
-              <p data-kicker className="flex justify-between font-mono text-[12px] text-ink-faint">
+              <p data-kicker className="flex justify-between font-mono text-[12px] text-ink-faint lg:text-[13.5px]">
                 <span>
                   <span className="text-ember-text">Layer {i + 1}</span> · {l.where}
                 </span>
@@ -358,7 +358,7 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
                   {pad(i + 1)} / {pad(n)}
                 </span>
               </p>
-              <h3 className="mt-1.5 overflow-hidden font-headline text-[clamp(1.7rem,7.4vw,2.5rem)] lg:mt-3 lg:text-[clamp(2.4rem,3.6vw,3.4rem)] leading-[1.04] font-extrabold tracking-[-0.025em] text-ink [font-stretch:112%]">
+              <h3 className="mt-1.5 overflow-hidden font-headline text-[clamp(1.7rem,7.4vw,2.5rem)] lg:mt-3 lg:text-[clamp(2.25rem,min(4.6vw,8svh),4.25rem)] leading-[1.0] font-extrabold tracking-[-0.025em] text-ink [font-stretch:112%]">
                 <span data-head className="block">
                   {l.group}
                 </span>
@@ -368,19 +368,19 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
                   <li
                     key={s}
                     data-chip
-                    className="rounded-md border border-ember-line bg-ember-soft px-2 py-0.5 font-mono text-[12px] text-ink lg:px-2.5 lg:py-1 lg:text-[13px]"
+                    className="rounded-md border border-ember-line bg-ember-soft px-2 py-0.5 font-mono text-[12px] text-ink lg:px-3 lg:py-1 lg:text-[clamp(13px,1.05vw,15px)]"
                   >
                     {s}
                   </li>
                 ))}
               </ul>
-              <ul className="mt-3 space-y-1.5 lg:mt-6 lg:space-y-2.5">
+              <ul className="mt-3 space-y-1.5 lg:mt-8 lg:space-y-3">
                 {l.proof.map((p, j) => (
                   <li
                     key={p.at + p.what}
                     data-proof
                     className={cn(
-                      "grid-cols-[minmax(0,6.5rem)_minmax(0,1fr)] gap-3 font-body text-[14px] leading-snug lg:grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)] lg:gap-4 lg:text-[15.5px]",
+                      "grid-cols-[minmax(0,6.5rem)_minmax(0,1fr)] gap-3 font-body text-[14px] leading-snug lg:grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,10rem)_minmax(0,1fr)] lg:gap-5 lg:text-[clamp(15.5px,1.2vw,18px)]",
                       j < 2 ? "grid" : "hidden lg:grid"
                     )}
                   >
@@ -396,12 +396,12 @@ export function DieStack({ layers }: { layers: DieLayer[] }) {
         <div className="pointer-events-none absolute inset-0 z-10">
           <div
             data-final
-            className="absolute inset-x-4 top-[62%] text-center opacity-0 lg:top-1/2 lg:right-[120px] lg:left-[54%] lg:-translate-y-1/2 lg:text-left"
+            className="absolute inset-x-4 top-[62%] text-center opacity-0 lg:top-1/2 lg:right-[72px] lg:left-[51%] lg:-translate-y-1/2 lg:text-left xl:right-[132px]"
           >
-            <p className="font-headline text-[clamp(2rem,9vw,3rem)] lg:text-[clamp(3rem,5vw,4.5rem)] leading-none font-extrabold tracking-[-0.03em] text-ink [font-stretch:112%]">
+            <p className="font-headline text-[clamp(2rem,9vw,3rem)] lg:text-[clamp(3rem,6vw,6rem)] leading-none font-extrabold tracking-[-0.03em] text-ink [font-stretch:112%]">
               Silicon to model.
             </p>
-            <p className="mt-3 font-mono text-[12px] text-ink-muted">From GPU drivers to LLMs</p>
+            <p className="mt-3 font-mono text-[12px] text-ink-muted lg:text-[14px]">From GPU drivers to LLMs</p>
           </div>
         </div>
       </div>

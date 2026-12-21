@@ -12,6 +12,18 @@
   font-family: ApertureName, var(--font-hubot), sans-serif;
 }
 
+/* Hubot Sans draws a slab "I" and a slashed "0", which read as a glitch in
+   words and figures ("AI and ML", "4,000+"). These two glyphs come from its
+   sister family, on the same metrics. See public/licenses/aperture-glyphs.txt. */
+@font-face {
+  font-family: ApertureGlyphs;
+  src: url("/fonts/ApertureGlyphs.woff2") format("woff2");
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  unicode-range: U+30, U+49;
+}
+
 /* Keep the full family for desktop. Both phone faces share its metrics. */
 @media (max-width: 767px) {
   @font-face {

@@ -70,7 +70,7 @@ export function Nav() {
     >
       <nav
         aria-label="Primary"
-        className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4"
+        className="mx-auto flex h-14 max-w-(--ap-col) items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4"
       >
         {/* Brand */}
         <button
@@ -158,7 +158,7 @@ export function Nav() {
               href={profile.resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="col-span-2 mt-1 flex items-center justify-center gap-1.5 rounded-lg border border-border-subtle px-3 py-2.5 text-sm font-medium text-text-primary"
+              className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border-subtle px-3 py-2.5 text-sm font-medium text-text-primary"
             >
               résumé <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
