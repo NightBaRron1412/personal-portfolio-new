@@ -1,49 +1,16 @@
 /**
- * The live figures of the three case studies. Each one builds its SVG once and
+ * The live figures of the case studies. Each one builds its SVG once and
  * returns a draw(p) that the scroll drives from 0 to 1, so the claim plays out
- * on screen: OptVerse's sums drift and then lock bit-exact, DeepParse turns raw
+ * on screen: AMDGPU's new buffer is cleared of old data, OptVerse's sums drift and then lock bit-exact, DeepParse turns raw
  * log lines into templates, VehiPlus sees a car, reads the slowdown and warns
  * within its latency budget. draw(1) is the finished, readable state.
  */
 import type { Specimen } from "@/lib/work";
+import { el, EM, EMT, INK, LINE, MUT, paint, ss } from "./svg-kit";
+import { mountVram } from "./vram-field";
 
 type Draw = (p: number) => void;
 export type DemoMount = (svg: SVGSVGElement, state: HTMLElement) => Draw;
-
-const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const ss = (a: number, b: number, x: number) => {
-  const t = cl((x - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
-
-const NS = "http://www.w3.org/2000/svg";
-// colors go through style so the light theme's tokens apply as well
-const EM = "var(--ap-ember)";
-const EMT = "var(--ap-ember-text)";
-const INK = "var(--ap-ink)";
-const MUT = "var(--ap-ink-muted)";
-const LINE = "var(--ap-hairline-strong)";
-const PAINT = new Set(["fill", "stroke"]);
-
-function el<K extends keyof SVGElementTagNameMap>(
-  parent: Element,
-  tag: K,
-  attrs: Record<string, string | number>,
-  text?: string
-): SVGElementTagNameMap[K] {
-  const e = document.createElementNS(NS, tag);
-  let style = "";
-  for (const [k, v] of Object.entries(attrs)) {
-    if (PAINT.has(k) && String(v).startsWith("var(")) style += `${k}:${v};`;
-    else e.setAttribute(k, String(v));
-  }
-  if (style) e.setAttribute("style", style);
-  if (text != null) e.textContent = text;
-  parent.appendChild(e);
-  return e;
-}
-const paint = (e: Element, k: "fill" | "stroke", v: string) =>
-  (e as SVGElement).style.setProperty(k, v);
 
 function setState(state: HTMLElement, strong: string, rest: string) {
   const b = state.firstElementChild as HTMLElement | null;
@@ -244,7 +211,20 @@ const vehiplus: DemoMount = (svg, state) => {
   };
 };
 
+/** The bug happens first: the handshake reads old data and breaks. Then the clear lands. */
+const amdgpu: DemoMount = (svg, state) => {
+  const field = mountVram(svg);
+  return (p) => {
+    field({ attempt: ss(0.04, 0.27, p), clear: ss(0.34, 0.72, p), link: ss(0.76, 0.96, p) });
+    if (p > 0.86) setState(state, "Clean start", " · the handshake completes");
+    else if (p > 0.34) setState(state, "", "VRAM_CLEARED zeroes the new buffer");
+    else if (p > 0.18) setState(state, "Crash", " · RCCL read old data");
+    else setState(state, "", "A new buffer, full of old data");
+  };
+};
+
 export const DEMOS: Record<Specimen, DemoMount> = {
+  vram: amdgpu,
   matrix: optverse,
   logs: deepparse,
   road: vehiplus,
@@ -252,6 +232,7 @@ export const DEMOS: Record<Specimen, DemoMount> = {
 
 /** What each figure shows, for screen readers (the SVG itself is decorative). */
 export const DEMO_LABEL: Record<Specimen, string> = {
+  vram: "Illustration: a new GPU buffer is full of old data, so the handshake between two GPUs fails. The driver then clears the buffer to zero and the handshake completes.",
   matrix:
     "Eight threads add the same numbers; in any order the last digits drift between runs. With a fixed reduction tree all five runs return 0.60000000000000009, bit for bit.",
   logs: "Seven raw log lines have their variable fields masked and fold into three templates.",

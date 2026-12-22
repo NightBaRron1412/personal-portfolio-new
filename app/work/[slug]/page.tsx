@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Github } from "lucide-react";
-import { caseStudies, getCaseStudy } from "@/lib/work";
+import { ArrowLeft, ArrowUpRight, Github } from "lucide-react";
+import { caseStudies, commitUrl, getCaseStudy, type CaseStudy } from "@/lib/work";
 import { BrandMark } from "@/components/brand-mark";
 import { PillLink } from "@/components/ds/pill-link";
+import { PatchDiff } from "@/components/aperture/patch-diff";
 import { ProjectSpecimen } from "@/components/aperture/specimens";
 
 type Params = { slug: string };
@@ -34,6 +35,29 @@ const STEPS = [
   { key: "approach", label: "The approach" },
   { key: "results", label: "The result" },
 ] as const;
+
+/** The patch's route, one release per row on a single rail. */
+function Releases({ items }: { items: NonNullable<CaseStudy["releases"]> }) {
+  return (
+    <ol className="mt-8 border-l border-ember-line">
+      {items.map((r) => (
+        <li
+          key={r.date}
+          className="relative grid gap-x-6 gap-y-0.5 pb-7 pl-6 last:pb-0 sm:grid-cols-[8rem_minmax(0,1fr)] sm:pl-8"
+        >
+          <span aria-hidden className="absolute top-[0.45rem] -left-[4.5px] size-2 rounded-[2px] bg-ember" />
+          <span className="font-mono text-[13px] leading-6 text-ink-muted">{r.date}</span>
+          <span>
+            <span className="block font-headline text-[19px] leading-6 font-bold tracking-[-0.015em]">
+              {r.title}
+            </span>
+            <span className="mt-1 block font-body text-[15px] text-ink-muted">{r.note}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 export default async function CaseStudyPage({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
@@ -96,11 +120,63 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
               <h2 className="font-headline text-[clamp(1.5rem,2.6vw,2.1rem)] leading-tight font-bold tracking-[-0.02em] lg:col-span-4">
                 {s.label}
               </h2>
-              <p className="max-w-[62ch] font-body text-[18px] leading-relaxed text-ink-muted lg:col-span-8">
-                {c.details[s.key]}
-              </p>
+              <div className="min-w-0 lg:col-span-8">
+                <p className="max-w-[62ch] font-body text-[18px] leading-relaxed text-ink-muted">
+                  {c.details[s.key]}
+                </p>
+                {s.key === "approach" && c.patches ? (
+                  <div className="mt-8">
+                    <PatchDiff patch={c.patches[0]} />
+                  </div>
+                ) : null}
+                {s.key === "results" && c.releases ? <Releases items={c.releases} /> : null}
+              </div>
             </section>
           ))}
+          {c.patches?.map((p) =>
+            p.story ? (
+              <section key={p.commit} className="grid gap-4 lg:grid-cols-12 lg:gap-12">
+                <h2 className="font-headline text-[clamp(1.5rem,2.6vw,2.1rem)] leading-tight font-bold tracking-[-0.02em] lg:col-span-4">
+                  {p.story.heading}
+                </h2>
+                <div className="min-w-0 lg:col-span-8">
+                  <p className="max-w-[62ch] font-body text-[18px] leading-relaxed text-ink-muted">
+                    {p.story.body}
+                  </p>
+                  <div className="mt-8">
+                    <PatchDiff patch={p} />
+                  </div>
+                </div>
+              </section>
+            ) : null
+          )}
+          {c.patches ? (
+            <section className="grid gap-4 lg:grid-cols-12 lg:gap-12">
+              <h2 className="font-headline text-[clamp(1.5rem,2.6vw,2.1rem)] leading-tight font-bold tracking-[-0.02em] lg:col-span-4">
+                The merged code
+              </h2>
+              <ul className="border-t border-hairline lg:col-span-8">
+                {c.patches.map((p) => (
+                  <li key={p.commit} className="border-b border-hairline">
+                    <a
+                      href={commitUrl(p.commit)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex min-h-11 items-start justify-between gap-4 py-4 font-body text-[16px] leading-snug text-ink hover:text-ember-text"
+                    >
+                      <span className="min-w-0">
+                        {p.subject}
+                        <span className="mt-1 block font-mono text-[12.5px] text-ink-muted">
+                          git.kernel.org · {p.commit.slice(0, 12)}
+                        </span>
+                      </span>
+                      <ArrowUpRight aria-hidden className="mt-0.5 size-4 shrink-0" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
           <section className="grid gap-4 lg:grid-cols-12 lg:gap-12">
             <h2 className="font-headline text-[clamp(1.5rem,2.6vw,2.1rem)] leading-tight font-bold tracking-[-0.02em] lg:col-span-4">
               Built with

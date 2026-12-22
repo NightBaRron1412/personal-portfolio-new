@@ -301,6 +301,28 @@ export const profile = {
   ],
   projects: [
     {
+      title: "AMDGPU: Fixes in the Linux GPU driver",
+      slug: "amdgpu",
+      role: "Senior Software Engineer · AMD",
+      description:
+        "Two patches to AMD's GPU driver, both merged in mainline Linux. The first fixed a crash in multi-GPU communication.",
+      tech: ["C", "Linux Kernel", "amdgpu", "amdkfd", "ROCm"],
+      outcomes:
+        "A one-flag root-cause fix for an RCCL crash, merged for Linux 7.1 and shipped in five stable kernel series, plus an early address check in the GEM_USERPTR ioctl.",
+      repo: "",
+      demo: "",
+      featured: true,
+      images: [],
+      details: {
+        problem:
+          "The driver wiped compute buffers when they were released, but never asked for clean memory when it handed out new ones. A new buffer could hold old data, even leftover page table entries. RCCL, the ROCm library that moves data between GPUs, keeps its handshake fields in that memory. When they started out nonzero, it crashed.",
+        approach:
+          "The driver's other allocation path already asked for cleared memory. The compute path was missing the same flag, so I added it. The GPU now zeroes the buffer before any program can read it.",
+        results:
+          "The patch went to mainline and was backported to five stable kernel series. The bug is also on public record as CVE-2026-46229."
+      }
+    },
+    {
       title: "OptVerse: Deterministic Sparse Linear Solver",
       slug: "optverse",
       role: "R&D Software Engineer · Huawei",

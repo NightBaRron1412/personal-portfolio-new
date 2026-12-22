@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import type { Specimen } from "@/lib/work";
 import { cn } from "@/lib/utils";
+import { AllocationReplay } from "./allocation-replay";
 
 /**
  * One figure per case study, each saying something true about the project at
- * a glance: the floating-point fact behind OptVerse, DeepParse's published
+ * a glance: the kernel bug replayed with and without the patch, the floating-point fact behind OptVerse, DeepParse's published
  * results, and how VehiPlus is wired. Plain HTML, so it is crisp and readable
  * at any size and needs no image.
  */
@@ -16,7 +17,7 @@ export function ProjectSpecimen({ kind, className }: { kind: Specimen; className
         className
       )}
     >
-      {kind === "matrix" ? <Determinism /> : kind === "logs" ? <Results /> : <Wiring />}
+      {kind === "vram" ? <AllocationReplay /> : kind === "matrix" ? <Determinism /> : kind === "logs" ? <Results /> : <Wiring />}
     </figure>
   );
 }

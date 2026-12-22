@@ -32,7 +32,7 @@ func TestSectionsRender(t *testing.T) {
 		"Home":       {"AMIR", "READOUT", "Ontario"},
 		"About":      {"EDUCATION", "Queen's", "AWARDS"},
 		"Experience": {"AMD", "Huawei", "ROCm"},
-		"Projects":   {"OptVerse", "DeepParse", "VehiPlus"},
+		"Projects":   {"AMDGPU", "OptVerse", "DeepParse", "VehiPlus"},
 		"Skills":     {"Languages", "OpenMP"},
 		"Signals":    {"SIGNALS", "fetching"},
 		"Games":      {"Witcher", "NightBaRron1412", "Pragmata"},

@@ -7,7 +7,7 @@ import AxeBuilder from "@axe-core/playwright";
 test.describe("Accessibility (axe)", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
 
-  for (const path of ["/", "/work/deepparse"]) {
+  for (const path of ["/", "/work/amdgpu", "/work/deepparse"]) {
     test(`no axe violations on ${path}`, async ({ page }) => {
       await page.goto(path);
       await page.waitForSelector("main");

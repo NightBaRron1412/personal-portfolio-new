@@ -14,7 +14,7 @@ import { storyEnd } from "./seams";
 
 /**
  * Projects: each case study is one pinned shot whose figure plays its claim as
- * you scroll (OptVerse locks bit-exact, DeepParse folds logs into templates,
+ * you scroll (AMDGPU clears a stale buffer, OptVerse locks bit-exact, DeepParse folds logs into templates,
  * VehiPlus warns inside its budget). Archive stays in place while filtering. Reduced motion shows every figure finished.
  */
 export function ApProjects() {
@@ -32,6 +32,10 @@ export function ApProjects() {
 
 // The line stays readable from frame one. Emphasis follows the demonstration.
 const script = {
+  vram: [
+    "New GPU buffers carried old data, and RCCL crashed.",
+    "I fixed it in the Linux kernel with one flag.",
+  ],
   matrix: [
     "Parallel sums drifted by a few bits.",
     "I fixed the order of operations so every run agrees.",
