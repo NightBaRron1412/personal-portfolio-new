@@ -1,7 +1,7 @@
 /**
- * The live figures of the three case studies. Each one builds its SVG once and
+ * The live figures of the case studies. Each one builds its SVG once and
  * returns a draw(p) that the scroll drives from 0 to 1, so the claim plays out
- * on screen: OptVerse's sums drift and then lock bit-exact, DeepParse turns raw
+ * on screen: AMDGPU's new buffer is cleared of old data, OptVerse's sums drift and then lock bit-exact, DeepParse turns raw
  * log lines into templates, VehiPlus sees a car, reads the slowdown and warns
  * within its latency budget. draw(1) is the finished, readable state.
  */
@@ -244,7 +244,86 @@ const vehiplus: DemoMount = (svg, state) => {
   };
 };
 
+/** A new buffer full of old bytes. The clear sweeps it, then the handshake lands. */
+const amdgpu: DemoMount = (svg, state) => {
+  const COLS = 14;
+  const ROWS = 7;
+  // The three handshake fields sit inside the buffer; the bytes are illustrative.
+  const fields = [
+    { name: "ptrExchange", row: 1, from: 2, to: 9, gap: 3 },
+    { name: "head", row: 3, from: 3, to: 6, gap: 2 },
+    { name: "tail", row: 5, from: 7, to: 10, gap: 2 },
+  ];
+  const cells = Array.from({ length: COLS * ROWS }, (_, i) => i).flatMap((i) => {
+    const c = i % COLS;
+    const r = Math.floor(i / COLS);
+    // leave room for the field's name to the right of its box
+    if (fields.some((f) => f.row === r && c > f.to && c <= f.to + f.gap)) return [];
+    const x = 47 + c * 42;
+    const y = 44 + r * 34;
+    const field = fields.some((f) => f.row === r && c >= f.from && c <= f.to);
+    const stale = (((i * 73 + 41) ^ (i * 29)) % 239) + 16;
+    const text = el(svg, "text", {
+      x,
+      y,
+      "text-anchor": "middle",
+      "font-size": 19,
+      fill: field ? EMT : EM,
+    });
+    return [{ c, field, stale: stale.toString(16).padStart(2, "0"), text }];
+  });
+  const boxes = fields.map((f) => {
+    const label = { x: 47 + f.to * 42 + 28, y: 44 + f.row * 34 - 1, "font-size": 17, fill: INK };
+    el(svg, "text", label, f.name);
+    return el(svg, "rect", {
+      x: 47 + f.from * 42 - 19,
+      y: 44 + f.row * 34 - 22,
+      width: (f.to - f.from) * 42 + 38,
+      height: 30,
+      rx: 4,
+      fill: "none",
+      stroke: EMT,
+      "stroke-width": 1.5,
+    });
+  });
+  const beam = el(svg, "path", { d: "M0 14V268", stroke: INK, "stroke-width": 2 });
+  // Two GPUs: the link stays broken until the fields they read start at zero.
+  const gpu = (x: number, name: string) => {
+    el(svg, "rect", { x, y: 312, width: 118, height: 62, rx: 6, fill: "none", stroke: LINE });
+    el(svg, "text", { x: x + 59, y: 350, "text-anchor": "middle", "font-size": 20, fill: INK }, name);
+  };
+  gpu(28, "GPU 0");
+  gpu(494, "GPU 1");
+  const left = el(svg, "path", { stroke: EM, "stroke-width": 2 });
+  const right = el(svg, "path", { stroke: EM, "stroke-width": 2 });
+  const gap = el(svg, "path", { d: "M309 332L331 354M331 332L309 354", stroke: EMT, "stroke-width": 2.5 });
+  const pulse = el(svg, "circle", { cy: 343, r: 5, fill: INK });
+  return (p) => {
+    const sweep = ss(0.2, 0.66, p) * (COLS + 1);
+    cells.forEach(({ c, field, stale, text }) => {
+      const clean = c + 0.5 < sweep;
+      const value = clean ? "00" : stale;
+      if (text.textContent !== value) text.textContent = value;
+      paint(text, "fill", clean ? (field ? INK : MUT) : field ? EMT : EM);
+      text.setAttribute("opacity", String(field ? 1 : clean ? 0.42 : 0.72));
+    });
+    boxes.forEach((box) => paint(box, "stroke", sweep > COLS ? INK : EMT));
+    beam.setAttribute("transform", `translate(${26 + sweep * 42} 0)`);
+    beam.setAttribute("opacity", String(ss(0.2, 0.24, p) * (1 - ss(0.62, 0.67, p))));
+    const join = ss(0.68, 0.8, p);
+    left.setAttribute("d", `M146 343H${288 + 32 * join}`);
+    right.setAttribute("d", `M494 343H${352 - 32 * join}`);
+    gap.setAttribute("opacity", String(1 - join));
+    pulse.setAttribute("cx", String(146 + 348 * ss(0.8, 0.98, p)));
+    pulse.setAttribute("opacity", String(join * (1 - ss(0.95, 1, p))));
+    if (p > 0.78) setState(state, "Clean start", " · the handshake completes");
+    else if (p > 0.2) setState(state, "", "VRAM_CLEARED zeroes the new buffer");
+    else setState(state, "", "New buffer, old bytes");
+  };
+};
+
 export const DEMOS: Record<Specimen, DemoMount> = {
+  vram: amdgpu,
   matrix: optverse,
   logs: deepparse,
   road: vehiplus,
@@ -252,6 +331,7 @@ export const DEMOS: Record<Specimen, DemoMount> = {
 
 /** What each figure shows, for screen readers (the SVG itself is decorative). */
 export const DEMO_LABEL: Record<Specimen, string> = {
+  vram: "Illustration: a newly allocated GPU buffer is full of old bytes, so the link between two GPUs is broken. The driver clears the buffer to zero and the handshake completes.",
   matrix:
     "Eight threads add the same numbers; in any order the last digits drift between runs. With a fixed reduction tree all five runs return 0.60000000000000009, bit for bit.",
   logs: "Seven raw log lines have their variable fields masked and fold into three templates.",

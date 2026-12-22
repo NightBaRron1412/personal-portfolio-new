@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Github } from "lucide-react";
-import { caseStudies, getCaseStudy } from "@/lib/work";
+import { ArrowLeft, ArrowUpRight, Github } from "lucide-react";
+import { caseStudies, commitUrl, getCaseStudy } from "@/lib/work";
 import { BrandMark } from "@/components/brand-mark";
 import { PillLink } from "@/components/ds/pill-link";
+import { PatchDiff } from "@/components/aperture/patch-diff";
 import { ProjectSpecimen } from "@/components/aperture/specimens";
 
 type Params = { slug: string };
@@ -101,6 +102,50 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
               </p>
             </section>
           ))}
+          {c.patches?.map((p) =>
+            p.story ? (
+              <section key={p.commit} className="grid gap-4 lg:grid-cols-12 lg:gap-12">
+                <h2 className="font-headline text-[clamp(1.5rem,2.6vw,2.1rem)] leading-tight font-bold tracking-[-0.02em] lg:col-span-4">
+                  {p.story.heading}
+                </h2>
+                <div className="min-w-0 lg:col-span-8">
+                  <p className="max-w-[62ch] font-body text-[18px] leading-relaxed text-ink-muted">
+                    {p.story.body}
+                  </p>
+                  <div className="mt-8">
+                    <PatchDiff patch={p} />
+                  </div>
+                </div>
+              </section>
+            ) : null
+          )}
+          {c.patches ? (
+            <section className="grid gap-4 lg:grid-cols-12 lg:gap-12">
+              <h2 className="font-headline text-[clamp(1.5rem,2.6vw,2.1rem)] leading-tight font-bold tracking-[-0.02em] lg:col-span-4">
+                The merged code
+              </h2>
+              <ul className="border-t border-hairline lg:col-span-8">
+                {c.patches.map((p) => (
+                  <li key={p.commit} className="border-b border-hairline">
+                    <a
+                      href={commitUrl(p.commit)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex min-h-11 items-start justify-between gap-4 py-4 font-body text-[16px] leading-snug text-ink hover:text-ember-text"
+                    >
+                      <span className="min-w-0">
+                        {p.subject}
+                        <span className="mt-1 block font-mono text-[12.5px] text-ink-muted">
+                          git.kernel.org · {p.commit.slice(0, 12)}
+                        </span>
+                      </span>
+                      <ArrowUpRight aria-hidden className="mt-0.5 size-4 shrink-0" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
           <section className="grid gap-4 lg:grid-cols-12 lg:gap-12">
             <h2 className="font-headline text-[clamp(1.5rem,2.6vw,2.1rem)] leading-tight font-bold tracking-[-0.02em] lg:col-span-4">
               Built with

@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
-import type { Specimen } from "@/lib/work";
+import { getCaseStudy, type Specimen } from "@/lib/work";
 import { cn } from "@/lib/utils";
+import { PatchDiff } from "./patch-diff";
 
 /**
  * One figure per case study, each saying something true about the project at
- * a glance: the floating-point fact behind OptVerse, DeepParse's published
+ * a glance: the kernel diff itself, the floating-point fact behind OptVerse, DeepParse's published
  * results, and how VehiPlus is wired. Plain HTML, so it is crisp and readable
  * at any size and needs no image.
  */
@@ -16,7 +17,7 @@ export function ProjectSpecimen({ kind, className }: { kind: Specimen; className
         className
       )}
     >
-      {kind === "matrix" ? <Determinism /> : kind === "logs" ? <Results /> : <Wiring />}
+      {kind === "vram" ? <KernelFix /> : kind === "matrix" ? <Determinism /> : kind === "logs" ? <Results /> : <Wiring />}
     </figure>
   );
 }
@@ -26,6 +27,21 @@ function Caption({ children }: { children: ReactNode }) {
     <figcaption className="mt-6 hidden font-body text-[13px] leading-snug text-ink-faint sm:block">
       {children}
     </figcaption>
+  );
+}
+
+/** AMDGPU: the whole fix, as merged. */
+function KernelFix() {
+  const patch = getCaseStudy("amdgpu")?.patches?.[0];
+  if (!patch) return null;
+  return (
+    <div>
+      <PatchDiff patch={patch} />
+      <Caption>
+        The complete code change. The driver already wiped these buffers on release; now it also
+        clears them on allocation.
+      </Caption>
+    </div>
   );
 }
 

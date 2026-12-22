@@ -93,6 +93,7 @@ test.describe("Portfolio", () => {
 
   test("featured and additional projects are listed", async ({ page }) => {
     await reach(page, "work");
+    await expect(page.getByRole("heading", { name: /AMDGPU/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: /DeepParse/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: /VehiPlus/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Money Dashboard" })).toBeVisible();
@@ -102,9 +103,10 @@ test.describe("Portfolio", () => {
   test("each case study figure states what it proves", async ({ page }) => {
     await reach(page, "work");
     const work = page.locator("#work");
-    await expect(work.locator("figure figcaption")).toHaveCount(3);
-    await expect(work.locator("figure figcaption").first()).toContainText("bit for bit");
-    await expect(work.getByRole("link", { name: /Read the case study/ })).toHaveCount(3);
+    await expect(work.locator("figure figcaption")).toHaveCount(4);
+    await expect(work.locator("figure figcaption").first()).toContainText("clears the buffer to zero");
+    await expect(work.locator("figure figcaption").nth(1)).toContainText("bit for bit");
+    await expect(work.getByRole("link", { name: /Read the case study/ })).toHaveCount(4);
   });
 
   test("contact form exposes the expected fields", async ({ page }) => {
@@ -188,6 +190,15 @@ test.describe("Portfolio", () => {
     await expect(page.getByRole("heading", { level: 1, name: "DeepParse" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "The approach" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Next: VehiPlus/ })).toHaveAttribute("href", "/work/vehiplus");
+  });
+
+  test("the AMDGPU case study links both merged commits", async ({ page }) => {
+    await page.goto("/work/amdgpu");
+    await expect(page.getByRole("heading", { name: "The second patch" })).toBeVisible();
+    for (const hash of ["ad52d61d82181dbdb7f05826de38352d5e550cc2", "2c34c7b88ba4f04b3a862fac879bfd8567f06541"]) {
+      await expect(page.locator(`a[href$="?id=${hash}"]`)).toBeVisible();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 
   test("game covers finish loading before their cards reveal", async ({ page }) => {

@@ -134,6 +134,14 @@ type projItem struct {
 
 var projects = []projItem{
 	{
+		title:    "AMDGPU: Fixes in the Linux GPU driver",
+		role:     "Senior Software Engineer · AMD",
+		desc:     "Two patches to AMD's GPU driver, merged in mainline Linux. One clears new GPU buffers so old data no longer crashes RCCL; the other rejects bad pointers early.",
+		outcomes: "Merged for Linux 7.1. The buffer fix also shipped in five stable kernel series.",
+		tech:     []string{"C", "Linux Kernel", "amdgpu", "amdkfd", "ROCm"},
+		link:     "www.amirshetaia.com/work/amdgpu",
+	},
+	{
 		title:    "OptVerse: Deterministic Sparse Linear Solver",
 		role:     "R&D Software Engineer · Huawei",
 		desc:     "Made Huawei's OptVerse Cholesky solver bit-for-bit reproducible across runs in C++/OpenMP without giving up HPC throughput.",
