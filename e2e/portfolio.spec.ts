@@ -195,6 +195,12 @@ test.describe("Portfolio", () => {
   test("the AMDGPU case study links both merged commits", async ({ page }) => {
     await page.goto("/work/amdgpu");
     await expect(page.getByRole("heading", { name: "The second patch" })).toBeVisible();
+    // the replay starts on the bug, and the patch turns the crash into a clean handshake
+    const replay = page.getByRole("group", { name: "Replay the allocation" });
+    await expect(page.getByText("The handshake breaks and RCCL crashes")).toBeVisible();
+    await replay.getByRole("button", { name: "With the patch" }).click();
+    await expect(page.getByText("The handshake completes")).toBeVisible();
+    await expect(page.getByText("The handshake breaks and RCCL crashes")).toHaveCount(0);
     for (const hash of ["ad52d61d82181dbdb7f05826de38352d5e550cc2", "2c34c7b88ba4f04b3a862fac879bfd8567f06541"]) {
       await expect(page.locator(`a[href$="?id=${hash}"]`)).toBeVisible();
     }

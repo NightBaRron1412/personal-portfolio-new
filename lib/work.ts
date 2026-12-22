@@ -23,9 +23,11 @@ export type CaseStudy = Project & {
   /** one line for the home page; the full story is on the case study page */
   line: string;
   patches?: Patch[];
+  /** where the main patch landed, oldest first */
+  releases?: { date: string; title: string; note: string }[];
 };
 
-const EXTRA: Record<string, Pick<CaseStudy, "metrics" | "specimen" | "line" | "patches">> = {
+const EXTRA: Record<string, Pick<CaseStudy, "metrics" | "specimen" | "line" | "patches" | "releases">> = {
   amdgpu: {
     specimen: "vram",
     line: "Fixed a multi-GPU crash at its root in the Linux kernel: one missing flag.",
@@ -33,6 +35,18 @@ const EXTRA: Record<string, Pick<CaseStudy, "metrics" | "specimen" | "line" | "p
       { value: "1 flag", label: "root-cause fix" },
       { value: "Linux 7.1", label: "merged in mainline" },
       { value: "5 series", label: "of stable kernels patched" },
+    ],
+    // dates are the commit's author date and the kernel release tags
+    releases: [
+      { date: "Apr 10, 2026", title: "Patch written", note: "Reviewed by Christian König" },
+      { date: "Apr 26, 2026", title: "Linux 7.1-rc1", note: "Merged in mainline" },
+      {
+        date: "May 17, 2026",
+        title: "7.0.9 · 6.18.32 · 6.12.90 · 6.6.140",
+        note: "Four stable kernels on one day",
+      },
+      { date: "Jun 14, 2026", title: "Linux 7.1", note: "Final release" },
+      { date: "Oct 30, 2026", title: "6.1.191", note: "The fifth stable series" },
     ],
     patches: [
       {
@@ -58,7 +72,7 @@ const EXTRA: Record<string, Pick<CaseStudy, "metrics" | "specimen" | "line" | "p
         commit: "2c34c7b88ba4f04b3a862fac879bfd8567f06541",
         story: {
           heading: "The second patch",
-          body: "The GEM_USERPTR ioctl lets a program share its own memory with the GPU. It accepted any address, even one in kernel space. The kernel did refuse those, but only after the driver had created a buffer object and started setting up notifiers that it then had to tear down. An access_ok() check at the top now returns an EFAULT error before anything is allocated. Valid callers see no change, so this is hardening, not a crash fix. Alex Deucher reviewed it, and it was merged during the Linux 7.1 release candidates.",
+          body: "A program can share its own memory with the GPU through the GEM_USERPTR ioctl. The driver used to accept any address, set up a buffer, and only then find out the address belonged to the kernel. Now one check at the top rejects it before anything is allocated. This one is hardening, not a crash fix. Alex Deucher reviewed it, and it is also in Linux 7.1.",
         },
       },
     ],

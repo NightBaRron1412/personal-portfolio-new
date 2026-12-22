@@ -305,7 +305,7 @@ export const profile = {
       slug: "amdgpu",
       role: "Senior Software Engineer · AMD",
       description:
-        "Two patches to AMD's GPU driver, both merged in mainline Linux. One stops new GPU buffers from carrying old data, which was crashing multi-GPU communication. The other turns bad pointers away before the driver does any work.",
+        "Two patches to AMD's GPU driver, both merged in mainline Linux. The first fixed a crash in multi-GPU communication.",
       tech: ["C", "Linux Kernel", "amdgpu", "amdkfd", "ROCm"],
       outcomes:
         "A one-flag root-cause fix for an RCCL crash, merged for Linux 7.1 and shipped in five stable kernel series, plus an early address check in the GEM_USERPTR ioctl.",
@@ -315,11 +315,11 @@ export const profile = {
       images: [],
       details: {
         problem:
-          "Compute programs get GPU memory through the driver's KFD path. That path asked for buffers to be wiped when they were released, but not cleared when they were allocated, so a new buffer could still hold old data, including leftover page table entries. RCCL, the ROCm library that moves data between GPUs, keeps handshake fields named ptrExchange, head and tail in that memory. When they started out nonzero, the handshake was corrupted and the peer-to-peer transport crashed.",
+          "The driver wiped compute buffers when they were released, but never asked for clean memory when it handed out new ones. A new buffer could hold old data, even leftover page table entries. RCCL, the ROCm library that moves data between GPUs, keeps its handshake fields in that memory. When they started out nonzero, it crashed.",
         approach:
-          "The driver's other allocation path, the GEM ioctl, already requested cleared memory for every userspace buffer. The KFD path was missing the same flag. The fix adds AMDGPU_GEM_CREATE_VRAM_CLEARED there, so the buffer is clean before any program sees it.",
+          "The driver's other allocation path already asked for cleared memory. The compute path was missing the same flag, so I added it. The GPU now zeroes the buffer before any program can read it.",
         results:
-          "Christian König reviewed the patch and it was merged for Linux 7.1 with a stable tag. The fix then shipped in stable releases 6.1.191, 6.6.140, 6.12.90, 6.18.32 and 7.0.9. The bug is also on public record as CVE-2026-46229."
+          "The patch went to mainline and was backported to five stable kernel series. The bug is also on public record as CVE-2026-46229."
       }
     },
     {
