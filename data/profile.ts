@@ -250,7 +250,7 @@ export const profile = {
       companyUrl: "https://www.linkedin.com/company/tekomoro/",
       logo: "/images/logos/Tekomoro.png",
       role: "Software Engineer",
-      dates: "Sep 2022 – Nov 2023",
+      dates: "Oct 2022 – Nov 2023",
       location: "Cairo, Egypt",
       summary:
         "Developed autonomous driving software for Low-Speed Autonomous Vehicles using LiDARs, cameras, and IMUs.",

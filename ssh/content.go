@@ -97,7 +97,7 @@ var experience = []expItem{
 	},
 	{
 		role: "Software Engineer", company: "Tekomoro",
-		dates: "Sep 2022 to Nov 2023", location: "Cairo, Egypt",
+		dates: "Oct 2022 to Nov 2023", location: "Cairo, Egypt",
 		summary: "Autonomous-driving software for Low-Speed Autonomous Vehicles using LiDAR, cameras, and IMUs.",
 		bullets: []string{
 			"Contributed to perception, localization, and path-planning modules.",
